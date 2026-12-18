@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/Container.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
+---
+
+<BaseLayout
+  title="Glosario"
+  description="Términos clave del ecosistema de agentes de IA, definidos a partir de los artículos."
+>
+  <Container class="py-24 md:py-32">
+    <p class="font-mono text-mono-sm uppercase tracking-[0.15em] text-primary">Glosario</p>
+    <h1 class="mt-4 font-display text-headline-lg text-on-surface">Términos del ecosistema</h1>
+    <p class="mt-4 max-w-xl text-pretty text-body-lg text-on-surface-variant">
+      Cada término se definirá a partir del artículo que lo explica, para mantener una sola
+      definición de referencia.
+    </p>
+    <ButtonLink href="/" variant="outline" class="mt-8">
+      Volver al inicio
+    </ButtonLink>
+  </Container>
+</BaseLayout>

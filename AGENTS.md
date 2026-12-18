@@ -23,7 +23,7 @@ Sitio educativo estático sobre el ecosistema de agentes de IA, en español, par
 - Solo utilidades Tailwind con los tokens existentes; nada de CSS suelto fuera de `global.css`.
 - Iconos con `astro-icon` + Material Symbols; nunca dibujar SVG a mano para iconos.
 - La marca se escribe "Agent Atlas", nunca "Agents Atlas".
-- Consulta https://docs.astro.build (routing, components, content collections, styling) antes de implementar.
+- Consulta [https://docs.astro.build](https://docs.astro.build) (routing, components, content collections, styling) antes de implementar.
 
 ## Reglas de dominio / trampas conocidas
 
@@ -34,6 +34,9 @@ Sitio educativo estático sobre el ecosistema de agentes de IA, en español, par
 ## Forma de trabajar
 
 - Entrega paso a paso: cada paso se confirma antes de continuar con el siguiente.
+- Puedes usar playwright cli con su skill que esta a nivel global para que compruebes el diseño y la funcionalidad de la pagina web.
+- Usa la skill 'design-taste-frontend' para la interfaz de la pagina web.
+- Usa 'taste-copywriting' para lo que viene hacer el contenido de texto para las cabeceras, parrafos, etc para no se note que fue redactado por una IA y le de un tono de formalismo.
 
 ## Memoria
 

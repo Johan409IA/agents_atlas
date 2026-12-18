@@ -1,0 +1,27 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'outline' | 'ghost';
+  icon?: string;
+  class?: string;
+}
+
+const { href, variant = 'primary', icon, class: className = '' } = Astro.props;
+
+const base =
+  'inline-flex items-center justify-center gap-2 rounded-control text-label-md transition-colors duration-150';
+
+const variants = {
+  primary: 'px-5 py-2.5 bg-primary text-on-primary hover:bg-secondary hover:text-on-secondary',
+  outline:
+    'px-5 py-2.5 border border-outline-variant text-on-surface hover:border-outline hover:text-primary',
+  ghost: 'text-on-surface-variant hover:text-primary',
+};
+---
+
+<a href={href} class:list={[base, variants[variant], className]}>
+  <slot />
+  {icon && <Icon name={icon} class="size-4" aria-hidden="true" />}
+</a>

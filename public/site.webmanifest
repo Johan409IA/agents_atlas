@@ -1,0 +1,17 @@
+{
+  "name": "Agent Atlas",
+  "short_name": "Agent Atlas",
+  "description": "Plataforma educativa sobre el ecosistema de agentes de IA.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0F16",
+  "theme_color": "#0B0F16",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/assets/512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

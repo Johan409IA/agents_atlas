@@ -1,0 +1,134 @@
+---
+import { Icon } from 'astro-icon/components';
+import Container from './Container.astro';
+
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/explorar', label: 'Explorar' },
+  { href: '/aprender', label: 'Aprender' },
+  { href: '/glosario', label: 'Glosario' },
+];
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const homeHref = path === '/' ? '#inicio' : '/';
+const linkHref = (href: string) => (href === '/' ? homeHref : href);
+---
+
+<header class="sticky top-0 z-40 border-b border-outline-variant/60 bg-surface">
+  <Container class="flex h-16 items-center justify-between gap-8">
+    <a
+      href={homeHref}
+      class="inline-flex items-center gap-2.5 text-on-surface transition-colors duration-150 hover:text-primary"
+      aria-label="Agent Atlas, ir al inicio"
+    >
+      <img
+        src="/assets/brand/agent_atlas_simbolo.svg"
+        alt=""
+        width="24"
+        height="24"
+        class="size-6"
+      />
+      <span class="font-display text-title-md tracking-tight">Agent Atlas</span>
+    </a>
+
+    <div class="flex items-center gap-6 md:gap-8">
+      <nav aria-label="Navegación principal" class="hidden items-center gap-8 md:flex">
+        {links.map((link) => (
+          <a
+            href={linkHref(link.href)}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+            class:list={[
+              'text-label-md transition-colors duration-150',
+              isActive(link.href) ? 'text-primary' : 'text-on-surface-variant hover:text-primary',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          data-search-trigger
+          aria-label="Buscar en Agent Atlas"
+          class="inline-flex items-center justify-center rounded-control p-2 text-on-surface-variant transition-colors duration-150 hover:text-primary"
+        >
+          <Icon name="material-symbols:search" class="size-[18px]" aria-hidden="true" />
+        </button>
+
+        <button
+          id="mobile-nav-btn"
+          type="button"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+          aria-controls="mobile-nav-panel"
+          class="inline-flex items-center justify-center rounded-control p-2 text-on-surface-variant transition-colors duration-150 hover:text-on-surface md:hidden"
+        >
+          <Icon name="material-symbols:menu" class="size-5" data-menu-icon aria-hidden="true" />
+          <Icon
+            name="material-symbols:close"
+            class="hidden size-5"
+            data-close-icon
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    </div>
+  </Container>
+
+  <nav
+    id="mobile-nav-panel"
+    aria-label="Navegación móvil"
+    hidden
+    class="border-t border-outline-variant bg-surface-container-low md:hidden"
+  >
+    <Container class="flex flex-col gap-3 py-4">
+      {links.map((link) => (
+        <a
+          href={linkHref(link.href)}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+          class:list={[
+            'py-1 text-label-md',
+            isActive(link.href) ? 'text-primary' : 'text-on-surface-variant hover:text-primary',
+          ]}
+        >
+          {link.label}
+        </a>
+      ))}
+    </Container>
+  </nav>
+</header>
+
+<script>
+  const mobileButton = document.getElementById('mobile-nav-btn');
+  const mobilePanel = document.getElementById('mobile-nav-panel');
+
+  if (mobileButton && mobilePanel) {
+    const menuIcon = mobileButton.querySelector('[data-menu-icon]');
+    const closeIcon = mobileButton.querySelector('[data-close-icon]');
+
+    mobileButton.addEventListener('click', () => {
+      const isOpening = mobilePanel.hidden !== false;
+      mobilePanel.hidden = !isOpening;
+      mobileButton.setAttribute('aria-expanded', String(isOpening));
+      mobileButton.setAttribute('aria-label', isOpening ? 'Cerrar menú' : 'Abrir menú');
+      menuIcon?.classList.toggle('hidden', isOpening);
+      closeIcon?.classList.toggle('hidden', !isOpening);
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-search-trigger]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const input = document.getElementById('hero-search-input') as HTMLInputElement | null;
+
+      if (input) {
+        input.focus({ preventScroll: true });
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        window.location.href = '/explorar';
+      }
+    });
+  });
+</script>

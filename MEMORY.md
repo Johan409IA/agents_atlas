@@ -4,9 +4,10 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 
-- Entorno configurado y verificado (`pnpm check` 0 errores, `pnpm build` OK); aún no hay páginas propias: `src/pages/index.astro` es el starter de Astro.
+- Paso 1 completo: `BaseLayout`, `Header`, `Footer` y home completa; stubs de `/explorar`, `/aprender` y `/glosario` para que la navegación no tenga enlaces rotos.
+- Verificado con `pnpm check`, `pnpm build` y Playwright (desktop/móvil, menú, buscador y navegación).
 - Dependencias: Astro 7.5.2, Tailwind v4, MDX, sitemap, astro-icon (+ Material Symbols), Prettier, TypeScript 6.
-- Assets listos: logo, símbolo y favicon SVG vectoriales (~6 KB), `favicon.ico` de 15 KB (16/32/48), `apple-touch-icon.png` 180×180, `512.png` 512×512 y hero de 40 KB.
+- Assets listos: logo, símbolo y favicon SVG vectoriales (~6 KB), `favicon.ico` de 15 KB (16/32/48), `apple-touch-icon.png` 180×180, `512.png` 512×512 y hero en `src/assets/` optimizado por `<Image>` en build.
 
 ## Decisiones (y por qué)
 
@@ -18,15 +19,21 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Diagramas como componentes SVG on-brand en el MVP; Mermaid queda como opción futura.
 - TypeScript 6 y no 7 porque `@astrojs/check`/Volar declaran peer `<7`.
 - Buscador estático: índice JSON en build + filtro en cliente; Pagefind solo si hace falta full-text.
+- Radios semánticos (`rounded-tag/control/card/panel`) en vez de la escala genérica, para que los nombres digan su uso.
+- Copy revisado con la skill de copywriting: frases directas, sin eslóganes ni lenguaje de marketing.
+- En la home, "Inicio" apunta a `#inicio` (id en el body) para que el scroll sea suave sin recargar; en otras páginas va a `/`.
+- Scrollbar personalizada en `global.css` con `scrollbar-color` y `::-webkit-scrollbar` (outline sobre surface).
 
 ## Aprendizajes y errores a evitar
 
 - `interfaces/` son prototipos (Tailwind CDN, config inline, fuentes externas, enlaces `#`, atributos de artefacto): no copiarlos literalmente.
 - La carpeta `components/` que menciona DESIGN.md no existe; usar los mockups como referencia.
-- `astro-icon` avisa si falta `src/icons/` (no es error).
-- Entorno: Node 24, pnpm 11; `sharp` solo existe dentro de las deps de Astro.
+- `src/icons/` existe con `.gitkeep` para silenciar el aviso de astro-icon.
+- Astro Fonts API exige el componente `<Font cssVariable="…" />` en el `<head>`; sin él las fuentes caen al fallback sin avisar.
+- Entorno: Node 24, pnpm 11; `sharp` solo existe dentro de las deps de Astro. `.playwright-cli/` está ignorado.
+- El audit del dev toolbar puede quedar desactualizado: el DOM actual (incluido shadow DOM) no tiene `a` sin `href` ni `img` sin `alt`; el hero usa `<Image>` (data-image-component) y el logo del footer es lazy. Las advertencias a11y no se reproducen en un navegador limpio.
 
 ## Próximos pasos
 
-- Paso 1 acordado: base (BaseLayout, header, footer) + home completa.
-- Después: content collections (8 artículos), Explorar/Aprender/Glosario, buscador, SEO y redacción.
+- Paso 2: content collections (8 artículos) y páginas reales de Explorar, Aprender y Glosario.
+- Después: buscador global, SEO, redacción de artículos y revisión responsive final.

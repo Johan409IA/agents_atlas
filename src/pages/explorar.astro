@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/Container.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
+---
+
+<BaseLayout
+  title="Explorar"
+  description="Catálogo de conceptos, tecnologías y herramientas del ecosistema de agentes de IA."
+>
+  <Container class="py-24 md:py-32">
+    <p class="font-mono text-mono-sm uppercase tracking-[0.15em] text-primary">Explorar</p>
+    <h1 class="mt-4 font-display text-headline-lg text-on-surface">Catálogo de conceptos</h1>
+    <p class="mt-4 max-w-xl text-pretty text-body-lg text-on-surface-variant">
+      Estamos organizando los artículos por categorías. Mientras tanto, la página de inicio resume
+      el ecosistema y la ruta de aprendizaje.
+    </p>
+    <ButtonLink href="/" variant="outline" class="mt-8">
+      Volver al inicio
+    </ButtonLink>
+  </Container>
+</BaseLayout>
