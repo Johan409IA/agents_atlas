@@ -1,0 +1,704 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Context Protocol (MCP) — Agents Atlas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#08090C',
+            'surface-container-low': '#101116',
+            'surface-container': '#141720',
+            'surface-container-high': '#1A1E2A',
+            'primary': '#648FC5',
+            'on-primary': '#08090C',
+            'secondary': '#365E8D',
+            'on-secondary': '#E8EAF0',
+            'primary-muted': '#344D6B',
+            'on-surface': '#E8EAF0',
+            'on-surface-variant': '#9297A3',
+            'outline': '#545A68',
+            'outline-variant': '#252832',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-article': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '300' }],
+            'display-article-mobile': ['34px', { lineHeight: '40px', letterSpacing: '-0.7px', fontWeight: '300' }],
+            'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '300' }],
+            'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '300' }],
+            'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+            'title-md': ['17px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '500' }],
+            'body-lg': ['16px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-xs': ['11px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '500' }],
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '6px',
+            'md': '8px',
+            'lg': '12px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Navbar (Identical to Landing Page, with Explorar subtly active) -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant/60">
+      <div class="max-w-6xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between gap-8">
+        <a href="#inicio" class="inline-flex items-center gap-2.5 text-on-surface hover:text-primary transition-colors duration-150">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4" stroke="#252832" stroke-width="1.25"></rect>
+            <path d="M8 16L12 8L16 16" stroke="#648FC5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="12" cy="8" r="1.5" fill="#E8EAF0"></circle>
+            <circle cx="8" cy="16" r="1.2" fill="#648FC5"></circle>
+            <circle cx="16" cy="16" r="1.2" fill="#648FC5"></circle>
+          </svg>
+          <span class="font-display font-medium text-base tracking-tight text-on-surface" data-design-text-token="title-md">Agents Atlas</span>
+        </a>
+
+        <div class="flex items-center gap-8">
+          <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-8">
+            <a href="#inicio" class="text-label-md text-on-surface-variant hover:text-primary transition-colors duration-150" data-design-text-token="label-md">Inicio</a>
+            <a href="#explorar" aria-current="page" class="text-label-md text-primary transition-colors duration-150" data-design-text-token="label-md">Explorar</a>
+            <a href="#aprender" class="text-label-md text-on-surface-variant hover:text-primary transition-colors duration-150" data-design-text-token="label-md">Aprender</a>
+            <a href="#glosario" class="text-label-md text-on-surface-variant hover:text-primary transition-colors duration-150" data-design-text-token="label-md">Glosario</a>
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <button id="nav-search-btn" type="button" aria-label="Buscar en Agents Atlas" class="inline-flex items-center justify-center p-2 text-on-surface-variant hover:text-primary rounded transition-colors duration-150">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            </button>
+            <button id="mobile-nav-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav-panel" class="md:hidden inline-flex items-center justify-center p-2 text-on-surface-variant hover:text-on-surface rounded transition-colors duration-150">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-panel" aria-label="Navegación móvil" hidden class="md:hidden bg-surface-container-low border-t border-outline-variant px-6 py-4">
+        <div class="flex flex-col gap-3">
+          <a href="#inicio" class="text-label-md text-on-surface-variant hover:text-primary py-1">Inicio</a>
+          <a href="#explorar" class="text-label-md text-primary py-1">Explorar</a>
+          <a href="#aprender" class="text-label-md text-on-surface-variant hover:text-primary py-1">Aprender</a>
+          <a href="#glosario" class="text-label-md text-on-surface-variant hover:text-primary py-1">Glosario</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <!-- Article Header & Breadcrumbs -->
+      <section class="border-b border-outline-variant/60">
+        <div class="max-w-6xl mx-auto px-6 md:px-10 pt-8 pb-14 md:pt-12 md:pb-16">
+          <!-- Breadcrumbs -->
+          <nav aria-label="Ruta de navegación" class="flex flex-wrap items-center gap-2 text-body-sm text-on-surface-variant mb-10">
+            <a href="#inicio" class="hover:text-primary transition-colors duration-150">Inicio</a>
+            <span class="text-outline">/</span>
+            <a href="#explorar" class="hover:text-primary transition-colors duration-150">Explorar</a>
+            <span class="text-on-surface-variant">/</span>
+            <a href="#explorar" class="hover:text-primary transition-colors duration-150">Integraciones y automatización</a>
+            <span class="text-on-surface-variant">/</span>
+            <span class="text-on-surface">MCP</span>
+          </nav>
+
+          <div class="max-w-3xl flex flex-col gap-5">
+            <span class="font-mono text-mono-xs uppercase text-primary tracking-widest" data-design-text-token="mono-xs">
+              03 — INTEGRACIONES Y AUTOMATIZACIÓN
+            </span>
+
+            <h1 class="font-display text-display-article-mobile md:text-display-article text-on-surface text-balance" data-design-text-token="display-article">
+              Model Context <span class="text-primary font-normal">Protocol</span>
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Descubre cómo MCP permite conectar agentes de inteligencia artificial con herramientas, servicios y fuentes de información externas.
+            </p>
+
+            <!-- Discreet Metadata Line -->
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 font-mono text-mono-xs text-on-surface-variant">
+              <span>Nivel: <span class="text-on-surface">Intermedio</span></span>
+              <span class="text-on-surface-variant">·</span>
+              <span>Lectura: <span class="text-on-surface">8 minutos</span></span>
+              <span class="text-on-surface-variant">·</span>
+              <span>Categoría: <span class="text-on-surface">Integraciones y automatización</span></span>
+              <span class="text-on-surface-variant">·</span>
+              <span>Actualizado: <span class="text-on-surface">Dic 2026</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-Column Documentation Layout -->
+      <div class="max-w-6xl mx-auto px-6 md:px-10 py-12 md:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+
+          <!-- Left Column: Sticky Desktop Index / Collapsible Mobile Index -->
+          <aside class="lg:col-span-3 lg:sticky lg:top-24">
+            <!-- Mobile Collapsible Index -->
+            <div class="lg:hidden mb-4">
+              <button id="mobile-toc-toggle" type="button" aria-expanded="false" aria-controls="article-toc-nav" class="w-full flex items-center justify-between px-4 py-3 bg-surface-container-low border border-outline-variant rounded-md text-label-md text-on-surface">
+                <span class="font-mono text-mono-xs uppercase text-on-surface-variant">Índice del artículo</span>
+                <span id="mobile-toc-icon" class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">expand_more</span>
+              </button>
+            </div>
+
+            <nav id="article-toc-nav" aria-label="Índice del artículo" class="hidden lg:block">
+              <div class="hidden lg:block font-mono text-mono-xs uppercase text-on-surface-variant mb-4">
+                En esta página
+              </div>
+              <ol class="border-l border-outline-variant pl-4 flex flex-col gap-3">
+                <li>
+                  <a href="#que-es-mcp" class="group flex items-baseline gap-2.5 text-body-sm text-primary font-medium transition-colors duration-150">
+                    <span class="font-mono text-mono-xs text-primary">01</span>
+                    <span>¿Qué es MCP?</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#problema" class="group flex items-baseline gap-2.5 text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150">
+                    <span class="font-mono text-mono-xs text-on-surface-variant group-hover:text-primary transition-colors duration-150">02</span>
+                    <span>¿Qué problema resuelve?</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#como-funciona" class="group flex items-baseline gap-2.5 text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150">
+                    <span class="font-mono text-mono-xs text-on-surface-variant group-hover:text-primary transition-colors duration-150">03</span>
+                    <span>¿Cómo funciona?</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#arquitectura" class="group flex items-baseline gap-2.5 text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150">
+                    <span class="font-mono text-mono-xs text-on-surface-variant group-hover:text-primary transition-colors duration-150">04</span>
+                    <span>Arquitectura MCP</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#componentes" class="group flex items-baseline gap-2.5 text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150">
+                    <span class="font-mono text-mono-xs text-on-surface-variant group-hover:text-primary transition-colors duration-150">05</span>
+                    <span>Componentes principales</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#ejemplo-practico" class="group flex items-baseline gap-2.5 text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150">
+                    <span class="font-mono text-mono-xs text-on-surface-variant group-hover:text-primary transition-colors duration-150">06</span>
+                    <span>Ejemplo práctico</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#seguridad" class="group flex items-baseline gap-2.5 text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150">
+                    <span class="font-mono text-mono-xs text-on-surface-variant group-hover:text-primary transition-colors duration-150">07</span>
+                    <span>Seguridad</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#recursos" class="group flex items-baseline gap-2.5 text-body-sm text-on-surface-variant hover:text-on-surface transition-colors duration-150">
+                    <span class="font-mono text-mono-xs text-on-surface-variant group-hover:text-primary transition-colors duration-150">08</span>
+                    <span>Recursos oficiales</span>
+                  </a>
+                </li>
+              </ol>
+            </nav>
+          </aside>
+
+          <!-- Right Column: Main Editorial Article Content -->
+          <article class="lg:col-span-9 max-w-3xl flex flex-col gap-16">
+
+            <!-- Section 5: ¿Qué es MCP? -->
+            <section id="que-es-mcp" class="flex flex-col gap-6">
+              <h2 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                ¿Qué es <span class="text-primary">Model Context Protocol?</span>
+              </h2>
+
+              <div class="flex flex-col gap-4 font-body text-body-md text-on-surface-variant">
+                <p class="text-on-surface text-body-lg">
+                  Model Context Protocol es un protocolo abierto que permite estandarizar la comunicación entre aplicaciones de inteligencia artificial y herramientas o fuentes de información externas.
+                </p>
+                <p>
+                  Hasta hace poco, cada entorno de agentes necesitaba adaptadores propios para conectarse con un repositorio de código, una base de datos o una API interna. Esto obligaba a repetir integraciones similares en cada herramienta de desarrollo o asistente.
+                </p>
+                <p id="problema">
+                  <strong class="text-on-surface font-medium">¿Qué problema resuelve?</strong> MCP introduce una interfaz común entre el cliente que ejecuta el agente y los servidores que exponen capacidades. En lugar de construir integraciones a medida por cada modelo o editor, un servidor MCP puede reutilizarse en cualquier aplicación compatible.
+                </p>
+              </div>
+
+              <!-- Conceptual Flow Block: AI Application -> MCP -> External Tools & Data -->
+              <div class="mt-2 bg-surface-container-low border border-outline-variant rounded-md p-6">
+                <div class="flex items-center justify-between mb-5">
+                  <span class="font-mono text-mono-xs text-on-surface-variant uppercase">Propósito del protocolo</span>
+                  <span class="font-mono text-mono-xs text-primary">Interfaz estándar</span>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                  <div class="flex-1 bg-surface border border-outline-variant rounded px-4 py-3 text-center">
+                    <div class="font-mono text-body-sm text-on-surface">AI Application</div>
+                    <div class="font-body text-body-sm text-on-surface-variant mt-0.5">IDE · CLI · Agente</div>
+                  </div>
+                  <div class="flex items-center justify-center text-primary font-mono text-xs px-1">
+                    <span class="hidden sm:inline">───→</span>
+                    <span class="sm:hidden">↓</span>
+                  </div>
+                  <div class="flex-1 bg-surface-container border border-primary-muted rounded px-4 py-3 text-center">
+                    <div class="font-mono text-body-sm text-primary">MCP</div>
+                    <div class="font-body text-body-sm text-on-surface-variant mt-0.5">JSON-RPC · Contratos</div>
+                  </div>
+                  <div class="flex items-center justify-center text-primary font-mono text-xs px-1">
+                    <span class="hidden sm:inline">───→</span>
+                    <span class="sm:hidden">↓</span>
+                  </div>
+                  <div class="flex-1 bg-surface border border-outline-variant rounded px-4 py-3 text-center">
+                    <div class="font-mono text-body-sm text-on-surface">External Tools &amp; Data</div>
+                    <div class="font-body text-body-sm text-on-surface-variant mt-0.5">Repos · APIs · Datos</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <hr class="border-outline-variant/60">
+
+            <!-- Section 6: ¿Cómo funciona? & Technical Architecture Diagram -->
+            <section id="como-funciona" class="flex flex-col gap-6">
+              <div id="arquitectura" class="flex flex-col gap-3">
+                <h2 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                  Conectando agentes con el <span class="text-primary">mundo exterior.</span>
+                </h2>
+                <p class="font-body text-body-md text-on-surface-variant">
+                  La arquitectura de MCP separa la aplicación anfitriona (Host) de los servidores especializados mediante clientes dedicados. Cada conexión mantiene un canal estructurado para descubrir herramientas, leer recursos y ejecutar acciones bajo control.
+                </p>
+              </div>
+
+              <!-- Architecture Diagram (SVG) -->
+              <figure class="bg-surface-container-low border border-outline-variant rounded-lg p-5 md:p-7">
+                <div class="flex items-center justify-between pb-4 mb-5 border-b border-outline-variant">
+                  <span class="font-mono text-mono-xs text-on-surface-variant uppercase">Arquitectura MCP · Topología de nodos</span>
+                  <span class="font-mono text-mono-xs text-primary">Client ↔ Server</span>
+                </div>
+
+                <svg viewBox="0 0 720 340" class="w-full h-auto" role="img" aria-labelledby="mcp-arch-title">
+                  <title id="mcp-arch-title">Diagrama técnico de arquitectura MCP: Host, MCP Client, MCP Server, Tools, Resources y External Services</title>
+                  <defs>
+                    <radialGradient id="mcp-node-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#648FC5" stop-opacity="0.14"></stop>
+                      <stop offset="100%" stop-color="#101116" stop-opacity="0"></stop>
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Soft blue halo behind center protocol bridge -->
+                  <circle cx="350" cy="170" r="130" fill="url(#mcp-node-glow)"></circle>
+
+                  <!-- Host Container (Left) -->
+                  <rect x="20" y="42" width="190" height="256" rx="8" fill="#08090C" stroke="#252832" stroke-width="1.25"></rect>
+                  <text x="36" y="68" fill="#9297A3" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1">HOST</text>
+                  <text x="36" y="88" fill="#E8EAF0" font-family="Inter, sans-serif" font-size="13" font-weight="500">AI Application</text>
+
+                  <!-- MCP Client inside Host -->
+                  <rect x="36" y="132" width="158" height="74" rx="6" fill="#141720" stroke="#344D6B" stroke-width="1.25"></rect>
+                  <circle cx="52" cy="154" r="3" fill="#648FC5"></circle>
+                  <text x="64" y="158" fill="#E8EAF0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500">MCP Client</text>
+                  <text x="48" y="182" fill="#9297A3" font-family="Inter, sans-serif" font-size="11">Sesión y transporte</text>
+
+                  <!-- Connection: MCP Client <-> MCP Server -->
+                  <line x1="194" y1="169" x2="296" y2="169" stroke="#648FC5" stroke-width="1.5"></line>
+                  <circle cx="245" cy="169" r="3" fill="#648FC5"></circle>
+                  <rect x="218" y="143" width="54" height="20" rx="4" fill="#101116" stroke="#252832" stroke-width="1"></rect>
+                  <text x="245" y="157" text-anchor="middle" fill="#648FC5" font-family="JetBrains Mono, monospace" font-size="10">MCP</text>
+
+                  <!-- MCP Server (Center) -->
+                  <rect x="296" y="112" width="168" height="114" rx="8" fill="#141720" stroke="#648FC5" stroke-width="1.25"></rect>
+                  <circle cx="314" cy="138" r="3.5" fill="#648FC5"></circle>
+                  <text x="326" y="142" fill="#E8EAF0" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="500">MCP Server</text>
+                  <text x="314" y="166" fill="#9297A3" font-family="Inter, sans-serif" font-size="11">Expone capacidades</text>
+                  <text x="314" y="183" fill="#9297A3" font-family="Inter, sans-serif" font-size="11">y valida esquemas</text>
+
+                  <!-- Connecting paths from MCP Server to Capabilities -->
+                  <path d="M 464 142 H 506 V 78 H 532" fill="none" stroke="#344D6B" stroke-width="1.25"></path>
+                  <line x1="464" y1="169" x2="532" y2="169" stroke="#648FC5" stroke-width="1.25"></line>
+                  <path d="M 464 196 H 506 V 260 H 532" fill="none" stroke="#344D6B" stroke-width="1.25"></path>
+
+                  <!-- Node: Tools (Top Right) -->
+                  <g transform="translate(532, 44)">
+                    <rect width="168" height="68" rx="6" fill="#08090C" stroke="#252832" stroke-width="1.25"></rect>
+                    <circle cx="16" cy="24" r="3" fill="#648FC5"></circle>
+                    <text x="28" y="28" fill="#E8EAF0" font-family="JetBrains Mono, monospace" font-size="12">Tools</text>
+                    <text x="16" y="50" fill="#9297A3" font-family="Inter, sans-serif" font-size="11">Acciones ejecutables</text>
+                  </g>
+
+                  <!-- Node: Resources (Middle Right) -->
+                  <g transform="translate(532, 135)">
+                    <rect width="168" height="68" rx="6" fill="#08090C" stroke="#252832" stroke-width="1.25"></rect>
+                    <circle cx="16" cy="24" r="3" fill="#648FC5"></circle>
+                    <text x="28" y="28" fill="#E8EAF0" font-family="JetBrains Mono, monospace" font-size="12">Resources</text>
+                    <text x="16" y="50" fill="#9297A3" font-family="Inter, sans-serif" font-size="11">Datos y contexto</text>
+                  </g>
+
+                  <!-- Node: External Services (Bottom Right) -->
+                  <g transform="translate(532, 226)">
+                    <rect width="168" height="68" rx="6" fill="#08090C" stroke="#252832" stroke-width="1.25"></rect>
+                    <circle cx="16" cy="24" r="3" fill="#416C9F"></circle>
+                    <text x="28" y="28" fill="#E8EAF0" font-family="JetBrains Mono, monospace" font-size="12">External Services</text>
+                    <text x="16" y="50" fill="#9297A3" font-family="Inter, sans-serif" font-size="11">Git · DBs · APIs</text>
+                  </g>
+                </svg>
+
+                <!-- Compact Legend -->
+                <figcaption class="mt-5 pt-4 border-t border-outline-variant flex flex-wrap items-center gap-x-6 gap-y-2 text-body-sm text-on-surface-variant">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-primary"></span>
+                    <span>Canal estándar MCP (cliente-servidor)</span>
+                  </span>
+                  <span class="inline-flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-primary-muted"></span>
+                    <span>Capacidades expuestas y servicios externos</span>
+                  </span>
+                </figcaption>
+              </figure>
+            </section>
+
+            <hr class="border-outline-variant/60">
+
+            <!-- Section 7: Componentes principales -->
+            <section id="componentes" class="flex flex-col gap-6">
+              <div class="flex flex-col gap-2">
+                <h2 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                  Las piezas que <span class="text-primary">forman MCP.</span>
+                </h2>
+                <p class="font-body text-body-md text-on-surface-variant">
+                  Un servidor MCP organiza lo que ofrece al agente en tres primitivas principales.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Tools -->
+                <div class="bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-5">
+                  <div class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-mono-xs text-primary uppercase">EXECUTION</span>
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">build</span>
+                    </div>
+                    <h3 class="font-display text-title-md text-on-surface">Tools</h3>
+                    <p class="font-body text-body-sm text-on-surface-variant">
+                      Herramientas que permiten ejecutar acciones concretas bajo demanda del modelo.
+                    </p>
+                  </div>
+                  <div class="pt-3 border-t border-outline-variant font-mono text-mono-xs text-on-surface-variant">
+                    search_issues() · run_query()
+                  </div>
+                </div>
+
+                <!-- Resources -->
+                <div class="bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-5">
+                  <div class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-mono-xs text-primary uppercase">CONTEXT</span>
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">database</span>
+                    </div>
+                    <h3 class="font-display text-title-md text-on-surface">Resources</h3>
+                    <p class="font-body text-body-sm text-on-surface-variant">
+                      Fuentes de información de solo lectura que proporcionan contexto al agente.
+                    </p>
+                  </div>
+                  <div class="pt-3 border-t border-outline-variant font-mono text-mono-xs text-on-surface-variant">
+                    repo://README · logs://latest
+                  </div>
+                </div>
+
+                <!-- Prompts -->
+                <div class="bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-5">
+                  <div class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-mono-xs text-primary uppercase">TEMPLATES</span>
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">code_blocks</span>
+                    </div>
+                    <h3 class="font-display text-title-md text-on-surface">Prompts</h3>
+                    <p class="font-body text-body-sm text-on-surface-variant">
+                      Plantillas reutilizables para estandarizar flujos e interacciones frecuentes.
+                    </p>
+                  </div>
+                  <div class="pt-3 border-t border-outline-variant font-mono text-mono-xs text-on-surface-variant">
+                    /review-pr · /summarize-diff
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <hr class="border-outline-variant/60">
+
+            <!-- Section 8: Ejemplo práctico -->
+            <section id="ejemplo-practico" class="flex flex-col gap-6">
+              <div class="flex flex-col gap-2">
+                <h2 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                  MCP en un <span class="text-primary">escenario real.</span>
+                </h2>
+                <p class="font-body text-body-md text-on-surface-variant">
+                  Imagina que un agente necesita consultar información de un repositorio externo mientras trabaja en un proyecto.
+                </p>
+              </div>
+
+              <!-- 4 Connected Steps -->
+              <ol class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <li class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex items-start gap-3">
+                  <span class="font-mono text-mono-xs text-primary mt-0.5">01</span>
+                  <span class="font-body text-body-sm text-on-surface">El usuario solicita información sobre incidencias abiertas en el repositorio.</span>
+                </li>
+                <li class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex items-start gap-3">
+                  <span class="font-mono text-mono-xs text-primary mt-0.5">02</span>
+                  <span class="font-body text-body-sm text-on-surface">El agente detecta que necesita acceder a una herramienta externa.</span>
+                </li>
+                <li class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex items-start gap-3">
+                  <span class="font-mono text-mono-xs text-primary mt-0.5">03</span>
+                  <span class="font-body text-body-sm text-on-surface">MCP facilita la comunicación estructurada con el servidor del repositorio.</span>
+                </li>
+                <li class="bg-surface-container-low border border-outline-variant rounded-md p-4 flex items-start gap-3">
+                  <span class="font-mono text-mono-xs text-primary mt-0.5">04</span>
+                  <span class="font-body text-body-sm text-on-surface">El agente recibe los datos verificados y continúa trabajando en la solución.</span>
+                </li>
+              </ol>
+
+              <!-- Illustrative Code Block with Line Numbers & Copy Button -->
+              <div class="bg-surface-container-low border border-outline-variant rounded-md overflow-hidden">
+                <div class="flex items-center justify-between px-4 py-2.5 border-b border-outline-variant bg-surface-container">
+                  <span class="font-mono text-mono-xs text-on-surface-variant">mcp.config.json · Ejemplo ilustrativo</span>
+                  <button id="copy-code-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-outline-variant bg-surface-container-low text-mono-xs font-mono text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-150">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+                    <span id="copy-code-label">Copiar</span>
+                  </button>
+                </div>
+                <div class="p-4 overflow-x-auto font-mono text-body-sm leading-6">
+<pre id="mcp-code-sample" class="text-on-surface"><span class="text-on-surface-variant select-none mr-4">1</span>{
+<span class="text-on-surface-variant select-none mr-4">2</span>  <span class="text-primary">&#34;mcpServers&#34;</span>: {
+<span class="text-on-surface-variant select-none mr-4">3</span>    <span class="text-primary">&#34;repository&#34;</span>: {
+<span class="text-on-surface-variant select-none mr-4">4</span>      <span class="text-primary">&#34;command&#34;</span>: <span class="text-on-surface-variant">&#34;npx&#34;</span>,
+<span class="text-on-surface-variant select-none mr-4">5</span>      <span class="text-primary">&#34;args&#34;</span>: [<span class="text-on-surface-variant">&#34;-y&#34;</span>, <span class="text-on-surface-variant">&#34;@atlas/mcp-repo-server&#34;</span>],
+<span class="text-on-surface-variant select-none mr-4">6</span>      <span class="text-primary">&#34;permissions&#34;</span>: [<span class="text-on-surface-variant">&#34;issues:read&#34;</span>, <span class="text-on-surface-variant">&#34;files:read&#34;</span>]
+<span class="text-on-surface-variant select-none mr-4">7</span>    }
+<span class="text-on-surface-variant select-none mr-4">8</span>  }
+<span class="text-on-surface-variant select-none mr-4">9</span>}</pre>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 9: Bloque destacado — Seguridad y permisos -->
+            <section id="seguridad" class="border-l-2 border-primary bg-surface-container-low/70 rounded-r-md px-6 py-5 flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">shield</span>
+                <h3 class="font-display text-title-md text-on-surface">Seguridad y permisos</h3>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Las conexiones con herramientas externas deben gestionarse con permisos adecuados y teniendo en cuenta los datos que se comparten con cada servicio. Aplica el principio de mínimo privilegio y revisa qué acciones requieren confirmación explícita.
+              </p>
+            </section>
+
+            <hr class="border-outline-variant/60">
+
+            <!-- Section 10: Conceptos relacionados -->
+            <section class="flex flex-col gap-6">
+              <h2 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                Continúa <span class="text-primary">explorando.</span>
+              </h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <a href="#explorar" class="group bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 hover:border-outline hover:bg-surface-container transition-colors duration-150">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-mono text-body-lg text-on-surface group-hover:text-primary transition-colors duration-150">Agent Skills</h3>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary transition-colors duration-150" aria-hidden="true">arrow_forward</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant">Paquetes modulares de conocimiento especializado y procedimientos reutilizables.</p>
+                </a>
+
+                <a href="#explorar" class="group bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 hover:border-outline hover:bg-surface-container transition-colors duration-150">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-mono text-body-lg text-on-surface group-hover:text-primary transition-colors duration-150">AGENTS.md</h3>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary transition-colors duration-150" aria-hidden="true">arrow_forward</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant">Convención para declarar instrucciones y reglas de proyecto legibles por agentes.</p>
+                </a>
+
+                <a href="#explorar" class="group bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 hover:border-outline hover:bg-surface-container transition-colors duration-150">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-mono text-body-lg text-on-surface group-hover:text-primary transition-colors duration-150">Hooks</h3>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary transition-colors duration-150" aria-hidden="true">arrow_forward</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant">Automatizaciones deterministas que responden a eventos del ciclo de ejecución.</p>
+                </a>
+
+                <a href="#explorar" class="group bg-surface-container-low border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3 hover:border-outline hover:bg-surface-container transition-colors duration-150">
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-mono text-body-lg text-on-surface group-hover:text-primary transition-colors duration-150">Subagents</h3>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary transition-colors duration-150" aria-hidden="true">arrow_forward</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant">Delegación de subtareas hacia agentes especializados con contexto acotado.</p>
+                </a>
+              </div>
+            </section>
+
+            <!-- Section 11: Fuentes y documentación -->
+            <section id="recursos" class="flex flex-col gap-5">
+              <h2 class="font-display text-headline-md text-on-surface">
+                Profundiza en la <span class="text-primary">documentación.</span>
+              </h2>
+
+              <ul class="divide-y divide-outline-variant border-y border-outline-variant">
+                <li>
+                  <a href="#recursos" class="group py-4 flex items-center justify-between gap-4 hover:text-primary transition-colors duration-150">
+                    <div>
+                      <div class="font-display text-body-md text-on-surface group-hover:text-primary transition-colors duration-150">Especificación oficial de Model Context Protocol</div>
+                      <div class="font-body text-body-sm text-on-surface-variant">Referencia técnica del protocolo, esquemas de mensajes y transporte.</div>
+                    </div>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary shrink-0" aria-hidden="true">north_east</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#recursos" class="group py-4 flex items-center justify-between gap-4 hover:text-primary transition-colors duration-150">
+                    <div>
+                      <div class="font-display text-body-md text-on-surface group-hover:text-primary transition-colors duration-150">Guía de desarrollo de servidores MCP</div>
+                      <div class="font-body text-body-sm text-on-surface-variant">Patrones para exponer Tools y Resources de forma segura y predecible.</div>
+                    </div>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary shrink-0" aria-hidden="true">north_east</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#recursos" class="group py-4 flex items-center justify-between gap-4 hover:text-primary transition-colors duration-150">
+                    <div>
+                      <div class="font-display text-body-md text-on-surface group-hover:text-primary transition-colors duration-150">Catálogo de servidores de referencia</div>
+                      <div class="font-body text-body-sm text-on-surface-variant">Ejemplos mantenidos por la comunidad para sistemas de archivos, Git y bases de datos.</div>
+                    </div>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-primary shrink-0" aria-hidden="true">north_east</span>
+                  </a>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Section 12: Navegación entre artículos -->
+            <nav aria-label="Navegación entre artículos" class="pt-6 border-t border-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <a href="#aprender" class="group flex flex-col gap-1 p-4 rounded-md border border-outline-variant/60 hover:border-outline transition-colors duration-150">
+                <span class="font-mono text-mono-xs uppercase text-on-surface-variant">← Artículo anterior</span>
+                <span class="font-display text-title-md text-on-surface group-hover:text-primary transition-colors duration-150">Agent Skills</span>
+              </a>
+
+              <a href="#aprender" class="group flex flex-col items-start sm:items-end gap-1 p-4 rounded-md border border-outline-variant/60 hover:border-outline transition-colors duration-150">
+                <span class="font-mono text-mono-xs uppercase text-on-surface-variant">Artículo siguiente →</span>
+                <span class="font-display text-title-md text-on-surface group-hover:text-primary transition-colors duration-150">Hooks</span>
+              </a>
+            </nav>
+
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <!-- Section 13: Footer (Same visual language as Landing Page) -->
+    <footer id="glosario" class="border-t border-outline-variant bg-surface py-12">
+      <div class="max-w-6xl mx-auto px-6 md:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="sm:col-span-2 lg:col-span-1 flex flex-col gap-3">
+          <div class="inline-flex items-center gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4" stroke="#252832" stroke-width="1.25"></rect>
+              <path d="M8 16L12 8L16 16" stroke="#648FC5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-display font-medium text-sm text-on-surface">Agents Atlas</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Mapa técnico para explorar y comprender el ecosistema de desarrollo con agentes de IA.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-mono text-mono-xs uppercase text-on-surface-variant">Navegación</span>
+          <a href="#inicio" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Inicio</a>
+          <a href="#explorar" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Explorar</a>
+          <a href="#aprender" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Aprender</a>
+          <a href="#glosario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Glosario</a>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-mono text-mono-xs uppercase text-on-surface-variant">Categorías</span>
+          <a href="#explorar" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Fundamentos</a>
+          <a href="#explorar" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Instrucciones y capacidades</a>
+          <a href="#explorar" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Integraciones y automatización</a>
+          <a href="#explorar" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Coordinación y arquitectura</a>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-mono text-mono-xs uppercase text-on-surface-variant">Documentación y fuentes</span>
+          <a href="#recursos" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Especificación AGENTS.md</a>
+          <a href="#recursos" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Model Context Protocol</a>
+          <a href="#recursos" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Guía de Agent Skills</a>
+          <a href="#recursos" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Arquitectura de Harness</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const mobileNavBtn = document.getElementById('mobile-nav-btn');
+      const mobileNavPanel = document.getElementById('mobile-nav-panel');
+      const mobileTocBtn = document.getElementById('mobile-toc-toggle');
+      const tocNav = document.getElementById('article-toc-nav');
+      const tocIcon = document.getElementById('mobile-toc-icon');
+      const copyBtn = document.getElementById('copy-code-btn');
+      const copyLabel = document.getElementById('copy-code-label');
+
+      if (mobileNavBtn && mobileNavPanel) {
+        mobileNavBtn.addEventListener('click', function () {
+          const isHidden = mobileNavPanel.hidden;
+          mobileNavPanel.hidden = !isHidden;
+          mobileNavBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      if (mobileTocBtn && tocNav) {
+        mobileTocBtn.addEventListener('click', function () {
+          const isHidden = tocNav.classList.contains('hidden');
+          tocNav.classList.toggle('hidden', !isHidden);
+          mobileTocBtn.setAttribute('aria-expanded', String(isHidden));
+          if (tocIcon) {
+            tocIcon.textContent = isHidden ? 'expand_less' : 'expand_more';
+          }
+        });
+      }
+
+      if (copyBtn && copyLabel) {
+        copyBtn.addEventListener('click', function () {
+          const rawCode = '{\n  "mcpServers": {\n    "repository": {\n      "command": "npx",\n      "args": ["-y", "@atlas/mcp-repo-server"],\n      "permissions": ["issues:read", "files:read"]\n    }\n  }\n}';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(rawCode).catch(function () {});
+          }
+          copyLabel.textContent = 'Copiado';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copiar';
+          }, 1600);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

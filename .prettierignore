@@ -1,0 +1,11 @@
+dist
+node_modules
+.astro
+pnpm-lock.yaml
+interfaces
+public
+README.md
+DESIGN.md
+.agents
+.commandcode
+skills-lock.json

@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glosario técnico — Agents Atlas</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#08090C',
+            'surface-container-low': '#101116',
+            'surface-container': '#141720',
+            'surface-container-high': '#1A1E2A',
+            'primary': '#648FC5',
+            'on-primary': '#08090C',
+            'secondary': '#365E8D',
+            'on-secondary': '#E8EAF0',
+            'primary-muted': '#344D6B',
+            'on-surface': '#E8EAF0',
+            'on-surface-variant': '#9297A3',
+            'outline': '#545A68',
+            'outline-variant': '#252832',
+          },
+          fontFamily: {
+            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-page': ['44px', { lineHeight: '52px', letterSpacing: '-0.9px', fontWeight: '300' }],
+            'display-page-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '300' }],
+            'headline-lg': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '300' }],
+            'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '300' }],
+            'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '400' }],
+            'title-md': ['17px', { lineHeight: '25px', letterSpacing: '-0.1px', fontWeight: '500' }],
+            'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-xs': ['11px', { lineHeight: '16px', letterSpacing: '1.1px', fontWeight: '500' }],
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '6px',
+            'md': '8px',
+            'lg': '12px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary selection:text-on-secondary">
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Navbar (Identical to all Agents Atlas pages, with Glosario active) -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant/60">
+      <div class="max-w-6xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between gap-8">
+        <a href="#inicio" class="inline-flex items-center gap-2.5 text-on-surface hover:text-primary transition-colors duration-150">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4" stroke="#252832" stroke-width="1.25"></rect>
+            <path d="M8 16L12 8L16 16" stroke="#648FC5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="12" cy="8" r="1.5" fill="#E8EAF0"></circle>
+            <circle cx="8" cy="16" r="1.2" fill="#648FC5"></circle>
+            <circle cx="16" cy="16" r="1.2" fill="#648FC5"></circle>
+          </svg>
+          <span class="font-display font-medium text-base tracking-tight text-on-surface" data-design-text-token="title-md">Agents Atlas</span>
+        </a>
+
+        <div class="flex items-center gap-8">
+          <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-8">
+            <a href="#inicio" class="text-label-md text-on-surface-variant hover:text-primary transition-colors duration-150" data-design-text-token="label-md">Inicio</a>
+            <a href="#explorar" class="text-label-md text-on-surface-variant hover:text-primary transition-colors duration-150" data-design-text-token="label-md">Explorar</a>
+            <a href="#aprender" class="text-label-md text-on-surface-variant hover:text-primary transition-colors duration-150" data-design-text-token="label-md">Aprender</a>
+            <a href="#diccionario" aria-current="page" class="text-label-md text-primary transition-colors duration-150" data-design-text-token="label-md">Glosario</a>
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <button id="nav-search-btn" type="button" aria-label="Enfocar buscador del glosario" class="inline-flex items-center justify-center p-2 text-on-surface-variant hover:text-primary rounded transition-colors duration-150">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            </button>
+            <button id="mobile-nav-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav-panel" class="md:hidden inline-flex items-center justify-center p-2 text-on-surface-variant hover:text-on-surface rounded transition-colors duration-150">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-panel" aria-label="Navegación móvil" hidden class="md:hidden bg-surface-container-low border-t border-outline-variant px-6 py-4">
+        <div class="flex flex-col gap-3">
+          <a href="#inicio" class="text-label-md text-on-surface-variant hover:text-primary py-1">Inicio</a>
+          <a href="#explorar" class="text-label-md text-on-surface-variant hover:text-primary py-1">Explorar</a>
+          <a href="#aprender" class="text-label-md text-on-surface-variant hover:text-primary py-1">Aprender</a>
+          <a href="#diccionario" class="text-label-md text-primary py-1">Glosario</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <!-- SECTION 3, 4, 5, 6: COMPACT HERO, SEARCH, ALPHABET & CATEGORY FILTERS -->
+      <section id="inicio" class="border-b border-outline-variant/60">
+        <div class="max-w-6xl mx-auto px-6 md:px-10 pt-12 pb-10 md:pt-16 md:pb-12">
+          <div class="max-w-3xl flex flex-col gap-4">
+            <span class="font-mono text-mono-xs uppercase text-primary tracking-widest" data-design-text-token="mono-xs">
+              KNOWLEDGE BASE / GLOSSARY
+            </span>
+
+            <h1 class="font-display text-display-page-mobile md:text-display-page text-on-surface text-balance" data-design-text-token="display-page">
+              Un lenguaje común para explorar el <span class="text-primary font-normal">universo de los agentes.</span>
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Descubre el significado de los términos, tecnologías y conceptos que forman parte del ecosistema de desarrollo con agentes de inteligencia artificial.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-mono-xs text-on-surface-variant">
+              <span>Términos técnicos</span>
+              <span>·</span>
+              <span>4 categorías</span>
+              <span>·</span>
+              <span>Definiciones y recursos relacionados</span>
+            </div>
+          </div>
+
+          <!-- Primary Search Input -->
+          <div class="mt-8 max-w-2xl flex flex-col gap-2">
+            <form id="glossary-search-form" role="search" class="flex items-center w-full bg-surface-container-low border border-outline-variant rounded-md px-4 py-3 focus-within:border-primary transition-colors duration-150">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-3 shrink-0" aria-hidden="true">search</span>
+              <input id="glossary-search-input" type="search" aria-label="Busca un término, concepto o tecnología" placeholder="Busca un término, concepto o tecnología..." autocomplete="off" class="w-full bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+              <span class="ml-3 shrink-0 font-mono text-mono-xs text-on-surface-variant border border-outline-variant rounded-sm px-1.5 py-0.5">/</span>
+            </form>
+            <p class="font-mono text-mono-xs text-on-surface-variant">Ej. MCP, Agent Loop, Context Window...</p>
+          </div>
+
+          <!-- Alphabetical Index A-Z -->
+          <nav aria-label="Índice alfabético" class="mt-7 pt-6 border-t border-outline-variant/60 flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button type="button" data-letter="all" class="alpha-btn shrink-0 px-2 py-1 font-mono text-mono-xs text-primary border-b border-primary">Todos</button>
+            <button type="button" data-letter="A" class="alpha-btn shrink-0 px-2 py-1 font-mono text-mono-xs text-on-surface hover:text-primary border-b border-transparent transition-colors duration-150">A</button>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">B</span>
+            <button type="button" data-letter="C" class="alpha-btn shrink-0 px-2 py-1 font-mono text-mono-xs text-on-surface hover:text-primary border-b border-transparent transition-colors duration-150">C</button>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">D</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">E</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">F</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">G</span>
+            <button type="button" data-letter="H" class="alpha-btn shrink-0 px-2 py-1 font-mono text-mono-xs text-on-surface hover:text-primary border-b border-transparent transition-colors duration-150">H</button>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">I</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">J</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">K</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">L</span>
+            <button type="button" data-letter="M" class="alpha-btn shrink-0 px-2 py-1 font-mono text-mono-xs text-on-surface hover:text-primary border-b border-transparent transition-colors duration-150">M</button>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">N</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">O</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">P</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">Q</span>
+            <button type="button" data-letter="R" class="alpha-btn shrink-0 px-2 py-1 font-mono text-mono-xs text-on-surface hover:text-primary border-b border-transparent transition-colors duration-150">R</button>
+            <button type="button" data-letter="S" class="alpha-btn shrink-0 px-2 py-1 font-mono text-mono-xs text-on-surface hover:text-primary border-b border-transparent transition-colors duration-150">S</button>
+            <button type="button" data-letter="T" class="alpha-btn shrink-0 px-2 py-1 font-mono text-mono-xs text-on-surface hover:text-primary border-b border-transparent transition-colors duration-150">T</button>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">U</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">V</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">W</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">X</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">Y</span>
+            <span class="shrink-0 px-1.5 py-1 font-mono text-mono-xs text-on-surface-variant select-none">Z</span>
+          </nav>
+
+          <!-- Category Filters -->
+          <nav aria-label="Filtrar términos por categoría" class="mt-5 flex flex-wrap items-center gap-2">
+            <button type="button" data-cat="all" class="cat-filter px-3 py-1 rounded border border-primary bg-surface-container-low text-label-md text-primary transition-colors duration-150">Todos</button>
+            <button type="button" data-cat="fundamentos" class="cat-filter px-3 py-1 rounded border border-outline-variant bg-surface text-label-md text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-150">Fundamentos</button>
+            <button type="button" data-cat="instrucciones" class="cat-filter px-3 py-1 rounded border border-outline-variant bg-surface text-label-md text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-150">Instrucciones y capacidades</button>
+            <button type="button" data-cat="integraciones" class="cat-filter px-3 py-1 rounded border border-outline-variant bg-surface text-label-md text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-150">Integraciones y automatización</button>
+            <button type="button" data-cat="coordinacion" class="cat-filter px-3 py-1 rounded border border-outline-variant bg-surface text-label-md text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors duration-150">Coordinación y arquitectura</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- SECTION 7, 8, 9, 10: GLOSSARY LIST + OPTIONAL SIDEBAR -->
+      <section id="diccionario" class="max-w-6xl mx-auto px-6 md:px-10 py-14 md:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+          <!-- Main Dictionary Column (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col gap-12">
+            <div class="flex flex-col gap-2">
+              <h2 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+                Explora los <span class="text-primary">conceptos.</span>
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Una colección de definiciones para comprender el lenguaje del ecosistema de agentes de IA.
+              </p>
+            </div>
+
+            <!-- Empty / No-Results State -->
+            <div id="glossary-empty-state" hidden class="border border-outline-variant rounded-md bg-surface-container-low p-8 flex flex-col items-start gap-3">
+              <h3 class="font-display text-title-md text-on-surface">No encontramos este término.</h3>
+              <p class="font-body text-body-md text-on-surface-variant">Prueba con otro nombre o explora las categorías disponibles.</p>
+              <button id="glossary-reset-btn" type="button" class="mt-1 inline-flex items-center gap-1.5 text-label-md text-primary hover:text-on-surface transition-colors duration-150">
+                <span>Explorar todos los conceptos</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+
+            <!-- Letter Group A -->
+            <div class="letter-group flex flex-col" data-letter="A">
+              <h3 class="font-display text-headline-md text-primary pb-3 border-b border-outline-variant">A</h3>
+              <div class="divide-y divide-outline-variant">
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="fundamentos" data-term="agent sistema ia razonamiento herramientas">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Agent</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Fundamentos</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Sistema basado en IA capaz de ejecutar tareas mediante razonamiento, herramientas e interacción con su entorno.
+                  </p>
+                  <div class="pt-1">
+                    <button type="button" class="expand-term-btn inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150" aria-expanded="false">
+                      <span>Ampliar definición</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                    </button>
+                    <div class="term-extra mt-3 pl-4 border-l border-primary-muted font-body text-body-sm text-on-surface-variant" hidden>
+                      A diferencia de una llamada única a un modelo de lenguaje, un agente mantiene estado entre pasos, evalúa observaciones y decide qué acción tomar a continuación.
+                    </div>
+                  </div>
+                </article>
+
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="fundamentos" data-term="agent loop ciclo ejecucion herramientas">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Agent Loop</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Fundamentos</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Ciclo de ejecución mediante el cual un agente interpreta instrucciones, utiliza herramientas y continúa trabajando hasta completar una tarea.
+                  </p>
+                  <div class="pt-1">
+                    <button type="button" class="expand-term-btn inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150" aria-expanded="false">
+                      <span>Ampliar definición</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                    </button>
+                    <div class="term-extra mt-3 pl-4 border-l border-primary-muted font-body text-body-sm text-on-surface-variant" hidden>
+                      Cada iteración incorpora el resultado de la herramienta ejecutada dentro del contexto para refinar el siguiente paso.
+                    </div>
+                  </div>
+                </article>
+
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="instrucciones" data-term="agents.md archivo instrucciones convenciones">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">AGENTS.md</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Instrucciones y capacidades</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Archivo utilizado para proporcionar instrucciones y convenciones de trabajo a agentes de programación dentro de un proyecto.
+                  </p>
+                  <div class="pt-1">
+                    <a href="#explorar" class="inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150">
+                      <span>Leer documentación</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </div>
+                </article>
+
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="instrucciones" data-term="agent skills paquetes procedimientos especializados">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Agent Skills</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Instrucciones y capacidades</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Paquetes reutilizables que proporcionan procedimientos, conocimientos e instrucciones especializadas a los agentes.
+                  </p>
+                  <div class="pt-1">
+                    <a href="#explorar" class="inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150">
+                      <span>Leer documentación</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Letter Group C -->
+            <div class="letter-group flex flex-col" data-letter="C">
+              <h3 class="font-display text-headline-md text-primary pb-3 border-b border-outline-variant">C</h3>
+              <div class="divide-y divide-outline-variant">
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="fundamentos" data-term="context window ventana contexto tokens">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Context Window</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Fundamentos</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Cantidad de información que un modelo puede procesar dentro de una interacción.
+                  </p>
+                  <div class="pt-1">
+                    <button type="button" class="expand-term-btn inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150" aria-expanded="false">
+                      <span>Ampliar definición</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                    </button>
+                    <div class="term-extra mt-3 pl-4 border-l border-primary-muted font-body text-body-sm text-on-surface-variant" hidden>
+                      Gestionar qué archivos, resúmenes y resultados de herramientas permanecen en la ventana de contexto es clave para mantener la precisión del agente.
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Letter Group H -->
+            <div class="letter-group flex flex-col" data-letter="H">
+              <h3 class="font-display text-headline-md text-primary pb-3 border-b border-outline-variant">H</h3>
+              <div class="divide-y divide-outline-variant">
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="coordinacion" data-term="harness engineering infraestructura ejecucion">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Harness Engineering</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Coordinación y arquitectura</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Diseño de la infraestructura y los mecanismos que permiten gestionar y controlar la ejecución de agentes.
+                  </p>
+                  <div class="pt-1">
+                    <a href="#explorar" class="inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150">
+                      <span>Leer documentación</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </div>
+                </article>
+
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="integraciones" data-term="hooks eventos automatizacion">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Hooks</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Integraciones y automatización</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Mecanismos que permiten ejecutar acciones cuando ocurren determinados eventos durante el funcionamiento de un agente.
+                  </p>
+                  <div class="pt-1">
+                    <a href="#explorar" class="inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150">
+                      <span>Leer documentación</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Letter Group M -->
+            <div class="letter-group flex flex-col" data-letter="M">
+              <h3 class="font-display text-headline-md text-primary pb-3 border-b border-outline-variant">M</h3>
+              <div class="divide-y divide-outline-variant">
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="integraciones" data-term="model context protocol mcp protocolo herramientas">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Model Context Protocol (MCP)</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Integraciones y automatización</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Protocolo abierto que estandariza la comunicación entre aplicaciones de IA y herramientas o fuentes de información externas.
+                  </p>
+                  <div class="pt-1">
+                    <a href="#explorar" class="inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150">
+                      <span>Leer documentación</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </div>
+                </article>
+
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="integraciones" data-term="mcp client cliente comunicacion servidor">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">MCP Client</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Integraciones y automatización</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Componente encargado de establecer la comunicación con un servidor MCP.
+                  </p>
+                  <div class="pt-1">
+                    <button type="button" class="expand-term-btn inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150" aria-expanded="false">
+                      <span>Ampliar definición</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                    </button>
+                    <div class="term-extra mt-3 pl-4 border-l border-primary-muted font-body text-body-sm text-on-surface-variant" hidden>
+                      Reside dentro de la aplicación anfitriona (Host) y mantiene una sesión uno-a-uno con cada servidor MCP conectado.
+                    </div>
+                  </div>
+                </article>
+
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="integraciones" data-term="mcp server servidor herramientas recursos">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">MCP Server</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Integraciones y automatización</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Componente que expone capacidades como herramientas y recursos a través del protocolo MCP.
+                  </p>
+                  <div class="pt-1">
+                    <button type="button" class="expand-term-btn inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150" aria-expanded="false">
+                      <span>Ampliar definición</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                    </button>
+                    <div class="term-extra mt-3 pl-4 border-l border-primary-muted font-body text-body-sm text-on-surface-variant" hidden>
+                      Puede ejecutarse de forma local (stdio) o remota (HTTP/SSE) y encapsula la lógica de acceso a APIs, archivos o bases de datos.
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Letter Group R -->
+            <div class="letter-group flex flex-col" data-letter="R">
+              <h3 class="font-display text-headline-md text-primary pb-3 border-b border-outline-variant">R</h3>
+              <div class="divide-y divide-outline-variant">
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="integraciones" data-term="resources recursos contexto mcp">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Resources</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Integraciones y automatización</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Información que puede proporcionar contexto a las aplicaciones y agentes conectados mediante MCP.
+                  </p>
+                  <div class="pt-1">
+                    <button type="button" class="expand-term-btn inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150" aria-expanded="false">
+                      <span>Ampliar definición</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                    </button>
+                    <div class="term-extra mt-3 pl-4 border-l border-primary-muted font-body text-body-sm text-on-surface-variant" hidden>
+                      Funcionan como fuentes de datos de solo lectura identificadas mediante URIs estructuradas.
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Letter Group S -->
+            <div class="letter-group flex flex-col" data-letter="S">
+              <h3 class="font-display text-headline-md text-primary pb-3 border-b border-outline-variant">S</h3>
+              <div class="divide-y divide-outline-variant">
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="coordinacion" data-term="subagents delegacion tareas especializados">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Subagents</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Coordinación y arquitectura</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Agentes especializados que reciben tareas delegadas y pueden trabajar coordinadamente con un agente principal.
+                  </p>
+                  <div class="pt-1">
+                    <a href="#explorar" class="inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150">
+                      <span>Leer documentación</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- Letter Group T -->
+            <div class="letter-group flex flex-col" data-letter="T">
+              <h3 class="font-display text-headline-md text-primary pb-3 border-b border-outline-variant">T</h3>
+              <div class="divide-y divide-outline-variant">
+                <article class="term-row py-6 flex flex-col gap-2.5" data-cat="fundamentos" data-term="tool calling herramientas ejecucion">
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface">Tool Calling</h4>
+                    <span class="font-mono text-mono-xs text-on-surface-variant">Fundamentos</span>
+                  </div>
+                  <p class="font-body text-body-md text-on-surface-variant">
+                    Mecanismo mediante el cual un modelo solicita la ejecución de herramientas externas para realizar determinadas tareas.
+                  </p>
+                  <div class="pt-1">
+                    <button type="button" class="expand-term-btn inline-flex items-center gap-1 text-label-md text-primary hover:text-on-surface transition-colors duration-150" aria-expanded="false">
+                      <span>Ampliar definición</span>
+                      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+                    </button>
+                    <div class="term-extra mt-3 pl-4 border-l border-primary-muted font-body text-body-sm text-on-surface-variant" hidden>
+                      El modelo emite una llamada estructurada con parámetros tipados que el entorno de ejecución valida y resuelve antes de devolver la respuesta.
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Optional Sidebar: Term of the Day (Desktop Sticky, Compact on Mobile) -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-24">
+            <div class="bg-surface-container-low border border-outline-variant rounded-lg p-6 flex flex-col gap-4">
+              <span class="font-mono text-mono-xs uppercase text-primary">TERM OF THE DAY</span>
+              <h3 class="font-display text-title-md text-on-surface">Model Context Protocol</h3>
+              <p class="font-body text-body-sm text-on-surface-variant">
+                “Una forma estandarizada de conectar aplicaciones de IA con herramientas y fuentes externas.”
+              </p>
+
+              <!-- Compact Conceptual Schema -->
+              <div class="bg-surface border border-outline-variant rounded p-3 flex flex-col gap-2 font-mono text-mono-xs text-center">
+                <div class="py-1.5 px-2 rounded bg-surface-container text-on-surface">AI APPLICATION</div>
+                <div class="text-primary">↓</div>
+                <div class="py-1.5 px-2 rounded bg-surface-container border border-primary-muted text-primary">MCP</div>
+                <div class="text-primary">↓</div>
+                <div class="py-1.5 px-2 rounded bg-surface-container text-on-surface-variant">EXTERNAL TOOLS</div>
+              </div>
+
+              <a href="#explorar" class="inline-flex items-center gap-1.5 text-label-md text-primary hover:text-on-surface transition-colors duration-150 pt-1">
+                <span>Leer documentación</span>
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+
+      <!-- SECTION 11: SIGUE EXPLORANDO -->
+      <section class="border-t border-outline-variant/60 bg-surface-container-low/40 py-20 md:py-24">
+        <div class="max-w-6xl mx-auto px-6 md:px-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
+          <div class="max-w-xl flex flex-col gap-3">
+            <h2 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface" data-design-text-token="headline-lg">
+              Un término puede llevarte <span class="text-primary">mucho más lejos.</span>
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant">
+              Profundiza en los conceptos y descubre cómo se relacionan las tecnologías del ecosistema.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 shrink-0">
+            <a id="explorar" href="#diccionario" class="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary text-on-secondary rounded text-label-md hover:bg-primary hover:text-on-primary transition-colors duration-150">
+              <span>Explorar todos los conceptos</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a id="aprender" href="#diccionario" class="inline-flex items-center gap-1.5 text-label-md text-on-surface-variant hover:text-primary transition-colors duration-150">
+              <span>Seguir la ruta de aprendizaje</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SECTION 12: FOOTER (Identical to Landing, Docs, Explore & Learn) -->
+    <footer class="border-t border-outline-variant bg-surface py-12">
+      <div class="max-w-6xl mx-auto px-6 md:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="sm:col-span-2 lg:col-span-1 flex flex-col gap-3">
+          <div class="inline-flex items-center gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4" stroke="#252832" stroke-width="1.25"></rect>
+              <path d="M8 16L12 8L16 16" stroke="#648FC5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-display font-medium text-sm text-on-surface">Agents Atlas</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Mapa técnico para explorar y comprender el ecosistema de desarrollo con agentes de IA.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-mono text-mono-xs uppercase text-on-surface-variant">Navegación</span>
+          <a href="#inicio" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Inicio</a>
+          <a href="#explorar" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Explorar</a>
+          <a href="#aprender" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Aprender</a>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Glosario</a>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-mono text-mono-xs uppercase text-on-surface-variant">Categorías</span>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Fundamentos</a>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Instrucciones y capacidades</a>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Integraciones y automatización</a>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Coordinación y arquitectura</a>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-mono text-mono-xs uppercase text-on-surface-variant">Documentación y fuentes</span>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Especificación AGENTS.md</a>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Model Context Protocol</a>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Guía de Agent Skills</a>
+          <a href="#diccionario" class="text-body-sm text-on-surface-variant hover:text-primary transition-colors duration-150">Arquitectura de Harness</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const mobileNavBtn = document.getElementById('mobile-nav-btn');
+      const mobileNavPanel = document.getElementById('mobile-nav-panel');
+      const navSearchBtn = document.getElementById('nav-search-btn');
+      const searchInput = document.getElementById('glossary-search-input');
+      const alphaBtns = document.querySelectorAll('.alpha-btn');
+      const catBtns = document.querySelectorAll('.cat-filter');
+      const letterGroups = document.querySelectorAll('.letter-group');
+      const emptyState = document.getElementById('glossary-empty-state');
+      const resetBtn = document.getElementById('glossary-reset-btn');
+      const expandBtns = document.querySelectorAll('.expand-term-btn');
+
+      let activeLetter = 'all';
+      let activeCat = 'all';
+
+      function applyFilters() {
+        const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        let totalVisible = 0;
+
+        letterGroups.forEach(function (group) {
+          const letter = group.getAttribute('data-letter');
+          const letterMatch = activeLetter === 'all' || letter === activeLetter;
+          let groupVisible = 0;
+
+          group.querySelectorAll('.term-row').forEach(function (row) {
+            const cat = row.getAttribute('data-cat');
+            const text = (row.getAttribute('data-term') || '') + ' ' + row.textContent.toLowerCase();
+            const catMatch = activeCat === 'all' || cat === activeCat;
+            const queryMatch = !q || text.indexOf(q) !== -1;
+            const show = letterMatch && catMatch && queryMatch;
+            row.hidden = !show;
+            if (show) {
+              groupVisible++;
+              totalVisible++;
+            }
+          });
+
+          group.hidden = groupVisible === 0;
+        });
+
+        if (emptyState) {
+          emptyState.hidden = totalVisible > 0;
+        }
+      }
+
+      if (mobileNavBtn && mobileNavPanel) {
+        mobileNavBtn.addEventListener('click', function () {
+          const isHidden = mobileNavPanel.hidden;
+          mobileNavPanel.hidden = !isHidden;
+          mobileNavBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      if (navSearchBtn && searchInput) {
+        navSearchBtn.addEventListener('click', function () {
+          searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(function () { searchInput.focus(); }, 200);
+        });
+      }
+
+      alphaBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeLetter = btn.getAttribute('data-letter');
+          alphaBtns.forEach(function (b) {
+            const isSel = b === btn;
+            b.classList.toggle('text-primary', isSel);
+            b.classList.toggle('border-primary', isSel);
+            b.classList.toggle('text-on-surface', !isSel);
+            b.classList.toggle('border-transparent', !isSel);
+          });
+          applyFilters();
+        });
+      });
+
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          catBtns.forEach(function (b) {
+            const isSel = b === btn;
+            b.classList.toggle('border-primary', isSel);
+            b.classList.toggle('text-primary', isSel);
+            b.classList.toggle('bg-surface-container-low', isSel);
+            b.classList.toggle('border-outline-variant', !isSel);
+            b.classList.toggle('text-on-surface-variant', !isSel);
+            b.classList.toggle('bg-surface', !isSel);
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+        document.addEventListener('keydown', function (e) {
+          if (e.key === '/' && document.activeElement !== searchInput) {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          if (searchInput) searchInput.value = '';
+          activeLetter = 'all';
+          activeCat = 'all';
+          alphaBtns[0].click();
+          catBtns[0].click();
+        });
+      }
+
+      expandBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const extra = btn.parentElement.querySelector('.term-extra');
+          if (!extra) return;
+          const isHidden = extra.hidden;
+          extra.hidden = !isHidden;
+          btn.setAttribute('aria-expanded', String(isHidden));
+          btn.querySelector('span:first-child').textContent = isHidden ? 'Ocultar definición' : 'Ampliar definición';
+          btn.querySelector('.material-symbols-outlined').textContent = isHidden ? 'remove' : 'add';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
