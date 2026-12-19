@@ -1,10 +1,7 @@
 ---
-import { Image } from 'astro:assets';
-import heroImage from '@/assets/fondo_hero.webp';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/Container.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
-import CategoryCard from '@/components/CategoryCard.astro';
 import HeroSearch from '@/components/HeroSearch.astro';
 import { Icon } from 'astro-icon/components';
 import { categories } from '@/data/categories';
@@ -14,38 +11,74 @@ const concepts = [
     slug: 'agents-md',
     title: 'AGENTS.md',
     category: 'Instrucciones',
+    categoryId: 'instrucciones',
+    icon: 'material-symbols:description',
+    role: 'Las instrucciones del proyecto',
     description: 'Archivo estándar para definir instrucciones, contexto y reglas de proyecto.',
+    detail:
+      'Es lo primero que el agente lee al entrar en un proyecto. Ahí constan las convenciones, los comandos habituales y los límites que debe respetar.',
+    aporta: 'Contexto y reglas antes de tocar una sola línea de código.',
   },
   {
     slug: 'agent-skills',
     title: 'Agent Skills',
     category: 'Capacidades',
+    categoryId: 'instrucciones',
+    icon: 'material-symbols:menu-book',
+    role: 'Conocimiento reutilizable',
     description: 'Paquetes modulares de conocimiento y procedimientos reutilizables.',
+    detail:
+      'Una Skill empaqueta un procedimiento completo —por ejemplo, cómo desplegar o cómo revisar código— para que el agente lo cargue solo cuando la tarea lo necesita.',
+    aporta: 'Procedimientos especializados bajo demanda, sin cargar todo el contexto siempre.',
   },
   {
     slug: 'mcp',
     title: 'MCP',
     category: 'Integraciones',
+    categoryId: 'integraciones',
+    icon: 'material-symbols:cable',
+    role: 'La conexión con el exterior',
     description:
       'Model Context Protocol: estándar abierto para conectar modelos con datos y herramientas.',
+    detail:
+      'MCP define cómo un agente se conecta con repositorios, bases de datos, APIs y otros servicios. Es el protocolo que separa la herramienta del modelo.',
+    aporta: 'Herramientas y datos externos sin acoplar el agente a un proveedor concreto.',
   },
   {
     slug: 'hooks',
     title: 'Hooks',
     category: 'Automatización',
+    categoryId: 'integraciones',
+    icon: 'material-symbols:bolt',
+    role: 'Reacciones del entorno',
     description: 'Disparadores deterministas que ejecutan validaciones ante eventos del agente.',
+    detail:
+      'Cuando el agente termina una acción, un Hook puede ejecutar una validación automática —formato, pruebas, revisión— antes de continuar. No depende del modelo: ocurre siempre.',
+    aporta: 'Control determinista en puntos concretos de la ejecución.',
   },
   {
     slug: 'subagents',
     title: 'Subagents',
     category: 'Coordinación',
+    categoryId: 'coordinacion',
+    icon: 'material-symbols:group',
+    role: 'Tareas delegadas',
     description: 'Agentes especializados en tareas concretas coordinados por un agente principal.',
+    detail:
+      'Un agente principal puede delegar una parte del trabajo en subagentes especializados. Cada uno trabaja con su propio contexto y devuelve un resultado concreto.',
+    aporta: 'Reparto de tareas complejas entre agentes con responsabilidades acotadas.',
   },
   {
     slug: 'harness-engineering',
     title: 'Harness Engineering',
     category: 'Arquitectura',
+    categoryId: 'coordinacion',
+    icon: 'material-symbols:shield',
+    role: 'El entorno que lo contiene',
     description: 'Diseño del entorno de ejecución, evaluación y límites de seguridad del agente.',
+    detail:
+      'El harness es todo lo que rodea al modelo: permisos, herramientas disponibles, evaluación de resultados y límites. Es donde se decide qué puede y qué no puede hacer el agente.',
+    aporta: 'Seguridad y evaluación: el marco que hace fiable al agente.',
   },
 ];
 
@@ -55,271 +88,746 @@ const searchItems = concepts.map((concept) => ({
   href: `#concepto-${concept.slug}`,
 }));
 
+const tickerTerms = [
+  'Agent Loop',
+  'Tool Calling',
+  'AGENTS.md',
+  'Agent Skills',
+  'MCP',
+  'Hooks',
+  'Subagents',
+  'Harness Engineering',
+];
+
+const loopSteps = [
+  {
+    id: 'observar',
+    label: 'Observar',
+    title: 'Lee el contexto',
+    body: 'El agente lee la tarea, el archivo AGENTS.md y el estado del proyecto antes de actuar. Todavía no ha modificado nada: primero entiende dónde está.',
+    log: '→ leer AGENTS.md · explorar src/',
+  },
+  {
+    id: 'decidir',
+    label: 'Decidir',
+    title: 'Planifica el siguiente paso',
+    body: 'Con el contexto ya cargado, elige el paso más pequeño que acerque la tarea a su fin: editar un archivo, consultar la documentación o ejecutar una prueba.',
+    log: '→ plan: localizar el componente, editar, probar',
+  },
+  {
+    id: 'actuar',
+    label: 'Actuar',
+    title: 'Usa una herramienta',
+    body: 'El modelo no escribe en el proyecto por sí mismo: solicita una acción a una herramienta —editar un archivo, consultar una API vía MCP— y la herramienta la ejecuta.',
+    log: '→ tool: edit_file · consultar vía MCP',
+  },
+  {
+    id: 'revisar',
+    label: 'Revisar',
+    title: 'Comprueba y vuelve a empezar',
+    body: 'El resultado regresa al agente, que lo contrasta con la tarea. Si algo falla, corrige y repite el bucle; si está completo, se detiene y entrega el resultado.',
+    log: '→ test: ejecutar pruebas · corregir si falla',
+  },
+];
+
 const stages = [
   {
     number: '01',
     title: 'Fundamentos',
-    description: '¿Qué es un agente de IA? · Agent Loop, contexto y Tool Calling',
-    lessons: 2,
+    lessons: ['Qué es un agente de IA', 'Agent Loop y Tool Calling'],
+    detail:
+      'La pieza básica: un modelo que observa, decide y usa herramientas en un bucle. Al terminar sabrás explicar en qué se diferencia un agente de un chatbot.',
   },
   {
     number: '02',
     title: 'Instrucciones y capacidades',
-    description: 'AGENTS.md · Agent Skills',
-    lessons: 2,
+    lessons: ['AGENTS.md', 'Agent Skills'],
+    detail:
+      'Cómo se le da contexto y conocimiento a un agente: un archivo de instrucciones del proyecto y paquetes de procedimientos reutilizables.',
   },
   {
     number: '03',
     title: 'Integraciones y automatización',
-    description: 'Model Context Protocol (MCP) · Hooks',
-    lessons: 2,
+    lessons: ['Model Context Protocol (MCP)', 'Hooks'],
+    detail:
+      'Cómo el agente se conecta con servicios externos mediante MCP y cómo los Hooks ejecutan validaciones automáticas durante la ejecución.',
   },
   {
     number: '04',
     title: 'Coordinación y arquitectura',
-    description: 'Subagents · Harness Engineering',
-    lessons: 2,
+    lessons: ['Subagents', 'Harness Engineering'],
+    detail:
+      'Cómo se delegan tareas entre agentes y cómo se diseña el entorno —permisos, evaluación y límites— en el que todo ello ocurre.',
   },
 ];
 
-const connected = [
+const comparisonRows = [
   {
-    label: 'AGENTS.md',
-    title: 'Instrucciones',
-    description: 'El agente conoce las reglas y convenciones del proyecto.',
-    icon: 'material-symbols:description',
+    aspect: 'Entrada',
+    chat: 'Una pregunta del usuario',
+    agent: 'Una tarea con contexto del proyecto',
   },
   {
-    label: 'Agent Skills',
-    title: 'Conocimiento',
-    description: 'El agente dispone de procedimientos especializados para realizar tareas.',
-    icon: 'material-symbols:menu-book',
+    aspect: 'Proceso',
+    chat: 'Genera una respuesta y termina',
+    agent: 'Observa, decide, actúa y revisa en un bucle',
   },
   {
-    label: 'MCP',
-    title: 'Herramientas',
-    description: 'El agente puede interactuar con servicios y fuentes externas.',
-    icon: 'material-symbols:cable',
+    aspect: 'Herramientas',
+    chat: 'Solo el modelo',
+    agent: 'Archivos, terminal, APIs y servicios vía MCP',
   },
   {
-    label: 'Hooks',
-    title: 'Automatización',
-    description: 'El entorno puede reaccionar a eventos durante el trabajo del agente.',
-    icon: 'material-symbols:bolt',
+    aspect: 'Resultado',
+    chat: 'Texto que el usuario debe aplicar',
+    agent: 'Cambios realizados y verificados en el entorno',
+  },
+  {
+    aspect: 'Límites',
+    chat: 'Los que marque la conversación',
+    agent: 'Hooks, permisos y reglas del proyecto',
   },
 ];
 ---
 
 <BaseLayout>
-  <!-- Hero -->
-  <section class="relative overflow-hidden border-b border-outline-variant/60">
-    <Image
-      src={heroImage}
-      alt=""
-      widths={[640, 960, 1344]}
-      sizes="100vw"
-      loading="eager"
-      fetchpriority="high"
-      class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70"
-      aria-hidden="true"
-    />
-    <div class="pointer-events-none absolute inset-0 bg-surface/40" aria-hidden="true"></div>
-
-    <Container class="relative z-10 flex flex-col items-center gap-7 py-24 text-center md:py-32">
-      <span class="font-mono text-mono-sm uppercase tracking-[0.15em] text-primary">
-        The AI Agent Ecosystem
-      </span>
-
-      <h1 class="max-w-4xl text-balance font-display text-display-lg-mobile text-on-surface md:text-display-lg">
-        Comprende el ecosistema de <span class="text-primary">agentes de IA</span>.
-      </h1>
-
-      <p class="max-w-xl text-pretty text-body-lg text-on-surface-variant">
-        Fundamentos, instrucciones, integraciones y arquitectura, con ejemplos y fuentes oficiales
-        para principiantes y desarrolladores.
-      </p>
-
-      <HeroSearch items={searchItems} />
-
-      <div class="flex flex-wrap items-center justify-center gap-6 pt-1">
-        <ButtonLink href="/aprender">Iniciar ruta de aprendizaje</ButtonLink>
-        <ButtonLink
-          href="#conceptos"
-          variant="ghost"
-          icon="material-symbols:arrow-forward"
-          class="gap-1.5"
-        >
-          Explorar conceptos
-        </ButtonLink>
-      </div>
-    </Container>
-  </section>
-
-  <!-- Explora el ecosistema -->
-  <section id="explorar" class="border-b border-outline-variant/60">
-    <Container class="py-20 md:py-section-lg">
-      <div class="mb-14 flex max-w-2xl flex-col gap-4">
-        <h2 class="font-display text-headline-lg text-on-surface">
-          Explora el <span class="text-primary">ecosistema</span>
-        </h2>
-        <p class="text-pretty text-body-lg text-on-surface-variant">
-          Comprende las tecnologías y componentes que permiten construir, configurar y ampliar las
-          capacidades de los agentes.
+  <!-- Apertura: campo spectrum -->
+  <section class="relative overflow-hidden bg-home-ink text-home-bone">
+    <div class="home-grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="relative grid min-h-svh lg:grid-cols-2">
+      <div class="flex flex-col px-6 py-12 md:px-12 lg:py-16">
+        <p class="flex items-center justify-between font-mono text-mono-sm uppercase text-home-dim">
+          <span>Agent Atlas — Guía de campo</span>
+          <span class="hidden sm:inline">4 etapas · 8 lecciones</span>
         </p>
-      </div>
 
-      <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        {categories.map((category, index) => (
-          <div
-            class:list={['flex', index === 0 || index === 3 ? 'lg:col-span-5' : 'lg:col-span-7']}
-          >
-            <CategoryCard category={category} />
+        <div class="mt-16 max-w-md lg:mt-auto lg:pt-24">
+          <p class="font-mono text-mono-sm uppercase text-home-signal-soft">
+            The AI Agent Ecosystem
+          </p>
+          <p class="mt-5 text-pretty text-body-lg text-home-dim">
+            Ocho lecciones para entender cómo un agente recibe instrucciones, usa herramientas y
+            trabaja dentro de unos límites. Pensado para quien empieza y para quien ya programa con
+            agentes.
+          </p>
+
+          <HeroSearch items={searchItems} />
+
+          <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <ButtonLink href="/aprender" variant="signal" icon="material-symbols:arrow-forward">
+              Iniciar la ruta
+            </ButtonLink>
+            <a
+              href="#asi-trabaja"
+              class="inline-flex items-center gap-1.5 text-label-md text-home-bone transition-colors duration-150 hover:text-home-signal-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-home-signal"
+            >
+              Ver cómo trabaja un agente
+              <Icon name="material-symbols:arrow-downward" class="size-4" aria-hidden="true" />
+            </a>
           </div>
-        ))}
-      </div>
-    </Container>
-  </section>
 
-  <!-- Todo está conectado -->
-  <section class="border-b border-outline-variant/60 bg-surface-container-low/40">
-    <Container class="py-20 md:py-section-lg">
-      <div class="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div class="flex max-w-2xl flex-col gap-4">
-          <h2 class="font-display text-headline-lg text-on-surface">
-            Todo está <span class="text-primary">conectado.</span>
-          </h2>
-          <p class="text-pretty text-body-lg text-on-surface-variant">
-            Un agente no trabaja de forma aislada. Sus instrucciones, conocimientos, herramientas y
-            mecanismos de ejecución forman parte de un mismo ecosistema.
+          <p class="mt-10 font-mono text-mono-sm text-home-dim">
+            Fundamentos · Instrucciones · Integraciones · Arquitectura
           </p>
         </div>
-        <div class="shrink-0">
-          <span class="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container px-3 py-1.5 font-mono text-mono-sm text-on-surface-variant">
-            <span class="size-1.5 rounded-full bg-primary"></span>
-            RELACIÓN CONCEPTUAL · NO SECUENCIAL
-          </span>
-        </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {connected.map((item) => (
-          <div class="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface p-5">
-            <div class="flex items-center justify-between">
-              <span class="font-mono text-mono-sm text-primary">{item.label}</span>
-              <Icon
-                name={item.icon}
-                class="size-[18px] text-on-surface-variant"
+      <div class="home-signal-field relative -mt-8 flex flex-col justify-end bg-home-signal px-6 py-12 text-home-ink md:px-12 lg:mt-0 lg:-ml-10 lg:py-16 lg:pl-24">
+        <p class="font-mono text-mono-sm uppercase">Para principiantes y perfiles intermedios</p>
+        <h1 class="mt-5 text-balance text-right font-body text-poster">
+          Comprende el ecosistema de agentes de IA
+        </h1>
+        <p class="mt-6 flex items-center justify-end gap-2 text-label-md">
+          <span>Empieza por el bucle</span>
+          <Icon name="material-symbols:south-west" class="size-4" aria-hidden="true" />
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Índice de términos en movimiento -->
+  <div
+    class="overflow-hidden border-y border-home-line bg-home-ink py-3 text-home-bone"
+    aria-label="Términos del ecosistema"
+  >
+    <div class="flex w-max animate-home-marquee gap-0 motion-reduce:animate-none">
+      {[0, 1].map((copy) => (
+        <span class="flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {tickerTerms.map((term) => (
+            <span class="flex items-center font-mono text-mono-sm uppercase">
+              <span class="px-5">{term}</span>
+              <span class="size-1.5 rounded-full bg-home-signal" aria-hidden="true"></span>
+            </span>
+          ))}
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <!-- Así trabaja un agente: demo interactiva del bucle -->
+  <section id="asi-trabaja" class="scroll-mt-20 border-b border-home-line bg-home-ink">
+    <Container class="py-20 md:py-28">
+      <div class="reveal max-w-2xl">
+        <p class="font-mono text-mono-sm uppercase text-home-signal-soft">Ejemplo guiado</p>
+        <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+          Así trabaja un agente, paso a paso
+        </h2>
+        <p class="mt-4 text-pretty text-body-lg text-home-dim">
+          Tarea de ejemplo: «Añade validación al formulario de registro y explica el cambio». El
+          agente no responde de una vez: recorre un bucle hasta terminar el trabajo.
+        </p>
+      </div>
+
+      <div class="reveal mt-12 grid gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <div class="flex flex-col gap-2" role="group" aria-label="Pasos del bucle">
+            {loopSteps.map((step, index) => (
+              <button
+                type="button"
+                data-loop-btn
+                data-index={index}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                class="group flex items-center gap-4 rounded-card border border-home-line bg-home-panel px-5 py-4 text-left text-home-dim transition-colors duration-200 hover:border-home-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal"
+              >
+                <span class="font-mono text-mono-sm text-home-signal-soft">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span class="text-title-md text-home-bone md:text-title-lg">{step.label}</span>
+                <Icon
+                  name="material-symbols:arrow-forward"
+                  class="ml-auto size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            id="loop-toggle"
+            aria-pressed="false"
+            class="mt-4 inline-flex items-center gap-2 rounded-control border border-home-line px-4 py-2 text-label-md text-home-dim transition-colors duration-150 hover:border-home-signal hover:text-home-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal"
+          >
+            <Icon
+              name="material-symbols:pause"
+              class="size-4"
+              data-loop-pause-icon
+              aria-hidden="true"
+            />
+            <Icon
+              name="material-symbols:play-arrow"
+              class="hidden size-4"
+              data-loop-play-icon
+              aria-hidden="true"
+            />
+            <span data-loop-toggle-text>Pausar el recorrido</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div
+            class="home-grid-bg relative h-full overflow-hidden rounded-panel border border-home-line bg-home-panel p-6 md:p-10"
+            aria-live="polite"
+          >
+            <p class="font-mono text-mono-sm uppercase text-home-dim">
+              Agent Loop{' '}
+              <span class="animate-home-blink text-home-signal-soft" aria-hidden="true">
+                ▌
+              </span>
+            </p>
+            {loopSteps.map((step, index) => (
+              <div data-loop-panel data-index={index} hidden={index !== 0} class="mt-6">
+                <h3 class="font-body text-headline-md text-home-bone md:text-headline-lg">
+                  {step.title}
+                </h3>
+                <p class="mt-3 max-w-xl text-pretty text-body-lg text-home-dim">{step.body}</p>
+                <p class="mt-8 inline-block rounded-tag border border-home-line bg-home-ink px-3 py-2 font-mono text-mono-sm text-home-sage">
+                  {step.log}
+                </p>
+              </div>
+            ))}
+            <div class="mt-10 flex items-center gap-2" aria-hidden="true">
+              {loopSteps.map((_, index) => (
+                <span
+                  data-loop-dot
+                  data-index={index}
+                  class:list={[
+                    'h-1.5 rounded-full transition-all duration-300',
+                    index === 0 ? 'w-10 bg-home-signal' : 'w-5 bg-home-line',
+                  ]}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <!-- Mapa del ecosistema: explorador interactivo -->
+  <section id="mapa" class="border-b border-home-line bg-home-panel">
+    <Container class="py-20 md:py-28">
+      <div class="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <p class="font-mono text-mono-sm uppercase text-home-signal-soft">El mapa</p>
+          <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+            Seis piezas, un mismo ecosistema
+          </h2>
+          <p class="mt-4 text-pretty text-body-lg text-home-dim">
+            Ninguna pieza funciona sola. Toca cada nodo para ver qué aporta al conjunto y qué
+            pasaría si faltara.
+          </p>
+        </div>
+        <p class="shrink-0 font-mono text-mono-sm uppercase text-home-dim">
+          Relación conceptual · No secuencial
+        </p>
+      </div>
+
+      <div class="reveal mt-14 grid gap-8 lg:grid-cols-12">
+        <div class="relative lg:col-span-5">
+          <span
+            class="absolute bottom-4 left-[13px] top-4 w-px bg-home-line"
+            aria-hidden="true"
+          ></span>
+          <span
+            class="absolute left-[13px] top-4 size-2 -translate-x-[3.5px] rounded-full bg-home-signal animate-home-token motion-reduce:hidden"
+            aria-hidden="true"
+          ></span>
+          <div class="relative flex flex-col gap-2" role="group" aria-label="Nodos del ecosistema">
+            {concepts.map((concept, index) => (
+              <button
+                type="button"
+                data-map-node
+                data-index={index}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                class="flex items-center gap-4 rounded-card border border-home-line bg-home-ink px-4 py-3.5 text-left text-home-dim transition-colors duration-200 hover:border-home-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal"
+              >
+                <span
+                  class="map-node-dot relative z-10 size-2.5 shrink-0 rounded-full border border-home-line bg-home-panel transition-all duration-200"
+                  aria-hidden="true"
+                />
+                <span class="min-w-0">
+                  <span class="block truncate font-mono text-mono-sm text-home-bone">
+                    {concept.title}
+                  </span>
+                  <span class="block text-body-sm text-home-dim">{concept.role}</span>
+                </span>
+                <Icon
+                  name={concept.icon}
+                  class="ml-auto size-[18px] shrink-0 text-home-dim"
+                  aria-hidden="true"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          {concepts.map((concept, index) => (
+            <article
+              data-map-panel
+              data-index={index}
+              hidden={index !== 0}
+              class="loop-pop h-full rounded-panel border border-home-line bg-home-ink p-6 md:p-10"
+            >
+              <div class="flex items-center justify-between gap-4">
+                <p class="font-mono text-mono-sm uppercase text-home-signal-soft">
+                  {concept.category}
+                </p>
+                <Icon name={concept.icon} class="size-6 text-home-sage" aria-hidden="true" />
+              </div>
+              <h3 class="mt-4 font-body text-headline-lg text-home-bone md:text-display-home">
+                {concept.title}
+              </h3>
+              <p class="mt-2 text-title-md text-home-bone">{concept.role}</p>
+              <p class="mt-4 max-w-xl text-pretty text-body-lg text-home-dim">{concept.detail}</p>
+              <div class="mt-8 border-t border-home-line pt-5">
+                <p class="font-mono text-mono-sm uppercase text-home-dim">Qué aporta</p>
+                <p class="mt-2 text-body-md text-home-bone">{concept.aporta}</p>
+              </div>
+              <a
+                href={`/explorar#${concept.categoryId}`}
+                class="mt-8 inline-flex items-center gap-1.5 text-label-md text-home-signal-soft transition-colors duration-150 hover:text-home-bone focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-home-signal"
+              >
+                Ver en {concept.category}
+                <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <!-- Cuatro territorios -->
+  <section id="territorios" class="border-b border-home-line bg-home-ink">
+    <Container class="py-20 md:py-28">
+      <div class="reveal max-w-2xl">
+        <p class="font-mono text-mono-sm uppercase text-home-signal-soft">El catálogo</p>
+        <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+          Cuatro territorios, ocho temas
+        </h2>
+        <p class="mt-4 text-pretty text-body-lg text-home-dim">
+          Cada territorio reúne los conceptos que se usan juntos. Puedes entrar por orden o ir
+          directamente al tema que necesites.
+        </p>
+      </div>
+
+      <ol class="mt-14 divide-y divide-home-line border-y border-home-line">
+        {categories.map((category, index) => (
+          <li class="reveal" style={`transition-delay:${index * 70}ms`}>
+            <a
+              href={`/explorar#${category.id}`}
+              class="group relative flex flex-col gap-4 px-2 py-8 transition-colors duration-200 hover:bg-home-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal md:flex-row md:items-center md:gap-10 md:px-6"
+            >
+              <span
+                class="absolute inset-y-0 left-0 w-1 origin-bottom scale-y-0 bg-home-signal transition-transform duration-300 group-hover:scale-y-100"
                 aria-hidden="true"
               />
-            </div>
-            <div>
-              <h3 class="mb-1.5 font-display text-title-md text-on-surface">{item.title}</h3>
-              <p class="text-body-sm text-on-surface-variant">{item.description}</p>
-            </div>
+              <span class="font-mono text-title-lg text-home-signal-soft">{category.number}</span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-body text-headline-md text-home-bone transition-colors duration-150 group-hover:text-home-signal-soft md:text-headline-lg">
+                  {category.name}
+                </span>
+                <span class="mt-1 block max-w-xl text-pretty text-body-md text-home-dim">
+                  {category.description}
+                </span>
+              </span>
+              <span class="flex items-center gap-3">
+                <span class="hidden font-mono text-mono-sm text-home-dim lg:inline">
+                  {category.topics.join(' · ')}
+                </span>
+                <span class="inline-flex size-10 items-center justify-center rounded-full border border-home-line text-home-dim transition-all duration-200 group-hover:border-home-signal group-hover:text-home-signal-soft">
+                  <Icon name="material-symbols:north-east" class="size-[18px]" aria-hidden="true" />
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </Container>
+  </section>
+
+  <!-- Corrección: chat frente a agente -->
+  <section class="border-b border-home-line bg-home-panel">
+    <Container class="py-20 md:py-28">
+      <div class="reveal max-w-2xl">
+        <p class="font-mono text-mono-sm uppercase text-home-signal-soft">Una distinción útil</p>
+        <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+          Un agente no es solo un chat
+        </h2>
+        <p class="mt-4 text-pretty text-body-lg text-home-dim">
+          La diferencia no está en el modelo. Está en lo que ocurre entre la pregunta y la
+          respuesta.
+        </p>
+      </div>
+
+      <div class="reveal mt-12 overflow-hidden rounded-panel border border-home-line">
+        <div class="hidden grid-cols-[180px_1fr_1fr] bg-home-ink px-6 py-4 font-mono text-mono-sm uppercase md:grid">
+          <span class="text-home-dim">Aspecto</span>
+          <span class="text-home-dim">Un chatbot</span>
+          <span class="text-home-signal-soft">Un agente</span>
+        </div>
+        {comparisonRows.map((row) => (
+          <div class="grid gap-2 border-t border-home-line bg-home-ink/60 px-6 py-5 first:border-t-0 md:grid-cols-[180px_1fr_1fr] md:gap-6 md:border-t-home-line">
+            <p class="font-mono text-mono-sm uppercase text-home-bone">{row.aspect}</p>
+            <p class="text-body-md text-home-dim">
+              <span class="font-mono text-mono-sm uppercase text-home-dim md:hidden">
+                Chatbot:{' '}
+              </span>
+              {row.chat}
+            </p>
+            <p class="text-body-md text-home-bone">
+              <span class="font-mono text-mono-sm uppercase text-home-signal-soft md:hidden">
+                Agente:{' '}
+              </span>
+              {row.agent}
+            </p>
           </div>
         ))}
       </div>
 
-      <div class="mt-8">
+      <p class="reveal mt-6 max-w-2xl text-pretty text-body-md text-home-dim">
+        Si solo hay modelo y una conversación, hay un chat. Cuando aparecen el bucle, las
+        herramientas y los límites, el sistema empieza a comportarse como un agente.
+      </p>
+    </Container>
+  </section>
+
+  <!-- Ruta de aprendizaje: pista con playhead -->
+  <section id="ruta" class="border-b border-home-line bg-home-ink">
+    <Container class="py-20 md:py-28">
+      <div class="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <p class="font-mono text-mono-sm uppercase text-home-signal-soft">La ruta</p>
+          <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+            Avanza etapa a etapa
+          </h2>
+          <p class="mt-4 text-pretty text-body-lg text-home-dim">
+            Cuatro etapas y ocho lecciones, en este orden. Cada etapa se apoya en la anterior:
+            empieza por los fundamentos y termina en la arquitectura de ejecución.
+          </p>
+        </div>
         <ButtonLink
           href="/aprender"
-          variant="ghost"
-          icon="material-symbols:arrow-forward"
-          class="gap-1.5"
+          variant="outline"
+          class="shrink-0 border-home-line text-home-bone hover:border-home-signal hover:text-home-signal-soft"
         >
-          Comprender el ecosistema
+          Ver la ruta completa
         </ButtonLink>
       </div>
-    </Container>
-  </section>
 
-  <!-- Ruta de aprendizaje -->
-  <section id="aprender" class="border-b border-outline-variant/60">
-    <Container class="grid grid-cols-1 gap-12 py-20 md:py-section-lg lg:grid-cols-12">
-      <div class="flex flex-col gap-4 lg:col-span-5">
-        <h2 class="font-display text-headline-lg text-on-surface">Ruta de aprendizaje</h2>
-        <p class="text-pretty text-body-lg text-on-surface-variant">
-          Cuatro etapas y ocho lecciones para pasar de los fundamentos a la arquitectura de
-          ejecución, sin importar tu experiencia previa.
-        </p>
-        <div class="pt-2">
-          <ButtonLink href="/aprender" variant="outline">
-            Ver la ruta
-          </ButtonLink>
-        </div>
-      </div>
-
-      <div class="lg:col-span-7">
-        <ol class="divide-y divide-outline-variant border-y border-outline-variant">
-          {stages.map((stage) => (
-            <li class="group flex items-start justify-between gap-6 py-5 sm:items-center">
-              <div class="flex items-baseline gap-5">
-                <span class="shrink-0 font-mono text-mono-sm text-primary">{stage.number}</span>
-                <div>
-                  <h3 class="font-display text-title-md text-on-surface transition-colors duration-150 group-hover:text-primary">
-                    {stage.title}
-                  </h3>
-                  <p class="mt-1 text-body-sm text-on-surface-variant">{stage.description}</p>
-                  <p class="mt-1 font-mono text-mono-sm text-on-surface-variant">
-                    {stage.lessons} lecciones
-                  </p>
-                </div>
-              </div>
-              <a
-                href="/aprender"
-                class="shrink-0 text-label-md text-on-surface-variant transition-colors duration-150 group-hover:text-primary"
+      <div class="reveal mt-14">
+        <div class="relative" role="group" aria-label="Etapas de la ruta">
+          <div
+            class="absolute inset-x-0 top-[26px] hidden h-px bg-home-line md:block"
+            aria-hidden="true"
+          ></div>
+          <div
+            id="stage-progress"
+            class="absolute left-0 top-[26px] hidden h-px bg-home-signal transition-all duration-500 md:block"
+            style="width:25%"
+            aria-hidden="true"
+          ></div>
+          <div class="grid gap-3 md:grid-cols-4 md:gap-6">
+            {stages.map((stage, index) => (
+              <button
+                type="button"
+                data-stage-btn
+                data-index={index}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                class="flex items-center gap-4 rounded-card border border-home-line bg-home-panel px-4 py-3.5 text-left text-home-dim transition-colors duration-200 hover:border-home-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal md:flex-col md:items-start md:gap-3 md:py-5"
               >
-                Ver lección
-              </a>
-            </li>
-          ))}
-        </ol>
+                <span
+                  class="stage-dot relative z-10 flex size-[26px] shrink-0 items-center justify-center rounded-full border border-home-line bg-home-ink font-mono text-mono-sm transition-all duration-200"
+                  aria-hidden="true"
+                >
+                  {index + 1}
+                </span>
+                <span>
+                  <span class="block text-title-md text-home-bone">{stage.title}</span>
+                  <span class="block font-mono text-mono-sm text-home-dim">2 lecciones</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {stages.map((stage, index) => (
+          <div
+            data-stage-panel
+            data-index={index}
+            hidden={index !== 0}
+            class="loop-pop mt-6 rounded-panel border border-home-line bg-home-panel p-6 md:flex md:items-start md:justify-between md:gap-12 md:p-10"
+          >
+            <div class="max-w-xl">
+              <p class="font-mono text-mono-sm text-home-signal-soft">Etapa {stage.number} de 04</p>
+              <p class="mt-3 text-pretty text-body-lg text-home-dim">{stage.detail}</p>
+            </div>
+            <ol class="mt-6 shrink-0 space-y-2 md:mt-0">
+              {stage.lessons.map((lesson, lessonIndex) => (
+                <li class="flex items-center gap-3 rounded-tag border border-home-line bg-home-ink px-4 py-2.5">
+                  <span class="font-mono text-mono-sm text-home-signal-soft">
+                    {stage.number}.{lessonIndex + 1}
+                  </span>
+                  <span class="text-body-md text-home-bone">{lesson}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
       </div>
     </Container>
   </section>
 
-  <!-- Conceptos destacados -->
-  <section id="conceptos" class="border-b border-outline-variant/60">
-    <Container class="py-20 md:py-24">
-      <h2 class="mb-10 font-display text-headline-lg text-on-surface">Conceptos destacados</h2>
+  <!-- Índice de conceptos -->
+  <section id="conceptos" class="border-b border-home-line bg-home-panel">
+    <Container class="py-20 md:py-28">
+      <div class="reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <h2 class="font-body text-display-home text-home-bone">Conceptos destacados</h2>
+        <p class="max-w-md text-pretty text-body-md text-home-dim">
+          La lista corta. Cada concepto enlaza con su territorio en el catálogo.
+        </p>
+      </div>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {concepts.map((concept) => (
+      <div class="mt-12 divide-y divide-home-line border-y border-home-line">
+        {concepts.map((concept, index) => (
           <a
             id={`concepto-${concept.slug}`}
-            href="/explorar"
-            class="group flex scroll-mt-24 flex-col justify-between gap-4 rounded-card border border-outline-variant bg-surface-container-low p-5 transition-colors duration-150 hover:border-outline hover:bg-surface-container"
+            href={`/explorar#${concept.categoryId}`}
+            class="reveal group flex scroll-mt-24 flex-col gap-2 px-2 py-5 transition-colors duration-200 hover:bg-home-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal sm:flex-row sm:items-center sm:gap-8 sm:px-4"
+            style={`transition-delay:${index * 40}ms`}
           >
-            <div class="flex items-center justify-between gap-4">
-              <h3 class="font-mono text-body-lg text-on-surface transition-colors duration-150 group-hover:text-primary">
-                {concept.title}
-              </h3>
-              <Icon
-                name="material-symbols:north-east"
-                class="size-4 shrink-0 text-on-surface-variant transition-colors duration-150 group-hover:text-primary"
-                aria-hidden="true"
-              />
-            </div>
-            <p class="text-body-sm text-on-surface-variant">{concept.description}</p>
+            <span class="w-44 shrink-0 font-mono text-body-lg text-home-bone transition-colors duration-150 group-hover:text-home-signal-soft">
+              {concept.title}
+            </span>
+            <span class="hidden w-36 shrink-0 font-mono text-mono-sm uppercase text-home-signal-soft md:inline">
+              {concept.category}
+            </span>
+            <span class="flex-1 text-pretty text-body-md text-home-dim">{concept.description}</span>
+            <Icon
+              name="material-symbols:north-east"
+              class="hidden size-4 shrink-0 text-home-dim transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-home-signal-soft sm:inline"
+              aria-hidden="true"
+            />
           </a>
         ))}
       </div>
     </Container>
   </section>
 
-  <!-- CTA final -->
-  <section class="border-b border-outline-variant/60">
-    <Container class="flex flex-col items-center gap-6 py-24 text-center md:py-32">
-      <h2 class="max-w-3xl text-balance font-display text-headline-lg text-on-surface">
-        El ecosistema completo, en <span class="text-primary">ocho temas.</span>
+  <!-- Cierre -->
+  <section class="bg-home-signal text-home-ink">
+    <Container class="flex flex-col items-start gap-8 py-24 md:py-32">
+      <p class="reveal font-mono text-mono-sm uppercase">El ecosistema completo, en ocho temas</p>
+      <h2 class="reveal max-w-4xl text-balance font-body text-poster">
+        Empieza por el bucle. El resto del mapa encaja solo.
       </h2>
-      <p class="max-w-xl text-pretty text-body-lg text-on-surface-variant">
+      <p class="reveal max-w-xl text-pretty text-body-lg">
         Definiciones, ejemplos y fuentes oficiales, desde los fundamentos hasta la arquitectura de
         ejecución.
       </p>
-      <ButtonLink href="/explorar" icon="material-symbols:arrow-forward" class="mt-2">
-        Explorar el catálogo
-      </ButtonLink>
+      <div class="reveal flex flex-wrap items-center gap-x-7 gap-y-4">
+        <ButtonLink
+          href="/aprender"
+          variant="signal"
+          icon="material-symbols:arrow-forward"
+          class="bg-home-ink text-home-bone hover:bg-home-panel-high"
+        >
+          Iniciar la ruta
+        </ButtonLink>
+        <a
+          href="/explorar"
+          class="inline-flex items-center gap-1.5 text-label-md transition-colors duration-150 hover:text-home-panel-high focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-home-ink"
+        >
+          Explorar el catálogo
+          <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+        </a>
+      </div>
     </Container>
   </section>
 </BaseLayout>
+
+<script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Entrada al hacer scroll */
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.12 },
+  );
+  document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+
+  /* Demo del Agent Loop: autoplay con pausa manual */
+  const loopButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-loop-btn]'));
+  const loopPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-loop-panel]'));
+  const loopDots = Array.from(document.querySelectorAll<HTMLElement>('[data-loop-dot]'));
+  const loopToggle = document.getElementById('loop-toggle');
+  const loopToggleText = loopToggle?.querySelector('[data-loop-toggle-text]');
+  const loopPauseIcon = loopToggle?.querySelector('[data-loop-pause-icon]');
+  const loopPlayIcon = loopToggle?.querySelector('[data-loop-play-icon]');
+  let loopIndex = 0;
+  let loopTimer: number | undefined;
+  let loopPlaying = !prefersReducedMotion;
+
+  const showLoopStep = (index: number) => {
+    loopIndex = index;
+    loopButtons.forEach((button) =>
+      button.setAttribute('aria-pressed', String(Number(button.dataset.index) === index)),
+    );
+    loopPanels.forEach((panel) => {
+      const isActive = Number(panel.dataset.index) === index;
+      panel.hidden = !isActive;
+      if (isActive) {
+        panel.classList.remove('loop-pop');
+        void panel.offsetWidth;
+        panel.classList.add('loop-pop');
+      }
+    });
+    loopDots.forEach((dot) => {
+      const isActive = Number(dot.dataset.index) === index;
+      dot.classList.toggle('w-10', isActive);
+      dot.classList.toggle('bg-home-signal', isActive);
+      dot.classList.toggle('w-5', !isActive);
+      dot.classList.toggle('bg-home-line', !isActive);
+    });
+  };
+
+  const setLoopPlaying = (playing: boolean) => {
+    loopPlaying = playing;
+    if (loopTimer !== undefined) window.clearInterval(loopTimer);
+    loopTimer = undefined;
+    if (playing) {
+      loopTimer = window.setInterval(
+        () => showLoopStep((loopIndex + 1) % loopButtons.length),
+        3200,
+      );
+    }
+    loopToggle?.setAttribute('aria-pressed', String(!playing));
+    if (loopToggleText)
+      loopToggleText.textContent = playing ? 'Pausar el recorrido' : 'Reanudar el recorrido';
+    loopPauseIcon?.classList.toggle('hidden', !playing);
+    loopPlayIcon?.classList.toggle('hidden', playing);
+  };
+
+  loopButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      setLoopPlaying(false);
+      showLoopStep(Number(button.dataset.index));
+    });
+  });
+  loopToggle?.addEventListener('click', () => setLoopPlaying(!loopPlaying));
+  if (loopButtons.length > 0) setLoopPlaying(loopPlaying);
+
+  /* Mapa del ecosistema */
+  const mapButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-map-node]'));
+  const mapPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-map-panel]'));
+  mapButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.index);
+      mapButtons.forEach((item) =>
+        item.setAttribute('aria-pressed', String(Number(item.dataset.index) === index)),
+      );
+      mapPanels.forEach((panel) => {
+        const isActive = Number(panel.dataset.index) === index;
+        panel.hidden = !isActive;
+        if (isActive) {
+          panel.classList.remove('loop-pop');
+          void panel.offsetWidth;
+          panel.classList.add('loop-pop');
+        }
+      });
+    });
+  });
+
+  /* Ruta por etapas: el playhead marca el avance */
+  const stageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-stage-btn]'));
+  const stagePanels = Array.from(document.querySelectorAll<HTMLElement>('[data-stage-panel]'));
+  const stageProgress = document.getElementById('stage-progress');
+  stageButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.index);
+      stageButtons.forEach((item) =>
+        item.setAttribute('aria-pressed', String(Number(item.dataset.index) === index)),
+      );
+      stagePanels.forEach((panel) => {
+        const isActive = Number(panel.dataset.index) === index;
+        panel.hidden = !isActive;
+        if (isActive) {
+          panel.classList.remove('loop-pop');
+          void panel.offsetWidth;
+          panel.classList.add('loop-pop');
+        }
+      });
+      if (stageProgress)
+        stageProgress.style.width = `${((index + 1) / stageButtons.length) * 100}%`;
+    });
+  });
+</script>

@@ -4,6 +4,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 
+- Rediseño completo de la home en la rama `feat/redesign-dark-home` (worktree propio): campo spectrum tinta/ocre, tipografía póster, demo del Agent Loop, mapa interactivo de conceptos y ruta con playhead. Verificado con `pnpm check`, `build`, `format:check` y Playwright (desktop/móvil, widgets).
 - Paso 1 completo: `BaseLayout`, `Header`, `Footer` y home completa; stubs de `/explorar`, `/aprender` y `/glosario` para que la navegación no tenga enlaces rotos.
 - Verificado con `pnpm check`, `pnpm build` y Playwright (desktop/móvil, menú, buscador y navegación).
 - Dependencias: Astro 7.5.2, Tailwind v4, MDX, sitemap, astro-icon (+ Material Symbols), Prettier, TypeScript 6.
@@ -20,6 +21,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - TypeScript 6 y no 7 porque `@astrojs/check`/Volar declaran peer `<7`.
 - Buscador estático: índice JSON en build + filtro en cliente; Pagefind solo si hace falta full-text.
 - Radios semánticos (`rounded-tag/control/card/panel`) en vez de la escala genérica, para que los nombres digan su uso.
+- Tokens `home-*` en `global.css` solo para la home rediseñada; el resto del sitio conserva los tokens anteriores y `Header`/`Footer` cambian de variante solo en `/`. Si el rediseño se aprueba, decidir si `home-*` pasa a ser el sistema global y actualiza `DESIGN.md`.
+- La home ya no usa la imagen hero ni `CategoryCard` (queda para `/explorar`); el buscador se reutiliza igual (el header lo enfoca por id).
 - Copy revisado con la skill de copywriting: frases directas, sin eslóganes ni lenguaje de marketing.
 - En la home, "Inicio" apunta a `#inicio` (id en el body) para que el scroll sea suave sin recargar; en otras páginas va a `/`.
 - Scrollbar personalizada en `global.css` con `scrollbar-color` y `::-webkit-scrollbar` (outline sobre surface).

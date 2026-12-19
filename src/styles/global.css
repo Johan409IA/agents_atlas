@@ -116,6 +116,148 @@
 
   /* Motion */
   --ease-surface: cubic-bezier(0.2, 0, 0, 1);
+
+  /*
+   * Home — rediseño completo (feat/redesign-dark-home)
+   * Tokens propios de la principal; el resto del sitio conserva los tokens
+   * anteriores. Campo cartográfico verde-negro, hueso cálido y ocre de señal.
+   */
+  --color-home-ink: #080a09;
+  --color-home-panel: #0e1210;
+  --color-home-panel-high: #161d19;
+  --color-home-line: #27332b;
+  --color-home-bone: #ece7db;
+  --color-home-dim: #a7b3a9;
+  --color-home-signal: #e4652f;
+  --color-home-signal-soft: #f59a68;
+  --color-home-sage: #8fb8a2;
+
+  --text-poster: clamp(2.9rem, 7.2vw, 6.75rem);
+  --text-poster--line-height: 0.98;
+  --text-poster--letter-spacing: -0.02em;
+  --text-poster--font-weight: 600;
+
+  --text-display-home: clamp(2rem, 4.5vw, 3.5rem);
+  --text-display-home--line-height: 1.04;
+  --text-display-home--letter-spacing: -0.015em;
+  --text-display-home--font-weight: 600;
+
+  --animate-home-marquee: home-marquee 30s linear infinite;
+  --animate-home-token: home-token 2.6s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+  --animate-home-blink: home-blink 1.1s steps(2, start) infinite;
+
+  @keyframes home-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes home-token {
+    0% {
+      left: 4%;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    88% {
+      opacity: 1;
+    }
+    100% {
+      left: 96%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes home-blink {
+    to {
+      visibility: hidden;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Campo spectrum de la home: bloque ocre a la derecha con el borde en
+   * diagonal. El título vive dentro del bloque, así el contraste se mantiene
+   * en cualquier viewport. En móvil el bloque pasa a la parte inferior.
+   */
+  .home-signal-field {
+    clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+    animation: home-field-drift 7s cubic-bezier(0.45, 0, 0.2, 1) infinite alternate;
+  }
+
+  @keyframes home-field-drift {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(10px);
+    }
+  }
+
+  /* Rejilla cartográfica tenue sobre los paneles de la home */
+  .home-grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(236 231 219 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(236 231 219 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  /* Entrada al hacer scroll (IntersectionObserver en index.astro) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.7s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Pop al cambiar de paso en la demo del Agent Loop */
+  .loop-pop {
+    animation: home-loop-pop 0.45s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @keyframes home-loop-pop {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Nodos del mapa y etapas de la ruta: el estado activo lo marca el atributo */
+  [data-loop-btn][aria-pressed='true'],
+  [data-map-node][aria-pressed='true'],
+  [data-stage-btn][aria-pressed='true'] {
+    border-color: var(--color-home-signal);
+    background: var(--color-home-panel-high);
+    color: var(--color-home-bone);
+  }
+
+  [data-map-node][aria-pressed='true'] .map-node-dot,
+  [data-stage-btn][aria-pressed='true'] .stage-dot {
+    background: var(--color-home-signal);
+    box-shadow: 0 0 0 5px rgb(228 101 47 / 0.22);
+  }
+
+  @media (max-width: 1023px) {
+    .home-signal-field {
+      clip-path: polygon(0 7%, 100% 0, 100% 100%, 0 100%);
+      animation: none;
+    }
+  }
 }
 
 /* Fonts — variables generadas por la Fonts API de Astro (astro.config.mjs) */
@@ -168,6 +310,16 @@
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+
+    .home-signal-field {
+      animation: none;
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 }

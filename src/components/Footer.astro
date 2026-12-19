@@ -3,6 +3,7 @@ import Container from './Container.astro';
 import { categories } from '@/data/categories';
 
 const path = Astro.url.pathname;
+const isHome = path === '/';
 const homeHref = path === '/' ? '#inicio' : '/';
 
 const navigation = [
@@ -20,7 +21,12 @@ const resources = [
 ];
 ---
 
-<footer class="border-t border-outline-variant bg-surface py-12">
+<footer
+  class:list={[
+    'border-t py-12',
+    isHome ? 'border-home-line bg-home-ink text-home-bone' : 'border-outline-variant bg-surface',
+  ]}
+>
   <Container class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
     <div class="flex flex-col gap-3 sm:col-span-2 lg:col-span-1">
       <a href={homeHref} class="inline-flex items-center gap-2 text-on-surface hover:text-primary">
@@ -33,7 +39,9 @@ const resources = [
           decoding="async"
           class="size-5"
         />
-        <span class="font-display text-label-lg">Agent Atlas</span>
+        <span class:list={['text-label-lg', isHome ? 'font-body font-semibold' : 'font-display']}>
+          Agent Atlas
+        </span>
       </a>
       <p class="text-body-sm text-on-surface-variant">
         Guía técnica para comprender y aplicar el ecosistema de agentes de IA.

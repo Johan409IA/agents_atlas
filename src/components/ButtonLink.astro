@@ -3,7 +3,7 @@ import { Icon } from 'astro-icon/components';
 
 interface Props {
   href: string;
-  variant?: 'primary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'outline' | 'ghost' | 'signal';
   icon?: string;
   class?: string;
 }
@@ -18,6 +18,9 @@ const variants = {
   outline:
     'px-5 py-2.5 border border-outline-variant text-on-surface hover:border-outline hover:text-primary',
   ghost: 'text-on-surface-variant hover:text-primary',
+  /* Variante de la home rediseñada: ocre de señal sobre tinta */
+  signal:
+    'px-6 py-3 bg-home-signal text-home-ink transition-transform duration-200 hover:-translate-y-0.5 hover:bg-home-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-bone',
 };
 ---
 

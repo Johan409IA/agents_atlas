@@ -18,11 +18,11 @@ const { items } = Astro.props;
   <form
     id="hero-search-form"
     role="search"
-    class="flex w-full items-center rounded-control border border-outline-variant bg-surface-container-low px-4 py-3 transition-colors duration-150 focus-within:border-primary"
+    class="flex w-full items-center rounded-control border border-home-line bg-home-ink/80 px-4 py-3 transition-colors duration-150 focus-within:border-home-signal"
   >
     <Icon
       name="material-symbols:search"
-      class="mr-3 size-[18px] shrink-0 text-on-surface-variant"
+      class="mr-3 size-[18px] shrink-0 text-home-dim"
       aria-hidden="true"
     />
     <input
@@ -32,10 +32,10 @@ const { items } = Astro.props;
       aria-controls="hero-search-dropdown"
       placeholder="Busca un concepto: MCP, Hooks, Skills…"
       autocomplete="off"
-      class="w-full border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+      class="w-full border-0 bg-transparent p-0 text-body-md text-home-bone placeholder:text-home-dim focus:outline-none"
     />
     <span
-      class="ml-3 hidden shrink-0 rounded-tag border border-outline-variant px-1.5 py-0.5 font-mono text-mono-sm text-on-surface-variant sm:inline-block"
+      class="ml-3 hidden shrink-0 rounded-tag border border-home-line px-1.5 py-0.5 font-mono text-mono-sm text-home-dim sm:inline-block"
       aria-hidden="true"
     >
       /
@@ -45,22 +45,24 @@ const { items } = Astro.props;
   <div
     id="hero-search-dropdown"
     hidden
-    class="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-card border border-outline-variant bg-surface-container text-left"
+    class="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-card border border-home-line bg-home-panel text-left"
   >
-    <ul id="hero-search-results" class="divide-y divide-outline-variant">
+    <ul id="hero-search-results" class="divide-y divide-home-line">
       {items.map((item) => (
         <li data-search-item>
           <a
             href={item.href}
-            class="flex items-center justify-between gap-4 px-4 py-2.5 transition-colors duration-150 hover:bg-surface-container-high"
+            class="flex items-center justify-between gap-4 px-4 py-2.5 transition-colors duration-150 hover:bg-home-panel-high"
           >
-            <span class="text-body-md text-on-surface">{item.title}</span>
-            <span class="shrink-0 font-mono text-mono-sm text-primary">{item.category}</span>
+            <span class="text-body-md text-home-bone">{item.title}</span>
+            <span class="shrink-0 font-mono text-mono-sm text-home-signal-soft">
+              {item.category}
+            </span>
           </a>
         </li>
       ))}
     </ul>
-    <p id="hero-search-empty" hidden class="px-4 py-3 text-body-sm text-on-surface-variant">
+    <p id="hero-search-empty" hidden class="px-4 py-3 text-body-sm text-home-dim">
       Sin resultados. Prueba con «MCP» o «Hooks».
     </p>
   </div>
