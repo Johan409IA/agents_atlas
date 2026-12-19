@@ -119,19 +119,9 @@
 
   /*
    * Home — rediseño completo (feat/redesign-dark-home)
-   * Tokens propios de la principal; el resto del sitio conserva los tokens
-   * anteriores. Campo cartográfico verde-negro, hueso cálido y ocre de señal.
+   * Usa la paleta de marca de DESIGN.md (surface, primary, on-surface…).
+   * Aquí solo viven la escala tipográfica y las animaciones propias de la home.
    */
-  --color-home-ink: #080a09;
-  --color-home-panel: #0e1210;
-  --color-home-panel-high: #161d19;
-  --color-home-line: #27332b;
-  --color-home-bone: #ece7db;
-  --color-home-dim: #a7b3a9;
-  --color-home-signal: #e4652f;
-  --color-home-signal-soft: #f59a68;
-  --color-home-sage: #8fb8a2;
-
   --text-poster: clamp(2.9rem, 7.2vw, 6.75rem);
   --text-poster--line-height: 0.98;
   --text-poster--letter-spacing: -0.02em;
@@ -181,7 +171,7 @@
 
 @layer components {
   /*
-   * Campo spectrum de la home: bloque ocre a la derecha con el borde en
+   * Campo spectrum de la home: bloque en primary a la derecha con el borde en
    * diagonal. El título vive dentro del bloque, así el contraste se mantiene
    * en cualquier viewport. En móvil el bloque pasa a la parte inferior.
    */
@@ -202,8 +192,8 @@
   /* Rejilla cartográfica tenue sobre los paneles de la home */
   .home-grid-bg {
     background-image:
-      linear-gradient(to right, rgb(236 231 219 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(236 231 219 / 0.045) 1px, transparent 1px);
+      linear-gradient(to right, rgb(232 236 242 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(232 236 242 / 0.045) 1px, transparent 1px);
     background-size: 56px 56px;
   }
 
@@ -241,15 +231,15 @@
   [data-loop-btn][aria-pressed='true'],
   [data-map-node][aria-pressed='true'],
   [data-stage-btn][aria-pressed='true'] {
-    border-color: var(--color-home-signal);
-    background: var(--color-home-panel-high);
-    color: var(--color-home-bone);
+    border-color: var(--color-primary);
+    background: var(--color-surface-container);
+    color: var(--color-on-surface);
   }
 
   [data-map-node][aria-pressed='true'] .map-node-dot,
   [data-stage-btn][aria-pressed='true'] .stage-dot {
-    background: var(--color-home-signal);
-    box-shadow: 0 0 0 5px rgb(228 101 47 / 0.22);
+    background: var(--color-primary);
+    box-shadow: 0 0 0 5px rgb(102 139 190 / 0.22);
   }
 
   @media (max-width: 1023px) {

@@ -192,20 +192,18 @@ const comparisonRows = [
 
 <BaseLayout>
   <!-- Apertura: campo spectrum -->
-  <section class="relative overflow-hidden bg-home-ink text-home-bone">
+  <section class="relative overflow-hidden bg-surface text-on-surface">
     <div class="home-grid-bg pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="relative grid min-h-svh lg:grid-cols-2">
       <div class="flex flex-col px-6 py-12 md:px-12 lg:py-16">
-        <p class="flex items-center justify-between font-mono text-mono-sm uppercase text-home-dim">
+        <p class="flex items-center justify-between font-mono text-mono-sm uppercase text-on-surface-variant">
           <span>Agent Atlas — Guía de campo</span>
           <span class="hidden sm:inline">4 etapas · 8 lecciones</span>
         </p>
 
         <div class="mt-16 max-w-md lg:mt-auto lg:pt-24">
-          <p class="font-mono text-mono-sm uppercase text-home-signal-soft">
-            The AI Agent Ecosystem
-          </p>
-          <p class="mt-5 text-pretty text-body-lg text-home-dim">
+          <p class="font-mono text-mono-sm uppercase text-primary">The AI Agent Ecosystem</p>
+          <p class="mt-5 text-pretty text-body-lg text-on-surface-variant">
             Ocho lecciones para entender cómo un agente recibe instrucciones, usa herramientas y
             trabaja dentro de unos límites. Pensado para quien empieza y para quien ya programa con
             agentes.
@@ -219,20 +217,20 @@ const comparisonRows = [
             </ButtonLink>
             <a
               href="#asi-trabaja"
-              class="inline-flex items-center gap-1.5 text-label-md text-home-bone transition-colors duration-150 hover:text-home-signal-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-home-signal"
+              class="inline-flex items-center gap-1.5 text-label-md text-on-surface transition-colors duration-150 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
               Ver cómo trabaja un agente
               <Icon name="material-symbols:arrow-downward" class="size-4" aria-hidden="true" />
             </a>
           </div>
 
-          <p class="mt-10 font-mono text-mono-sm text-home-dim">
+          <p class="mt-10 font-mono text-mono-sm text-on-surface-variant">
             Fundamentos · Instrucciones · Integraciones · Arquitectura
           </p>
         </div>
       </div>
 
-      <div class="home-signal-field relative -mt-8 flex flex-col justify-end bg-home-signal px-6 py-12 text-home-ink md:px-12 lg:mt-0 lg:-ml-10 lg:py-16 lg:pl-24">
+      <div class="home-signal-field relative -mt-8 flex flex-col justify-end bg-primary px-6 py-12 text-on-primary md:px-12 lg:mt-0 lg:-ml-10 lg:py-16 lg:pl-24">
         <p class="font-mono text-mono-sm uppercase">Para principiantes y perfiles intermedios</p>
         <h1 class="mt-5 text-balance text-right font-body text-poster">
           Comprende el ecosistema de agentes de IA
@@ -247,7 +245,7 @@ const comparisonRows = [
 
   <!-- Índice de términos en movimiento -->
   <div
-    class="overflow-hidden border-y border-home-line bg-home-ink py-3 text-home-bone"
+    class="overflow-hidden border-y border-outline-variant bg-surface py-3 text-on-surface"
     aria-label="Términos del ecosistema"
   >
     <div class="flex w-max animate-home-marquee gap-0 motion-reduce:animate-none">
@@ -256,7 +254,7 @@ const comparisonRows = [
           {tickerTerms.map((term) => (
             <span class="flex items-center font-mono text-mono-sm uppercase">
               <span class="px-5">{term}</span>
-              <span class="size-1.5 rounded-full bg-home-signal" aria-hidden="true"></span>
+              <span class="size-1.5 rounded-full bg-primary" aria-hidden="true"></span>
             </span>
           ))}
         </span>
@@ -265,14 +263,14 @@ const comparisonRows = [
   </div>
 
   <!-- Así trabaja un agente: demo interactiva del bucle -->
-  <section id="asi-trabaja" class="scroll-mt-20 border-b border-home-line bg-home-ink">
+  <section id="asi-trabaja" class="scroll-mt-20 border-b border-outline-variant bg-surface">
     <Container class="py-20 md:py-28">
       <div class="reveal max-w-2xl">
-        <p class="font-mono text-mono-sm uppercase text-home-signal-soft">Ejemplo guiado</p>
-        <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+        <p class="font-mono text-mono-sm uppercase text-primary">Ejemplo guiado</p>
+        <h2 class="mt-4 text-balance font-body text-display-home text-on-surface">
           Así trabaja un agente, paso a paso
         </h2>
-        <p class="mt-4 text-pretty text-body-lg text-home-dim">
+        <p class="mt-4 text-pretty text-body-lg text-on-surface-variant">
           Tarea de ejemplo: «Añade validación al formulario de registro y explica el cambio». El
           agente no responde de una vez: recorre un bucle hasta terminar el trabajo.
         </p>
@@ -287,12 +285,12 @@ const comparisonRows = [
                 data-loop-btn
                 data-index={index}
                 aria-pressed={index === 0 ? 'true' : 'false'}
-                class="group flex items-center gap-4 rounded-card border border-home-line bg-home-panel px-5 py-4 text-left text-home-dim transition-colors duration-200 hover:border-home-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal"
+                class="group flex items-center gap-4 rounded-card border border-outline-variant bg-surface-container-low px-5 py-4 text-left text-on-surface-variant transition-colors duration-200 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <span class="font-mono text-mono-sm text-home-signal-soft">
+                <span class="font-mono text-mono-sm text-primary">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <span class="text-title-md text-home-bone md:text-title-lg">{step.label}</span>
+                <span class="text-title-md text-on-surface md:text-title-lg">{step.label}</span>
                 <Icon
                   name="material-symbols:arrow-forward"
                   class="ml-auto size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
@@ -306,7 +304,7 @@ const comparisonRows = [
             type="button"
             id="loop-toggle"
             aria-pressed="false"
-            class="mt-4 inline-flex items-center gap-2 rounded-control border border-home-line px-4 py-2 text-label-md text-home-dim transition-colors duration-150 hover:border-home-signal hover:text-home-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal"
+            class="mt-4 inline-flex items-center gap-2 rounded-control border border-outline-variant px-4 py-2 text-label-md text-on-surface-variant transition-colors duration-150 hover:border-primary hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Icon
               name="material-symbols:pause"
@@ -326,22 +324,24 @@ const comparisonRows = [
 
         <div class="lg:col-span-7">
           <div
-            class="home-grid-bg relative h-full overflow-hidden rounded-panel border border-home-line bg-home-panel p-6 md:p-10"
+            class="home-grid-bg relative h-full overflow-hidden rounded-panel border border-outline-variant bg-surface-container-low p-6 md:p-10"
             aria-live="polite"
           >
-            <p class="font-mono text-mono-sm uppercase text-home-dim">
+            <p class="font-mono text-mono-sm uppercase text-on-surface-variant">
               Agent Loop{' '}
-              <span class="animate-home-blink text-home-signal-soft" aria-hidden="true">
+              <span class="animate-home-blink text-primary" aria-hidden="true">
                 ▌
               </span>
             </p>
             {loopSteps.map((step, index) => (
               <div data-loop-panel data-index={index} hidden={index !== 0} class="mt-6">
-                <h3 class="font-body text-headline-md text-home-bone md:text-headline-lg">
+                <h3 class="font-body text-headline-md text-on-surface md:text-headline-lg">
                   {step.title}
                 </h3>
-                <p class="mt-3 max-w-xl text-pretty text-body-lg text-home-dim">{step.body}</p>
-                <p class="mt-8 inline-block rounded-tag border border-home-line bg-home-ink px-3 py-2 font-mono text-mono-sm text-home-sage">
+                <p class="mt-3 max-w-xl text-pretty text-body-lg text-on-surface-variant">
+                  {step.body}
+                </p>
+                <p class="mt-8 inline-block rounded-tag border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-sm text-on-primary-container">
                   {step.log}
                 </p>
               </div>
@@ -353,7 +353,7 @@ const comparisonRows = [
                   data-index={index}
                   class:list={[
                     'h-1.5 rounded-full transition-all duration-300',
-                    index === 0 ? 'w-10 bg-home-signal' : 'w-5 bg-home-line',
+                    index === 0 ? 'w-10 bg-primary' : 'w-5 bg-outline-variant',
                   ]}
                 />
               ))}
@@ -365,20 +365,20 @@ const comparisonRows = [
   </section>
 
   <!-- Mapa del ecosistema: explorador interactivo -->
-  <section id="mapa" class="border-b border-home-line bg-home-panel">
+  <section id="mapa" class="border-b border-outline-variant bg-surface-container-low">
     <Container class="py-20 md:py-28">
       <div class="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div class="max-w-2xl">
-          <p class="font-mono text-mono-sm uppercase text-home-signal-soft">El mapa</p>
-          <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+          <p class="font-mono text-mono-sm uppercase text-primary">El mapa</p>
+          <h2 class="mt-4 text-balance font-body text-display-home text-on-surface">
             Seis piezas, un mismo ecosistema
           </h2>
-          <p class="mt-4 text-pretty text-body-lg text-home-dim">
+          <p class="mt-4 text-pretty text-body-lg text-on-surface-variant">
             Ninguna pieza funciona sola. Toca cada nodo para ver qué aporta al conjunto y qué
             pasaría si faltara.
           </p>
         </div>
-        <p class="shrink-0 font-mono text-mono-sm uppercase text-home-dim">
+        <p class="shrink-0 font-mono text-mono-sm uppercase text-on-surface-variant">
           Relación conceptual · No secuencial
         </p>
       </div>
@@ -386,11 +386,11 @@ const comparisonRows = [
       <div class="reveal mt-14 grid gap-8 lg:grid-cols-12">
         <div class="relative lg:col-span-5">
           <span
-            class="absolute bottom-4 left-[13px] top-4 w-px bg-home-line"
+            class="absolute bottom-4 left-[13px] top-4 w-px bg-outline-variant"
             aria-hidden="true"
           ></span>
           <span
-            class="absolute left-[13px] top-4 size-2 -translate-x-[3.5px] rounded-full bg-home-signal animate-home-token motion-reduce:hidden"
+            class="absolute left-[13px] top-4 size-2 -translate-x-[3.5px] rounded-full bg-primary animate-home-token motion-reduce:hidden"
             aria-hidden="true"
           ></span>
           <div class="relative flex flex-col gap-2" role="group" aria-label="Nodos del ecosistema">
@@ -400,21 +400,21 @@ const comparisonRows = [
                 data-map-node
                 data-index={index}
                 aria-pressed={index === 0 ? 'true' : 'false'}
-                class="flex items-center gap-4 rounded-card border border-home-line bg-home-ink px-4 py-3.5 text-left text-home-dim transition-colors duration-200 hover:border-home-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal"
+                class="flex items-center gap-4 rounded-card border border-outline-variant bg-surface px-4 py-3.5 text-left text-on-surface-variant transition-colors duration-200 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <span
-                  class="map-node-dot relative z-10 size-2.5 shrink-0 rounded-full border border-home-line bg-home-panel transition-all duration-200"
+                  class="map-node-dot relative z-10 size-2.5 shrink-0 rounded-full border border-outline-variant bg-surface-container-low transition-all duration-200"
                   aria-hidden="true"
                 />
                 <span class="min-w-0">
-                  <span class="block truncate font-mono text-mono-sm text-home-bone">
+                  <span class="block truncate font-mono text-mono-sm text-on-surface">
                     {concept.title}
                   </span>
-                  <span class="block text-body-sm text-home-dim">{concept.role}</span>
+                  <span class="block text-body-sm text-on-surface-variant">{concept.role}</span>
                 </span>
                 <Icon
                   name={concept.icon}
-                  class="ml-auto size-[18px] shrink-0 text-home-dim"
+                  class="ml-auto size-[18px] shrink-0 text-on-surface-variant"
                   aria-hidden="true"
                 />
               </button>
@@ -428,26 +428,30 @@ const comparisonRows = [
               data-map-panel
               data-index={index}
               hidden={index !== 0}
-              class="loop-pop h-full rounded-panel border border-home-line bg-home-ink p-6 md:p-10"
+              class="loop-pop h-full rounded-panel border border-outline-variant bg-surface p-6 md:p-10"
             >
               <div class="flex items-center justify-between gap-4">
-                <p class="font-mono text-mono-sm uppercase text-home-signal-soft">
-                  {concept.category}
-                </p>
-                <Icon name={concept.icon} class="size-6 text-home-sage" aria-hidden="true" />
+                <p class="font-mono text-mono-sm uppercase text-primary">{concept.category}</p>
+                <Icon
+                  name={concept.icon}
+                  class="size-6 text-on-primary-container"
+                  aria-hidden="true"
+                />
               </div>
-              <h3 class="mt-4 font-body text-headline-lg text-home-bone md:text-display-home">
+              <h3 class="mt-4 font-body text-headline-lg text-on-surface md:text-display-home">
                 {concept.title}
               </h3>
-              <p class="mt-2 text-title-md text-home-bone">{concept.role}</p>
-              <p class="mt-4 max-w-xl text-pretty text-body-lg text-home-dim">{concept.detail}</p>
-              <div class="mt-8 border-t border-home-line pt-5">
-                <p class="font-mono text-mono-sm uppercase text-home-dim">Qué aporta</p>
-                <p class="mt-2 text-body-md text-home-bone">{concept.aporta}</p>
+              <p class="mt-2 text-title-md text-on-surface">{concept.role}</p>
+              <p class="mt-4 max-w-xl text-pretty text-body-lg text-on-surface-variant">
+                {concept.detail}
+              </p>
+              <div class="mt-8 border-t border-outline-variant pt-5">
+                <p class="font-mono text-mono-sm uppercase text-on-surface-variant">Qué aporta</p>
+                <p class="mt-2 text-body-md text-on-surface">{concept.aporta}</p>
               </div>
               <a
                 href={`/explorar#${concept.categoryId}`}
-                class="mt-8 inline-flex items-center gap-1.5 text-label-md text-home-signal-soft transition-colors duration-150 hover:text-home-bone focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-home-signal"
+                class="mt-8 inline-flex items-center gap-1.5 text-label-md text-primary transition-colors duration-150 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
                 Ver en {concept.category}
                 <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
@@ -460,44 +464,44 @@ const comparisonRows = [
   </section>
 
   <!-- Cuatro territorios -->
-  <section id="territorios" class="border-b border-home-line bg-home-ink">
+  <section id="territorios" class="border-b border-outline-variant bg-surface">
     <Container class="py-20 md:py-28">
       <div class="reveal max-w-2xl">
-        <p class="font-mono text-mono-sm uppercase text-home-signal-soft">El catálogo</p>
-        <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+        <p class="font-mono text-mono-sm uppercase text-primary">El catálogo</p>
+        <h2 class="mt-4 text-balance font-body text-display-home text-on-surface">
           Cuatro territorios, ocho temas
         </h2>
-        <p class="mt-4 text-pretty text-body-lg text-home-dim">
+        <p class="mt-4 text-pretty text-body-lg text-on-surface-variant">
           Cada territorio reúne los conceptos que se usan juntos. Puedes entrar por orden o ir
           directamente al tema que necesites.
         </p>
       </div>
 
-      <ol class="mt-14 divide-y divide-home-line border-y border-home-line">
+      <ol class="mt-14 divide-y divide-outline-variant border-y border-outline-variant">
         {categories.map((category, index) => (
           <li class="reveal" style={`transition-delay:${index * 70}ms`}>
             <a
               href={`/explorar#${category.id}`}
-              class="group relative flex flex-col gap-4 px-2 py-8 transition-colors duration-200 hover:bg-home-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal md:flex-row md:items-center md:gap-10 md:px-6"
+              class="group relative flex flex-col gap-4 px-2 py-8 transition-colors duration-200 hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:flex-row md:items-center md:gap-10 md:px-6"
             >
               <span
-                class="absolute inset-y-0 left-0 w-1 origin-bottom scale-y-0 bg-home-signal transition-transform duration-300 group-hover:scale-y-100"
+                class="absolute inset-y-0 left-0 w-1 origin-bottom scale-y-0 bg-primary transition-transform duration-300 group-hover:scale-y-100"
                 aria-hidden="true"
               />
-              <span class="font-mono text-title-lg text-home-signal-soft">{category.number}</span>
+              <span class="font-mono text-title-lg text-primary">{category.number}</span>
               <span class="min-w-0 flex-1">
-                <span class="block font-body text-headline-md text-home-bone transition-colors duration-150 group-hover:text-home-signal-soft md:text-headline-lg">
+                <span class="block font-body text-headline-md text-on-surface transition-colors duration-150 group-hover:text-primary md:text-headline-lg">
                   {category.name}
                 </span>
-                <span class="mt-1 block max-w-xl text-pretty text-body-md text-home-dim">
+                <span class="mt-1 block max-w-xl text-pretty text-body-md text-on-surface-variant">
                   {category.description}
                 </span>
               </span>
               <span class="flex items-center gap-3">
-                <span class="hidden font-mono text-mono-sm text-home-dim lg:inline">
+                <span class="hidden font-mono text-mono-sm text-on-surface-variant lg:inline">
                   {category.topics.join(' · ')}
                 </span>
-                <span class="inline-flex size-10 items-center justify-center rounded-full border border-home-line text-home-dim transition-all duration-200 group-hover:border-home-signal group-hover:text-home-signal-soft">
+                <span class="inline-flex size-10 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-all duration-200 group-hover:border-primary group-hover:text-primary">
                   <Icon name="material-symbols:north-east" class="size-[18px]" aria-hidden="true" />
                 </span>
               </span>
@@ -509,45 +513,43 @@ const comparisonRows = [
   </section>
 
   <!-- Corrección: chat frente a agente -->
-  <section class="border-b border-home-line bg-home-panel">
+  <section class="border-b border-outline-variant bg-surface-container-low">
     <Container class="py-20 md:py-28">
       <div class="reveal max-w-2xl">
-        <p class="font-mono text-mono-sm uppercase text-home-signal-soft">Una distinción útil</p>
-        <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+        <p class="font-mono text-mono-sm uppercase text-primary">Una distinción útil</p>
+        <h2 class="mt-4 text-balance font-body text-display-home text-on-surface">
           Un agente no es solo un chat
         </h2>
-        <p class="mt-4 text-pretty text-body-lg text-home-dim">
+        <p class="mt-4 text-pretty text-body-lg text-on-surface-variant">
           La diferencia no está en el modelo. Está en lo que ocurre entre la pregunta y la
           respuesta.
         </p>
       </div>
 
-      <div class="reveal mt-12 overflow-hidden rounded-panel border border-home-line">
-        <div class="hidden grid-cols-[180px_1fr_1fr] bg-home-ink px-6 py-4 font-mono text-mono-sm uppercase md:grid">
-          <span class="text-home-dim">Aspecto</span>
-          <span class="text-home-dim">Un chatbot</span>
-          <span class="text-home-signal-soft">Un agente</span>
+      <div class="reveal mt-12 overflow-hidden rounded-panel border border-outline-variant">
+        <div class="hidden grid-cols-[180px_1fr_1fr] bg-surface px-6 py-4 font-mono text-mono-sm uppercase md:grid">
+          <span class="text-on-surface-variant">Aspecto</span>
+          <span class="text-on-surface-variant">Un chatbot</span>
+          <span class="text-primary">Un agente</span>
         </div>
         {comparisonRows.map((row) => (
-          <div class="grid gap-2 border-t border-home-line bg-home-ink/60 px-6 py-5 first:border-t-0 md:grid-cols-[180px_1fr_1fr] md:gap-6 md:border-t-home-line">
-            <p class="font-mono text-mono-sm uppercase text-home-bone">{row.aspect}</p>
-            <p class="text-body-md text-home-dim">
-              <span class="font-mono text-mono-sm uppercase text-home-dim md:hidden">
+          <div class="grid gap-2 border-t border-outline-variant bg-surface/60 px-6 py-5 first:border-t-0 md:grid-cols-[180px_1fr_1fr] md:gap-6">
+            <p class="font-mono text-mono-sm uppercase text-on-surface">{row.aspect}</p>
+            <p class="text-body-md text-on-surface-variant">
+              <span class="font-mono text-mono-sm uppercase text-on-surface-variant md:hidden">
                 Chatbot:{' '}
               </span>
               {row.chat}
             </p>
-            <p class="text-body-md text-home-bone">
-              <span class="font-mono text-mono-sm uppercase text-home-signal-soft md:hidden">
-                Agente:{' '}
-              </span>
+            <p class="text-body-md text-on-surface">
+              <span class="font-mono text-mono-sm uppercase text-primary md:hidden">Agente: </span>
               {row.agent}
             </p>
           </div>
         ))}
       </div>
 
-      <p class="reveal mt-6 max-w-2xl text-pretty text-body-md text-home-dim">
+      <p class="reveal mt-6 max-w-2xl text-pretty text-body-md text-on-surface-variant">
         Si solo hay modelo y una conversación, hay un chat. Cuando aparecen el bucle, las
         herramientas y los límites, el sistema empieza a comportarse como un agente.
       </p>
@@ -555,24 +557,20 @@ const comparisonRows = [
   </section>
 
   <!-- Ruta de aprendizaje: pista con playhead -->
-  <section id="ruta" class="border-b border-home-line bg-home-ink">
+  <section id="ruta" class="border-b border-outline-variant bg-surface">
     <Container class="py-20 md:py-28">
       <div class="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div class="max-w-2xl">
-          <p class="font-mono text-mono-sm uppercase text-home-signal-soft">La ruta</p>
-          <h2 class="mt-4 text-balance font-body text-display-home text-home-bone">
+          <p class="font-mono text-mono-sm uppercase text-primary">La ruta</p>
+          <h2 class="mt-4 text-balance font-body text-display-home text-on-surface">
             Avanza etapa a etapa
           </h2>
-          <p class="mt-4 text-pretty text-body-lg text-home-dim">
+          <p class="mt-4 text-pretty text-body-lg text-on-surface-variant">
             Cuatro etapas y ocho lecciones, en este orden. Cada etapa se apoya en la anterior:
             empieza por los fundamentos y termina en la arquitectura de ejecución.
           </p>
         </div>
-        <ButtonLink
-          href="/aprender"
-          variant="outline"
-          class="shrink-0 border-home-line text-home-bone hover:border-home-signal hover:text-home-signal-soft"
-        >
+        <ButtonLink href="/aprender" variant="outline" class="shrink-0">
           Ver la ruta completa
         </ButtonLink>
       </div>
@@ -580,12 +578,12 @@ const comparisonRows = [
       <div class="reveal mt-14">
         <div class="relative" role="group" aria-label="Etapas de la ruta">
           <div
-            class="absolute inset-x-0 top-[26px] hidden h-px bg-home-line md:block"
+            class="absolute inset-x-0 top-[26px] hidden h-px bg-outline-variant md:block"
             aria-hidden="true"
           ></div>
           <div
             id="stage-progress"
-            class="absolute left-0 top-[26px] hidden h-px bg-home-signal transition-all duration-500 md:block"
+            class="absolute left-0 top-[26px] hidden h-px bg-primary transition-all duration-500 md:block"
             style="width:25%"
             aria-hidden="true"
           ></div>
@@ -596,17 +594,19 @@ const comparisonRows = [
                 data-stage-btn
                 data-index={index}
                 aria-pressed={index === 0 ? 'true' : 'false'}
-                class="flex items-center gap-4 rounded-card border border-home-line bg-home-panel px-4 py-3.5 text-left text-home-dim transition-colors duration-200 hover:border-home-signal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal md:flex-col md:items-start md:gap-3 md:py-5"
+                class="flex items-center gap-4 rounded-card border border-outline-variant bg-surface-container-low px-4 py-3.5 text-left text-on-surface-variant transition-colors duration-200 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:flex-col md:items-start md:gap-3 md:py-5"
               >
                 <span
-                  class="stage-dot relative z-10 flex size-[26px] shrink-0 items-center justify-center rounded-full border border-home-line bg-home-ink font-mono text-mono-sm transition-all duration-200"
+                  class="stage-dot relative z-10 flex size-[26px] shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface font-mono text-mono-sm transition-all duration-200"
                   aria-hidden="true"
                 >
                   {index + 1}
                 </span>
                 <span>
-                  <span class="block text-title-md text-home-bone">{stage.title}</span>
-                  <span class="block font-mono text-mono-sm text-home-dim">2 lecciones</span>
+                  <span class="block text-title-md text-on-surface">{stage.title}</span>
+                  <span class="block font-mono text-mono-sm text-on-surface-variant">
+                    2 lecciones
+                  </span>
                 </span>
               </button>
             ))}
@@ -618,19 +618,19 @@ const comparisonRows = [
             data-stage-panel
             data-index={index}
             hidden={index !== 0}
-            class="loop-pop mt-6 rounded-panel border border-home-line bg-home-panel p-6 md:flex md:items-start md:justify-between md:gap-12 md:p-10"
+            class="loop-pop mt-6 rounded-panel border border-outline-variant bg-surface-container-low p-6 md:flex md:items-start md:justify-between md:gap-12 md:p-10"
           >
             <div class="max-w-xl">
-              <p class="font-mono text-mono-sm text-home-signal-soft">Etapa {stage.number} de 04</p>
-              <p class="mt-3 text-pretty text-body-lg text-home-dim">{stage.detail}</p>
+              <p class="font-mono text-mono-sm text-primary">Etapa {stage.number} de 04</p>
+              <p class="mt-3 text-pretty text-body-lg text-on-surface-variant">{stage.detail}</p>
             </div>
             <ol class="mt-6 shrink-0 space-y-2 md:mt-0">
               {stage.lessons.map((lesson, lessonIndex) => (
-                <li class="flex items-center gap-3 rounded-tag border border-home-line bg-home-ink px-4 py-2.5">
-                  <span class="font-mono text-mono-sm text-home-signal-soft">
+                <li class="flex items-center gap-3 rounded-tag border border-outline-variant bg-surface px-4 py-2.5">
+                  <span class="font-mono text-mono-sm text-primary">
                     {stage.number}.{lessonIndex + 1}
                   </span>
-                  <span class="text-body-md text-home-bone">{lesson}</span>
+                  <span class="text-body-md text-on-surface">{lesson}</span>
                 </li>
               ))}
             </ol>
@@ -641,33 +641,35 @@ const comparisonRows = [
   </section>
 
   <!-- Índice de conceptos -->
-  <section id="conceptos" class="border-b border-home-line bg-home-panel">
+  <section id="conceptos" class="border-b border-outline-variant bg-surface-container-low">
     <Container class="py-20 md:py-28">
       <div class="reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <h2 class="font-body text-display-home text-home-bone">Conceptos destacados</h2>
-        <p class="max-w-md text-pretty text-body-md text-home-dim">
+        <h2 class="font-body text-display-home text-on-surface">Conceptos destacados</h2>
+        <p class="max-w-md text-pretty text-body-md text-on-surface-variant">
           La lista corta. Cada concepto enlaza con su territorio en el catálogo.
         </p>
       </div>
 
-      <div class="mt-12 divide-y divide-home-line border-y border-home-line">
+      <div class="mt-12 divide-y divide-outline-variant border-y border-outline-variant">
         {concepts.map((concept, index) => (
           <a
             id={`concepto-${concept.slug}`}
             href={`/explorar#${concept.categoryId}`}
-            class="reveal group flex scroll-mt-24 flex-col gap-2 px-2 py-5 transition-colors duration-200 hover:bg-home-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-home-signal sm:flex-row sm:items-center sm:gap-8 sm:px-4"
+            class="reveal group flex scroll-mt-24 flex-col gap-2 px-2 py-5 transition-colors duration-200 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:flex-row sm:items-center sm:gap-8 sm:px-4"
             style={`transition-delay:${index * 40}ms`}
           >
-            <span class="w-44 shrink-0 font-mono text-body-lg text-home-bone transition-colors duration-150 group-hover:text-home-signal-soft">
+            <span class="w-44 shrink-0 font-mono text-body-lg text-on-surface transition-colors duration-150 group-hover:text-primary">
               {concept.title}
             </span>
-            <span class="hidden w-36 shrink-0 font-mono text-mono-sm uppercase text-home-signal-soft md:inline">
+            <span class="hidden w-36 shrink-0 font-mono text-mono-sm uppercase text-primary md:inline">
               {concept.category}
             </span>
-            <span class="flex-1 text-pretty text-body-md text-home-dim">{concept.description}</span>
+            <span class="flex-1 text-pretty text-body-md text-on-surface-variant">
+              {concept.description}
+            </span>
             <Icon
               name="material-symbols:north-east"
-              class="hidden size-4 shrink-0 text-home-dim transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-home-signal-soft sm:inline"
+              class="hidden size-4 shrink-0 text-on-surface-variant transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary sm:inline"
               aria-hidden="true"
             />
           </a>
@@ -677,7 +679,7 @@ const comparisonRows = [
   </section>
 
   <!-- Cierre -->
-  <section class="bg-home-signal text-home-ink">
+  <section class="bg-primary text-on-primary">
     <Container class="flex flex-col items-start gap-8 py-24 md:py-32">
       <p class="reveal font-mono text-mono-sm uppercase">El ecosistema completo, en ocho temas</p>
       <h2 class="reveal max-w-4xl text-balance font-body text-poster">
@@ -688,17 +690,12 @@ const comparisonRows = [
         ejecución.
       </p>
       <div class="reveal flex flex-wrap items-center gap-x-7 gap-y-4">
-        <ButtonLink
-          href="/aprender"
-          variant="signal"
-          icon="material-symbols:arrow-forward"
-          class="bg-home-ink text-home-bone hover:bg-home-panel-high"
-        >
+        <ButtonLink href="/aprender" variant="inverse" icon="material-symbols:arrow-forward">
           Iniciar la ruta
         </ButtonLink>
         <a
           href="/explorar"
-          class="inline-flex items-center gap-1.5 text-label-md transition-colors duration-150 hover:text-home-panel-high focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-home-ink"
+          class="inline-flex items-center gap-1.5 text-label-md transition-colors duration-150 hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-surface"
         >
           Explorar el catálogo
           <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
@@ -754,9 +751,9 @@ const comparisonRows = [
     loopDots.forEach((dot) => {
       const isActive = Number(dot.dataset.index) === index;
       dot.classList.toggle('w-10', isActive);
-      dot.classList.toggle('bg-home-signal', isActive);
+      dot.classList.toggle('bg-primary', isActive);
       dot.classList.toggle('w-5', !isActive);
-      dot.classList.toggle('bg-home-line', !isActive);
+      dot.classList.toggle('bg-outline-variant', !isActive);
     });
   };
 
