@@ -1,17 +1,5 @@
 ---
 import { Icon } from 'astro-icon/components';
-
-interface SearchItem {
-  title: string;
-  category: string;
-  href: string;
-}
-
-interface Props {
-  items: SearchItem[];
-}
-
-const { items } = Astro.props;
 ---
 
 <div class="relative mt-2 w-full max-w-xl">
@@ -47,19 +35,10 @@ const { items } = Astro.props;
     hidden
     class="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-card border border-outline-variant bg-surface-container-low text-left"
   >
-    <ul id="hero-search-results" class="divide-y divide-outline-variant">
-      {items.map((item) => (
-        <li data-search-item>
-          <a
-            href={item.href}
-            class="flex items-center justify-between gap-4 px-4 py-2.5 transition-colors duration-150 hover:bg-surface-container"
-          >
-            <span class="text-body-md text-on-surface">{item.title}</span>
-            <span class="shrink-0 font-mono text-mono-sm text-primary">{item.category}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <ul
+      id="hero-search-results"
+      class="max-h-80 divide-y divide-outline-variant overflow-y-auto"
+    ></ul>
     <p id="hero-search-empty" hidden class="px-4 py-3 text-body-sm text-on-surface-variant">
       Sin resultados. Prueba con «MCP» o «Hooks».
     </p>
@@ -67,58 +46,102 @@ const { items } = Astro.props;
 </div>
 
 <script>
+  interface SearchItem {
+    type: 'article' | 'term';
+    title: string;
+    description: string;
+    category: string;
+    keywords: string[];
+    href: string;
+  }
+
   const input = document.getElementById('hero-search-input') as HTMLInputElement | null;
+  const form = document.getElementById('hero-search-form') as HTMLFormElement | null;
   const dropdown = document.getElementById('hero-search-dropdown');
-  const results = document.getElementById('hero-search-results');
-  const empty = document.getElementById('hero-search-empty');
+  const resultsList = document.getElementById('hero-search-results');
+  const emptyState = document.getElementById('hero-search-empty');
 
-  const items = Array.from(
-    document.querySelectorAll<HTMLLIElement>('#hero-search-results [data-search-item]'),
-  );
+  let indexPromise: Promise<SearchItem[]> | null = null;
+  const loadIndex = () => {
+    indexPromise ??= fetch('/search-index.json')
+      .then((response) => response.json() as Promise<SearchItem[]>)
+      .catch(() => []);
+    return indexPromise;
+  };
 
-  const showDropdown = () => {
+  const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+  let currentResults: SearchItem[] = [];
+
+  const renderResults = async () => {
+    if (!input || !resultsList || !emptyState) return;
+    const query = normalize(input.value.trim());
+    if (!query) {
+      resultsList.replaceChildren();
+      currentResults = [];
+      if (dropdown) dropdown.hidden = true;
+      return;
+    }
+
+    const index = await loadIndex();
+    currentResults = index
+      .filter((item) =>
+        normalize(
+          [item.title, item.description, item.category, ...item.keywords].join(' '),
+        ).includes(query),
+      )
+      .slice(0, 8);
+
+    resultsList.replaceChildren(
+      ...currentResults.map((item) => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = item.href;
+        link.className =
+          'flex items-start justify-between gap-4 px-4 py-2.5 transition-colors duration-150 hover:bg-surface-container';
+
+        const text = document.createElement('span');
+        const title = document.createElement('span');
+        title.className = 'block text-body-md text-on-surface';
+        title.textContent = item.title;
+        const description = document.createElement('span');
+        description.className = 'mt-0.5 line-clamp-2 block text-body-sm text-on-surface-variant';
+        description.textContent = item.description;
+        text.append(title, description);
+
+        const badge = document.createElement('span');
+        badge.className = 'mt-0.5 shrink-0 font-mono text-mono-sm uppercase text-primary';
+        badge.textContent = item.type === 'article' ? 'Artículo' : 'Término';
+
+        link.append(text, badge);
+        li.append(link);
+        return li;
+      }),
+    );
+
+    emptyState.hidden = currentResults.length > 0;
     if (dropdown) dropdown.hidden = false;
   };
 
-  const closeDropdown = () => {
-    if (dropdown) dropdown.hidden = true;
-  };
-
-  const filter = () => {
-    const query = (input?.value ?? '').trim().toLowerCase();
-    let visible = 0;
-
-    items.forEach((item) => {
-      const matches = !query || (item.textContent ?? '').toLowerCase().includes(query);
-      item.hidden = !matches;
-      if (matches) visible += 1;
+  if (input && form && dropdown) {
+    input.addEventListener('input', () => void renderResults());
+    input.addEventListener('focus', () => {
+      if (input.value.trim()) void renderResults();
     });
-
-    if (empty) empty.hidden = visible > 0;
-    showDropdown();
-  };
-
-  if (input && dropdown && results) {
-    input.addEventListener('focus', filter);
-    input.addEventListener('input', filter);
     input.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        closeDropdown();
+        dropdown.hidden = true;
         input.blur();
       }
-
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        const firstLink = items.find((item) => !item.hidden)?.querySelector('a');
-        firstLink?.click();
-      }
     });
-
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      resultsList?.querySelector<HTMLAnchorElement>('a')?.click();
+    });
     document.addEventListener('click', (event) => {
       const target = event.target as Node;
-      if (!input.contains(target) && !dropdown.contains(target)) closeDropdown();
+      if (!input.contains(target) && !dropdown.contains(target)) dropdown.hidden = true;
     });
-
     document.addEventListener('keydown', (event) => {
       const active = document.activeElement;
       const isTyping =
@@ -126,7 +149,6 @@ const { items } = Astro.props;
         active instanceof HTMLTextAreaElement ||
         active instanceof HTMLSelectElement ||
         (active instanceof HTMLElement && active.isContentEditable);
-
       if (event.key === '/' && !isTyping) {
         event.preventDefault();
         input.focus();

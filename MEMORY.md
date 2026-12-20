@@ -10,6 +10,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Paso 2.1 completo: `src/content.config.ts` (colección `articles` validada), `src/data/learning-path.ts` y los 8 `.mdx` con frontmatter y headings definitivos (cuerpo pendiente); `check`/`build`/`format:check` limpios. Ojo: los puntos de `AGENTS.md`/`SKILL.md` desaparecen en el slug (`#que-es-agentsmd`, `#skillmd`).
 - Paso 2.2 completo: plantilla de artículo (`ArticleLayout` + `/articulos/[slug].astro` con `getStaticPaths`, índice lateral, relacionados y prev/next desde `learning-path.ts`) adaptada del mockup `interfaces/articulo_mcp.html` a los tokens reales; ids de heading normalizados sin acentos (`ArticleH2/H3` + `slugifyHeading`), verificados en el HTML renderizado y con Playwright (desktop/móvil, toggle del índice, ancla `#server`); fechas de artículo con `timeZone: 'UTC'` para que no se corran de día.
 - Paso 2.3 completo: `/explorar` (catálogo por categoría con buscador y filtro, anclas `#<id>` que ya usaba la home), `/aprender` (4 etapas en línea de tiempo desde `learning-path.ts`) y `/glosario` (32 términos derivados del frontmatter, agrupados por letra, con buscador, índice alfabético y filtro por categoría), adaptados de `interfaces/indice|ruta_aprender|glosario.html` a los tokens de la home; verificado con Playwright (filtros, alias «ventana de contexto», reset). `CategoryPreview` extraído de `CategoryCard` para reutilizar las previsualizaciones.
+- Paso 2.4 completo: la home consume la colección (mapa, lista de conceptos, ticker y etapas desde el frontmatter; enlaces a `/articulos/<id>/`) y el buscador global usa `/search-index.json` (8 artículos + 32 términos) en el hero y en un `<dialog>` del `Header`. Cuerpo de MCP redactado desde la documentación oficial (intro + arquitectura + seguridad enlazadas desde ella); heading «Arquitectura» para que el id sea `#arquitectura`.
 - Verificado con `pnpm check`, `pnpm build` y Playwright (desktop/móvil, menú, buscador y navegación).
 - Dependencias: Astro 7.5.2, Tailwind v4, MDX, sitemap, astro-icon (+ Material Symbols), Prettier, TypeScript 6.
 - Assets listos: logo, símbolo y favicon SVG vectoriales (~6 KB), `favicon.ico` de 15 KB (16/32/48), `apple-touch-icon.png` 180×180, `512.png` 512×512 y hero en `src/assets/` optimizado por `<Image>` en build.
@@ -44,5 +45,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- Paso 2.4: migrar la home a consumir la colección (título, descripción, enlaces a `/articulos/<id>/`) y buscador global sobre el índice estático (§10 de `CONTENT_MODEL.md`). Después, redactar los cuerpos de los 8 artículos.
+- Redactar los cuerpos de los 7 artículos restantes cuando el usuario dé luz verde, uno por uno con su fuente oficial. MCP ya está redactado (ver abajo).
 - Después: buscador global, SEO, redacción de artículos y revisión responsive final.

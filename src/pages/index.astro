@@ -5,99 +5,82 @@ import ButtonLink from '@/components/ButtonLink.astro';
 import HeroSearch from '@/components/HeroSearch.astro';
 import { Icon } from 'astro-icon/components';
 import { categories } from '@/data/categories';
+import { getCollection } from 'astro:content';
+import { learningPath } from '@/data/learning-path';
 
-const concepts = [
-  {
-    slug: 'agents-md',
-    title: 'AGENTS.md',
+const allArticles = await getCollection('articles');
+const byId = new Map(allArticles.map((article) => [article.id, article]));
+const ordered = learningPath.map((id) => byId.get(id)).filter((article) => article !== undefined);
+
+/* Copy editorial propio de la home para el mapa de conceptos.
+   Título, descripción y enlace salen del frontmatter de cada artículo. */
+const conceptEditorial: Record<
+  string,
+  { category: string; icon: string; role: string; detail: string; aporta: string }
+> = {
+  'agents-md': {
     category: 'Instrucciones',
-    categoryId: 'instrucciones',
     icon: 'material-symbols:description',
     role: 'Las instrucciones del proyecto',
-    description: 'Archivo estándar para definir instrucciones, contexto y reglas de proyecto.',
     detail:
       'Es lo primero que el agente lee al entrar en un proyecto. Ahí constan las convenciones, los comandos habituales y los límites que debe respetar.',
     aporta: 'Contexto y reglas antes de tocar una sola línea de código.',
   },
-  {
-    slug: 'agent-skills',
-    title: 'Agent Skills',
+  'agent-skills': {
     category: 'Capacidades',
-    categoryId: 'instrucciones',
     icon: 'material-symbols:menu-book',
     role: 'Conocimiento reutilizable',
-    description: 'Paquetes modulares de conocimiento y procedimientos reutilizables.',
     detail:
       'Una Skill empaqueta un procedimiento completo —por ejemplo, cómo desplegar o cómo revisar código— para que el agente lo cargue solo cuando la tarea lo necesita.',
     aporta: 'Procedimientos especializados bajo demanda, sin cargar todo el contexto siempre.',
   },
-  {
-    slug: 'mcp',
-    title: 'MCP',
+  mcp: {
     category: 'Integraciones',
-    categoryId: 'integraciones',
     icon: 'material-symbols:cable',
     role: 'La conexión con el exterior',
-    description:
-      'Model Context Protocol: estándar abierto para conectar modelos con datos y herramientas.',
     detail:
       'MCP define cómo un agente se conecta con repositorios, bases de datos, APIs y otros servicios. Es el protocolo que separa la herramienta del modelo.',
     aporta: 'Herramientas y datos externos sin acoplar el agente a un proveedor concreto.',
   },
-  {
-    slug: 'hooks',
-    title: 'Hooks',
+  hooks: {
     category: 'Automatización',
-    categoryId: 'integraciones',
     icon: 'material-symbols:bolt',
     role: 'Reacciones del entorno',
-    description: 'Disparadores deterministas que ejecutan validaciones ante eventos del agente.',
     detail:
       'Cuando el agente termina una acción, un Hook puede ejecutar una validación automática —formato, pruebas, revisión— antes de continuar. No depende del modelo: ocurre siempre.',
     aporta: 'Control determinista en puntos concretos de la ejecución.',
   },
-  {
-    slug: 'subagents',
-    title: 'Subagents',
+  subagents: {
     category: 'Coordinación',
-    categoryId: 'coordinacion',
     icon: 'material-symbols:group',
     role: 'Tareas delegadas',
-    description: 'Agentes especializados en tareas concretas coordinados por un agente principal.',
     detail:
       'Un agente principal puede delegar una parte del trabajo en subagentes especializados. Cada uno trabaja con su propio contexto y devuelve un resultado concreto.',
     aporta: 'Reparto de tareas complejas entre agentes con responsabilidades acotadas.',
   },
-  {
-    slug: 'harness-engineering',
-    title: 'Harness Engineering',
+  'harness-engineering': {
     category: 'Arquitectura',
-    categoryId: 'coordinacion',
     icon: 'material-symbols:shield',
     role: 'El entorno que lo contiene',
-    description: 'Diseño del entorno de ejecución, evaluación y límites de seguridad del agente.',
     detail:
       'El harness es todo lo que rodea al modelo: permisos, herramientas disponibles, evaluación de resultados y límites. Es donde se decide qué puede y qué no puede hacer el agente.',
     aporta: 'Seguridad y evaluación: el marco que hace fiable al agente.',
   },
-];
+};
 
-const searchItems = concepts.map((concept) => ({
-  title: concept.title,
-  category: concept.category,
-  href: `#concepto-${concept.slug}`,
-}));
+const concepts = Object.entries(conceptEditorial).map(([slug, editorial]) => {
+  const entry = byId.get(slug);
+  if (!entry) throw new Error(`Falta el artículo ${slug} en src/content/articles/`);
+  return {
+    slug,
+    title: entry.data.title,
+    description: entry.data.description,
+    href: `/articulos/${slug}/`,
+    ...editorial,
+  };
+});
 
-const tickerTerms = [
-  'Agent Loop',
-  'Tool Calling',
-  'AGENTS.md',
-  'Agent Skills',
-  'MCP',
-  'Hooks',
-  'Subagents',
-  'Harness Engineering',
-];
+const tickerTerms = ordered.map((article) => article.data.title);
 
 const loopSteps = [
   {
@@ -130,36 +113,25 @@ const loopSteps = [
   },
 ];
 
-const stages = [
-  {
-    number: '01',
-    title: 'Fundamentos',
-    lessons: ['Qué es un agente de IA', 'Agent Loop y Tool Calling'],
-    detail:
-      'La pieza básica: un modelo que observa, decide y usa herramientas en un bucle. Al terminar sabrás explicar en qué se diferencia un agente de un chatbot.',
-  },
-  {
-    number: '02',
-    title: 'Instrucciones y capacidades',
-    lessons: ['AGENTS.md', 'Agent Skills'],
-    detail:
-      'Cómo se le da contexto y conocimiento a un agente: un archivo de instrucciones del proyecto y paquetes de procedimientos reutilizables.',
-  },
-  {
-    number: '03',
-    title: 'Integraciones y automatización',
-    lessons: ['Model Context Protocol (MCP)', 'Hooks'],
-    detail:
-      'Cómo el agente se conecta con servicios externos mediante MCP y cómo los Hooks ejecutan validaciones automáticas durante la ejecución.',
-  },
-  {
-    number: '04',
-    title: 'Coordinación y arquitectura',
-    lessons: ['Subagents', 'Harness Engineering'],
-    detail:
-      'Cómo se delegan tareas entre agentes y cómo se diseña el entorno —permisos, evaluación y límites— en el que todo ello ocurre.',
-  },
-];
+const stageDetails: Record<string, string> = {
+  fundamentos:
+    'La pieza básica: un modelo que observa, decide y usa herramientas en un bucle. Al terminar sabrás explicar en qué se diferencia un agente de un chatbot.',
+  instrucciones:
+    'Cómo se le da contexto y conocimiento a un agente: un archivo de instrucciones del proyecto y paquetes de procedimientos reutilizables.',
+  integraciones:
+    'Cómo el agente se conecta con servicios externos mediante MCP y cómo los Hooks ejecutan validaciones automáticas durante la ejecución.',
+  coordinacion:
+    'Cómo se delegan tareas entre agentes y cómo se diseña el entorno —permisos, evaluación y límites— en el que todo ello ocurre.',
+};
+
+const stages = categories.map((category) => ({
+  number: category.number,
+  title: category.name,
+  lessons: ordered
+    .filter((article) => article.data.category === category.id)
+    .map((article) => article.data.title),
+  detail: stageDetails[category.id],
+}));
 
 const comparisonRows = [
   {
@@ -209,7 +181,7 @@ const comparisonRows = [
             agentes.
           </p>
 
-          <HeroSearch items={searchItems} />
+          <HeroSearch />
 
           <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
             <ButtonLink href="/aprender" variant="signal" icon="material-symbols:arrow-forward">
@@ -450,10 +422,10 @@ const comparisonRows = [
                 <p class="mt-2 text-body-md text-on-surface">{concept.aporta}</p>
               </div>
               <a
-                href={`/explorar#${concept.categoryId}`}
+                href={concept.href}
                 class="mt-8 inline-flex items-center gap-1.5 text-label-md text-primary transition-colors duration-150 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
-                Ver en {concept.category}
+                Leer el artículo
                 <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
               </a>
             </article>
@@ -646,7 +618,7 @@ const comparisonRows = [
       <div class="reveal flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <h2 class="font-body text-display-home text-on-surface">Conceptos destacados</h2>
         <p class="max-w-md text-pretty text-body-md text-on-surface-variant">
-          La lista corta. Cada concepto enlaza con su territorio en el catálogo.
+          La lista corta. Cada concepto enlaza con su artículo.
         </p>
       </div>
 
@@ -654,7 +626,7 @@ const comparisonRows = [
         {concepts.map((concept, index) => (
           <a
             id={`concepto-${concept.slug}`}
-            href={`/explorar#${concept.categoryId}`}
+            href={concept.href}
             class="reveal group flex scroll-mt-24 flex-col gap-2 px-2 py-5 transition-colors duration-200 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:flex-row sm:items-center sm:gap-8 sm:px-4"
             style={`transition-delay:${index * 40}ms`}
           >
