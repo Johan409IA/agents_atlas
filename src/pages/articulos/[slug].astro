@@ -1,0 +1,45 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import ArticleLayout from '@/layouts/ArticleLayout.astro';
+import ArticleH2 from '@/components/ArticleH2.astro';
+import ArticleH3 from '@/components/ArticleH3.astro';
+import { learningPath, type ArticleId } from '@/data/learning-path';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return learningPath.map((id) => {
+    const entry = articles.find((article) => article.id === id);
+    if (!entry) throw new Error(`Falta el artículo ${id} en src/content/articles/`);
+    return { params: { slug: id }, props: { entry } };
+  });
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const related = (
+  await Promise.all(entry.data.relatedArticles.map((reference) => getEntry(reference)))
+).filter((item) => item !== undefined);
+
+const lessonIndex = learningPath.indexOf(entry.id as ArticleId);
+const previousEntry =
+  lessonIndex > 0 ? await getEntry('articles', learningPath[lessonIndex - 1]) : undefined;
+const nextEntry =
+  lessonIndex < learningPath.length - 1
+    ? await getEntry('articles', learningPath[lessonIndex + 1])
+    : undefined;
+
+const wordCount = (entry.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
+---
+
+<ArticleLayout
+  entry={entry}
+  headings={headings}
+  related={related}
+  previous={previousEntry}
+  next={nextEntry}
+  readingMinutes={readingMinutes}
+>
+  <Content components={{ h2: ArticleH2, h3: ArticleH3 }} />
+</ArticleLayout>

@@ -8,6 +8,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Paso 1 completo: `BaseLayout`, `Header`, `Footer` y home completa; stubs de `/explorar`, `/aprender` y `/glosario` para que la navegación no tenga enlaces rotos.
 - Modelo de contenido cerrado en `CONTENT_MODEL.md`: 8 artículos, orden solo en `learning-path.ts`, glosario derivado del frontmatter de cada artículo (término → sección), sin `slug`/`order`/`readingTime` en frontmatter.
 - Paso 2.1 completo: `src/content.config.ts` (colección `articles` validada), `src/data/learning-path.ts` y los 8 `.mdx` con frontmatter y headings definitivos (cuerpo pendiente); `check`/`build`/`format:check` limpios. Ojo: los puntos de `AGENTS.md`/`SKILL.md` desaparecen en el slug (`#que-es-agentsmd`, `#skillmd`).
+- Paso 2.2 completo: plantilla de artículo (`ArticleLayout` + `/articulos/[slug].astro` con `getStaticPaths`, índice lateral, relacionados y prev/next desde `learning-path.ts`) adaptada del mockup `interfaces/articulo_mcp.html` a los tokens reales; ids de heading normalizados sin acentos (`ArticleH2/H3` + `slugifyHeading`), verificados en el HTML renderizado y con Playwright (desktop/móvil, toggle del índice, ancla `#server`); fechas de artículo con `timeZone: 'UTC'` para que no se corran de día.
 - Verificado con `pnpm check`, `pnpm build` y Playwright (desktop/móvil, menú, buscador y navegación).
 - Dependencias: Astro 7.5.2, Tailwind v4, MDX, sitemap, astro-icon (+ Material Symbols), Prettier, TypeScript 6.
 - Assets listos: logo, símbolo y favicon SVG vectoriales (~6 KB), `favicon.ico` de 15 KB (16/32/48), `apple-touch-icon.png` 180×180, `512.png` 512×512 y hero en `src/assets/` optimizado por `<Image>` en build.
@@ -22,7 +23,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Diagramas como componentes SVG on-brand en el MVP; Mermaid queda como opción futura.
 - TypeScript 6 y no 7 porque `@astrojs/check`/Volar declaran peer `<7`.
 - Buscador estático: índice JSON en build + filtro en cliente; Pagefind solo si hace falta full-text.
-- Glosario sin fuente propia: cada término vive en el frontmatter del artículo que lo explica y `/glosario` lo deriva; ids de sección cerrados en `CONTENT_MODEL.md` §6 (verificar mecanismo `{#id}` en Astro con el prototipo MCP).
+- Glosario sin fuente propia: cada término vive en el frontmatter del artículo que lo explica y `/glosario` lo deriva; ids de sección cerrados en `CONTENT_MODEL.md` §6, generados normalizando el id de Astro sin acentos (sin plugin `{#id}`).
 - Radios semánticos (`rounded-tag/control/card/panel`) en vez de la escala genérica, para que los nombres digan su uso.
 - La home usa directamente la paleta de marca de DESIGN.md (surface, primary, on-surface…): no hay tokens de color propios de la home, solo escala tipográfica y animaciones en `global.css`.
 - Hover de botones con contraste alto y texto claro: `signal` → primary-container/on-primary-container; `inverse` → surface-container-high/on-primary-container.
@@ -42,5 +43,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- Paso 2.2: plantilla de artículo (`ArticleLayout` + `/articulos/[slug]`) con MCP como referencia; verificar ahí el mecanismo de ids de headings (acentos e `{#id}`) antes de redactar el cuerpo.
+- Paso 2.3: páginas reales de Explorar, Aprender y Glosario consumiendo la colección; después, migrar la home y el buscador global (§10 de `CONTENT_MODEL.md`). Los cuerpos de los 8 artículos se redactan tras la plantilla.
 - Después: buscador global, SEO, redacción de artículos y revisión responsive final.

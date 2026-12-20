@@ -154,10 +154,11 @@ Los `sectionId` del glosario apuntan a estos ids. Reglas para cualquier `section
 
 - Minúsculas, kebab-case, sin acentos ni espacios.
 - Único dentro del artículo. Publicado = no se renombra (rompería enlaces del glosario).
-- Mecanismo pendiente de verificar en el prototipo de MCP (Etapa 3): Astro genera el id desde
-  el texto del heading; los ids explícitos `{#id}` requieren plugin. Hasta verificarlo, el
-  texto de estos headings es el contrato: no renombrar un heading sin actualizar su `sectionId`
-  en el mismo cambio.
+- Mecanismo (verificado en el Paso 2.2): Astro genera el id del heading con acentos
+  (`qué-es-mcp`); `ArticleH2`/`ArticleH3` lo normalizan sin acentos vía `slugifyHeading`
+  (`src/lib/slugify.ts`) y el índice aplica la misma función, así que ambos coinciden con
+  estos `sectionId`. Sin plugin ni dependencia nueva. Renombrar un heading sin actualizar
+  su `sectionId` en el mismo cambio rompe el enlace.
 
 | Artículo              | Secciones (`id`)                                                                                                                                                                                                      |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

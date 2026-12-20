@@ -1,0 +1,11 @@
+---
+import { headingText, slugifyHeading } from '@/lib/slugify';
+
+const rawId =
+  typeof Astro.props.id === 'string' ? Astro.props.id : headingText(Astro.props.children);
+const id = slugifyHeading(rawId);
+---
+
+<h3 id={id} class="scroll-mt-28 font-display text-title-lg text-on-surface text-balance">
+  <slot />
+</h3>

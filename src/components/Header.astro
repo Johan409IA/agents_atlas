@@ -10,7 +10,10 @@ const links = [
 ];
 
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isActive = (href: string) =>
+  href === '/'
+    ? path === '/'
+    : path.startsWith(href) || (href === '/explorar' && path.startsWith('/articulos/'));
 const homeHref = path === '/' ? '#inicio' : '/';
 const linkHref = (href: string) => (href === '/' ? homeHref : href);
 ---

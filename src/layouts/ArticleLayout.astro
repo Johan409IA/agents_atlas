@@ -1,0 +1,259 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/Container.astro';
+import { Icon } from 'astro-icon/components';
+import type { CollectionEntry } from 'astro:content';
+import { categories } from '@/data/categories';
+import { learningPath, type ArticleId } from '@/data/learning-path';
+import { slugifyHeading } from '@/lib/slugify';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  headings: Heading[];
+  related: CollectionEntry<'articles'>[];
+  previous: CollectionEntry<'articles'> | undefined;
+  next: CollectionEntry<'articles'> | undefined;
+  readingMinutes: number;
+}
+
+const { entry, headings, related, previous, next, readingMinutes } = Astro.props;
+const { data } = entry;
+
+const category = categories.find((item) => item.id === data.category);
+const lessonIndex = learningPath.indexOf(entry.id as ArticleId);
+const levelLabel = data.level === 'inicial' ? 'Inicial' : 'Intermedio';
+const updatedLabel = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(data.lastReviewed);
+
+const breadcrumbs = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Explorar', href: '/explorar' },
+  ...(category ? [{ label: category.name, href: `/explorar#${category.id}` }] : []),
+];
+
+let sectionNumber = 0;
+const tocItems = headings
+  .filter((heading) => heading.depth === 2 || heading.depth === 3)
+  .map((heading) => ({
+    ...heading,
+    href: `#${slugifyHeading(heading.text)}`,
+    number: heading.depth === 2 ? String(++sectionNumber).padStart(2, '0') : null,
+  }));
+---
+
+<BaseLayout title={data.title} description={data.description}>
+  <section class="border-b border-outline-variant/60">
+    <Container class="pt-8 pb-12 md:pt-12 md:pb-16">
+      <nav
+        aria-label="Ruta de navegación"
+        class="mb-10 flex flex-wrap items-center gap-2 text-body-sm text-on-surface-variant"
+      >
+        {breadcrumbs.map((crumb) => (
+          <span class="flex items-center gap-2">
+            <a href={crumb.href} class="transition-colors duration-150 hover:text-primary">
+              {crumb.label}
+            </a>
+            <span aria-hidden="true">/</span>
+          </span>
+        ))}
+        <span aria-current="page" class="text-on-surface">
+          {data.title}
+        </span>
+      </nav>
+
+      <div class="flex max-w-3xl flex-col gap-5">
+        {category && (
+          <p class="font-mono text-mono-sm uppercase text-primary">
+            {category.number} — {category.name}
+          </p>
+        )}
+        <h1 class="font-display text-headline-lg text-on-surface text-balance md:text-display-lg">
+          {data.title}
+        </h1>
+        <p class="text-pretty text-body-lg text-on-surface-variant">{data.description}</p>
+        <p class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 font-mono text-mono-sm text-on-surface-variant">
+          <span>
+            Nivel: <span class="text-on-surface">{levelLabel}</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            Lectura: <span class="text-on-surface">{readingMinutes} min</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            Actualizado: <span class="text-on-surface">{updatedLabel}</span>
+          </span>
+        </p>
+      </div>
+    </Container>
+  </section>
+
+  <Container class="py-12 md:py-16">
+    <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+      <aside class="lg:col-span-3 lg:sticky lg:top-24">
+        <div class="mb-4 lg:hidden">
+          <button
+            id="mobile-toc-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="article-toc-nav"
+            class="flex w-full items-center justify-between rounded-control border border-outline-variant bg-surface-container-low px-4 py-3 text-label-md text-on-surface"
+          >
+            <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+              Índice del artículo
+            </span>
+            <Icon
+              name="material-symbols:expand-more"
+              class="size-5 shrink-0 text-on-surface-variant"
+              data-toc-open-icon
+              aria-hidden="true"
+            />
+            <Icon
+              name="material-symbols:expand-less"
+              class="hidden size-5 shrink-0 text-on-surface-variant"
+              data-toc-close-icon
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+
+        <nav id="article-toc-nav" aria-label="Índice del artículo" class="hidden lg:block">
+          <p class="mb-4 hidden font-mono text-mono-sm uppercase text-on-surface-variant lg:block">
+            En esta página
+          </p>
+          <ol class="flex flex-col gap-3 border-l border-outline-variant pl-4">
+            {tocItems.map((item) => (
+              <li class:list={{ 'pl-4': item.depth === 3 }}>
+                <a
+                  href={item.href}
+                  class:list={[
+                    'group flex items-baseline gap-2.5 text-body-sm transition-colors duration-150',
+                    item.depth === 2
+                      ? 'text-on-surface-variant hover:text-on-surface'
+                      : 'text-on-surface-variant hover:text-primary',
+                  ]}
+                >
+                  {item.number && (
+                    <span class="font-mono text-mono-sm text-on-surface-variant transition-colors duration-150 group-hover:text-primary">
+                      {item.number}
+                    </span>
+                  )}
+                  <span>{item.text}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="w-full max-w-3xl lg:col-span-9">
+        <article class="article-content">
+          <slot />
+        </article>
+
+        {related.length > 0 && (
+          <section aria-labelledby="related-heading" class="mt-16">
+            <h2
+              id="related-heading"
+              class="font-display text-headline-md text-on-surface text-balance md:text-headline-lg"
+            >
+              Continúa explorando
+            </h2>
+            <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {related.map((item) => (
+                <a
+                  href={`/articulos/${item.id}/`}
+                  class="group flex flex-col justify-between gap-3 rounded-card border border-outline-variant bg-surface-container-low p-5 transition-colors duration-150 hover:border-outline hover:bg-surface-container"
+                >
+                  <span class="flex items-center justify-between gap-4">
+                    <span class="font-display text-title-md text-on-surface transition-colors duration-150 group-hover:text-primary">
+                      {item.data.title}
+                    </span>
+                    <Icon
+                      name="material-symbols:north-east"
+                      class="size-4 shrink-0 text-on-surface-variant transition-colors duration-150 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span class="text-pretty text-body-sm text-on-surface-variant">
+                    {item.data.description}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <nav
+          aria-label="Navegación entre artículos"
+          class="mt-12 grid grid-cols-1 gap-4 border-t border-outline-variant pt-6 sm:grid-cols-2"
+        >
+          {previous ? (
+            <a
+              href={`/articulos/${previous.id}/`}
+              class="group flex flex-col gap-1 rounded-card border border-outline-variant/60 p-4 transition-colors duration-150 hover:border-outline"
+            >
+              <span class="flex items-center gap-1.5 font-mono text-mono-sm uppercase text-on-surface-variant">
+                <Icon name="material-symbols:arrow-back" class="size-4" aria-hidden="true" />
+                Artículo anterior
+              </span>
+              <span class="font-display text-title-md text-on-surface transition-colors duration-150 group-hover:text-primary">
+                {previous.data.title}
+              </span>
+            </a>
+          ) : (
+            <span aria-hidden="true" />
+          )}
+          {next ? (
+            <a
+              href={`/articulos/${next.id}/`}
+              class="group flex flex-col items-start gap-1 rounded-card border border-outline-variant/60 p-4 transition-colors duration-150 hover:border-outline sm:items-end sm:text-right"
+            >
+              <span class="flex items-center gap-1.5 font-mono text-mono-sm uppercase text-on-surface-variant">
+                Artículo siguiente
+                <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+              </span>
+              <span class="font-display text-title-md text-on-surface transition-colors duration-150 group-hover:text-primary">
+                {next.data.title}
+              </span>
+            </a>
+          ) : (
+            <span aria-hidden="true" />
+          )}
+        </nav>
+
+        <p class="mt-6 font-mono text-mono-sm text-on-surface-variant">
+          Lección {String(lessonIndex + 1).padStart(2, '0')} de{' '}
+          {String(learningPath.length).padStart(2, '0')}
+        </p>
+      </div>
+    </div>
+  </Container>
+</BaseLayout>
+
+<script>
+  const tocButton = document.getElementById('mobile-toc-toggle');
+  const tocNav = document.getElementById('article-toc-nav');
+
+  tocButton?.addEventListener('click', () => {
+    if (!tocNav) return;
+    const isHidden = tocNav.classList.toggle('hidden');
+    tocButton.setAttribute('aria-expanded', String(!isHidden));
+    tocButton
+      .querySelector<HTMLElement>('[data-toc-open-icon]')
+      ?.classList.toggle('hidden', !isHidden);
+    tocButton
+      .querySelector<HTMLElement>('[data-toc-close-icon]')
+      ?.classList.toggle('hidden', isHidden);
+  });
+</script>
