@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import type { Category } from '@/data/categories';
+import CategoryPreview from './CategoryPreview.astro';
 
 interface Props {
   category: Category;
@@ -10,91 +11,7 @@ const { category } = Astro.props;
 ---
 
 <article class="flex h-full w-full flex-col justify-between rounded-card border border-outline-variant bg-surface-container-low p-6 transition-colors duration-150 hover:border-outline">
-  <div class="mb-6 rounded-control border border-outline-variant bg-surface p-4">
-    {category.preview === 'loop' && (
-      <div>
-        <div class="mb-3 flex items-center justify-between">
-          <span class="font-mono text-mono-sm text-on-surface-variant">AGENT LOOP</span>
-          <span class="inline-block size-2 rounded-full bg-primary" />
-        </div>
-        <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 text-center">
-          <div class="rounded-control border border-outline-variant bg-surface-container px-2 py-2 font-mono text-mono-sm text-on-surface">
-            Input
-          </div>
-          <span class="text-xs text-primary">→</span>
-          <div class="rounded-control border border-primary-container bg-surface-container px-2 py-2 font-mono text-mono-sm text-primary">
-            Reason
-          </div>
-          <span class="text-xs text-primary">→</span>
-          <div class="rounded-control border border-outline-variant bg-surface-container px-2 py-2 font-mono text-mono-sm text-on-surface">
-            Tools
-          </div>
-        </div>
-      </div>
-    )}
-
-    {category.preview === 'context' && (
-      <div>
-        <div class="mb-3 flex items-center justify-between">
-          <span class="font-mono text-mono-sm text-on-surface-variant">AGENTS.md · SKILL SPEC</span>
-          <span class="font-mono text-mono-sm text-primary">contexto</span>
-        </div>
-        <div class="grid grid-cols-1 gap-3 font-mono sm:grid-cols-2">
-          <div class="rounded-control border border-outline-variant bg-surface-container p-2.5">
-            <div class="mb-1 font-mono text-mono-sm text-primary"># AGENTS.md</div>
-            <div class="text-body-sm text-on-surface-variant">
-              Reglas, convenciones y límites del repositorio.
-            </div>
-          </div>
-          <div class="rounded-control border border-outline-variant bg-surface-container p-2.5">
-            <div class="mb-1 font-mono text-mono-sm text-primary">skills/deploy.md</div>
-            <div class="text-body-sm text-on-surface-variant">
-              Procedimientos y flujos reutilizables.
-            </div>
-          </div>
-        </div>
-      </div>
-    )}
-
-    {category.preview === 'protocol' && (
-      <div>
-        <div class="mb-3 flex items-center justify-between">
-          <span class="font-mono text-mono-sm text-on-surface-variant">MCP · EVENT HOOKS</span>
-          <span class="font-mono text-mono-sm text-primary">protocolo</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <div class="rounded-control border border-outline-variant bg-surface-container px-3 py-2 font-mono text-mono-sm text-on-surface">
-            Agent
-          </div>
-          <div class="relative h-px flex-1 bg-primary-container">
-            <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-surface px-1.5 font-mono text-mono-sm text-primary">
-              MCP
-            </span>
-          </div>
-          <div class="rounded-control border border-outline-variant bg-surface-container px-3 py-2 font-mono text-mono-sm text-on-surface-variant">
-            Git / DB / API
-          </div>
-        </div>
-      </div>
-    )}
-
-    {category.preview === 'harness' && (
-      <div>
-        <div class="mb-3 flex items-center justify-between">
-          <span class="font-mono text-mono-sm text-on-surface-variant">HARNESS BOUNDARY</span>
-          <span class="font-mono text-mono-sm text-primary">runtime</span>
-        </div>
-        <div class="flex flex-col gap-2">
-          <div class="h-2 w-full overflow-hidden rounded-tag bg-surface-container">
-            <div class="h-full w-3/4 bg-primary-container" />
-          </div>
-          <div class="h-2 w-full overflow-hidden rounded-tag bg-surface-container">
-            <div class="h-full w-1/2 bg-primary" />
-          </div>
-        </div>
-      </div>
-    )}
-  </div>
+  <CategoryPreview category={category} />
 
   <div class="flex flex-col gap-3">
     <div class="flex items-baseline gap-2.5">

@@ -2,21 +2,340 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/Container.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
+import CategoryPreview from '@/components/CategoryPreview.astro';
+import { Icon } from 'astro-icon/components';
+import { getCollection } from 'astro:content';
+import { categories } from '@/data/categories';
+import { learningPath } from '@/data/learning-path';
+
+const allArticles = await getCollection('articles');
+const byId = new Map(allArticles.map((article) => [article.id, article]));
+const ordered = learningPath.map((id) => byId.get(id)).filter((article) => article !== undefined);
+
+const levelLabel = (level: string) => (level === 'inicial' ? 'Inicial' : 'Intermedio');
+
+/* Copy editorial de esta página, por categoría. El orden y los datos salen de la colección. */
+const stageCopy: Record<string, { headline: string; phrase: string }> = {
+  fundamentos: {
+    headline: 'Comprende cómo funcionan los agentes.',
+    phrase: 'Comprender los fundamentos.',
+  },
+  instrucciones: {
+    headline: 'Enséñale al agente cómo trabajar.',
+    phrase: 'Dar instrucciones y conocimientos.',
+  },
+  integraciones: {
+    headline: 'Conecta herramientas y automatiza acciones.',
+    phrase: 'Conectar herramientas y automatizar.',
+  },
+  coordinacion: {
+    headline: 'Comprende cómo se organiza todo.',
+    phrase: 'Coordinar agentes y su arquitectura.',
+  },
+};
+
+const stages = categories.map((category) => ({
+  category,
+  copy: stageCopy[category.id],
+  lessons: ordered
+    .filter((article) => article.data.category === category.id)
+    .map((article) => ({
+      article,
+      number: String(
+        learningPath.indexOf(article.id as (typeof learningPath)[number]) + 1,
+      ).padStart(2, '0'),
+      type: category.name.split(' ')[0],
+    })),
+}));
+
+const outcomes = [
+  {
+    icon: 'material-symbols:hub',
+    title: 'Comprender',
+    text: 'Cómo funcionan los agentes y cómo ejecutan tareas.',
+  },
+  {
+    icon: 'material-symbols:description',
+    title: 'Configurar',
+    text: 'Cómo proporcionar instrucciones y procedimientos especializados.',
+  },
+  {
+    icon: 'material-symbols:cable',
+    title: 'Conectar',
+    text: 'Cómo integrar herramientas y servicios externos.',
+  },
+  {
+    icon: 'material-symbols:account-tree',
+    title: 'Coordinar',
+    text: 'Cómo organizar agentes y comprender su infraestructura de ejecución.',
+  },
+];
+
+const shortcuts = ordered.slice(2);
+
+const bars = [
+  { label: 'Bases', height: 'h-16' },
+  { label: 'Contexto', height: 'h-24' },
+  { label: 'MCP', height: 'h-32' },
+  { label: 'Harness', height: 'h-40' },
+];
 ---
 
 <BaseLayout
   title="Aprender"
-  description="Ruta de aprendizaje progresiva para comprender el ecosistema de agentes de IA."
+  description="Ruta de aprendizaje progresiva: ocho lecciones en cuatro etapas para comprender el ecosistema de agentes de IA."
 >
-  <Container class="py-24 md:py-32">
-    <p class="font-mono text-mono-sm uppercase tracking-[0.15em] text-primary">Aprender</p>
-    <h1 class="mt-4 font-display text-headline-lg text-on-surface">Ruta de aprendizaje</h1>
-    <p class="mt-4 max-w-xl text-pretty text-body-lg text-on-surface-variant">
-      Estamos preparando la ruta completa, con sus etapas y lecciones. La página de inicio ya
-      muestra el recorrido previsto.
-    </p>
-    <ButtonLink href="/" variant="outline" class="mt-8">
-      Volver al inicio
-    </ButtonLink>
-  </Container>
+  <section class="border-b border-outline-variant/60">
+    <Container class="grid grid-cols-1 items-center gap-12 py-14 md:py-20 lg:grid-cols-12">
+      <div class="flex flex-col gap-6 lg:col-span-7">
+        <p class="font-mono text-mono-sm uppercase text-primary">Aprender · Ruta de aprendizaje</p>
+        <h1 class="font-display text-headline-lg text-on-surface text-balance md:text-display-lg">
+          Aprende a construir con <span class="text-primary">agentes de IA.</span>
+        </h1>
+        <p class="max-w-xl text-pretty text-body-lg text-on-surface-variant">
+          Un recorrido progresivo para comprender cómo funcionan los agentes, ampliar sus
+          capacidades y organizar el entorno en el que trabajan.
+        </p>
+        <p class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-mono-sm text-on-surface-variant">
+          <span>
+            <span class="text-on-surface">{categories.length}</span> etapas
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span class="text-on-surface">{ordered.length}</span> lecciones
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>De principiante a intermedio</span>
+          <span aria-hidden="true">·</span>
+          <span>En orden, cada etapa se apoya en la anterior</span>
+        </p>
+        <p class="pt-2">
+          <ButtonLink href="#ruta" variant="signal" icon="material-symbols:arrow-forward">
+            Comenzar la ruta
+          </ButtonLink>
+        </p>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-panel border border-outline-variant bg-surface-container-low p-6">
+          <div class="mb-4 flex items-center justify-between border-b border-outline-variant pb-3">
+            <p class="font-mono text-mono-sm uppercase text-on-surface-variant">
+              Progresión del recorrido
+            </p>
+            <p class="font-mono text-mono-sm text-primary">01 → 04</p>
+          </div>
+          <div class="flex h-44 items-end gap-3" aria-hidden="true">
+            {bars.map((bar, index) => (
+              <div
+                class:list={[
+                  'flex flex-1 flex-col justify-end gap-1 rounded-control border p-2.5',
+                  index === bars.length - 1
+                    ? 'border-primary bg-surface-container-high'
+                    : 'border-outline-variant bg-surface',
+                  bar.height,
+                ]}
+              >
+                <span class="font-mono text-mono-sm text-primary">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span
+                  class:list={[
+                    'text-body-sm',
+                    index === bars.length - 1 ? 'text-on-surface' : 'text-on-surface-variant',
+                  ]}
+                >
+                  {bar.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="border-b border-outline-variant/60 bg-surface-container-low/40 py-16 md:py-20">
+    <Container>
+      <div class="mb-12 flex max-w-2xl flex-col gap-3">
+        <h2 class="font-display text-headline-md text-on-surface md:text-headline-lg">
+          Un camino para comprender el <span class="text-primary">ecosistema.</span>
+        </h2>
+        <p class="text-body-lg text-on-surface-variant">
+          No necesitas conocer todas estas tecnologías para empezar. Cada etapa prepara la
+          siguiente.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {stages.map(({ category, copy }) => (
+          <div class="flex flex-col gap-3">
+            <p class="flex items-center gap-3">
+              <span class="size-2.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+              <span class="font-mono text-mono-sm uppercase text-primary">
+                Etapa {category.number}
+              </span>
+              <span class="hidden h-px flex-1 bg-outline-variant lg:block" aria-hidden="true" />
+            </p>
+            <p class="font-display text-title-md text-on-surface">{copy.phrase}</p>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  <section id="ruta" class="scroll-mt-20">
+    <Container class="py-16 md:py-24">
+      <div class="mb-16 flex max-w-2xl flex-col gap-3">
+        <h2 class="font-display text-headline-md text-on-surface md:text-headline-lg">
+          Tu ruta de <span class="text-primary">aprendizaje.</span>
+        </h2>
+        <p class="text-body-lg text-on-surface-variant">
+          Avanza paso a paso y descubre cómo se construye un entorno de trabajo basado en agentes de
+          IA.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-20 border-l border-outline-variant pl-6 md:pl-10">
+        {stages.map(({ category, copy, lessons }) => (
+          <div
+            id={category.id}
+            class="relative grid scroll-mt-28 grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10"
+          >
+            <span
+              class="absolute top-1.5 -left-[29px] size-2.5 rounded-full bg-primary ring-4 ring-surface md:-left-[45px]"
+              aria-hidden="true"
+            />
+            <div class="flex flex-col gap-4 lg:col-span-5">
+              <p class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-primary">{category.number}</span>
+                <span class="font-mono text-mono-sm uppercase text-on-surface-variant">
+                  {category.name}
+                </span>
+              </p>
+              <h3 class="font-display text-headline-md text-on-surface">{copy.headline}</h3>
+              <p class="text-body-md text-on-surface-variant">{category.description}</p>
+              <div class="[&>div]:mb-0 [&>div]:mt-1">
+                <CategoryPreview category={category} />
+              </div>
+            </div>
+
+            <div class="divide-y divide-outline-variant border-y border-outline-variant lg:col-span-7">
+              {lessons.map(({ article, number, type }) => (
+                <a
+                  href={`/articulos/${article.id}/`}
+                  class="group -mx-3 flex flex-col justify-between gap-4 rounded px-3 py-6 transition-colors duration-150 hover:bg-surface-container-low/50 sm:flex-row sm:items-center"
+                >
+                  <span class="flex items-baseline gap-4">
+                    <span class="shrink-0 font-mono text-mono-sm text-primary">{number}</span>
+                    <span class="flex flex-col gap-1.5">
+                      <span class="font-display text-title-md text-on-surface transition-colors duration-150 group-hover:text-primary md:text-title-lg">
+                        {article.data.title}
+                      </span>
+                      <span class="text-pretty text-body-sm text-on-surface-variant">
+                        {article.data.description}
+                      </span>
+                      <span class="flex items-center gap-3 pt-1 font-mono text-mono-sm text-on-surface-variant">
+                        <span>Nivel: {levelLabel(article.data.level)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Tipo: {type}</span>
+                      </span>
+                    </span>
+                  </span>
+                  <span class="inline-flex shrink-0 items-center gap-1 text-label-md text-on-surface-variant transition-colors duration-150 group-hover:text-primary">
+                    Ver lección
+                    <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  <section class="border-t border-outline-variant/60 bg-surface-container-low/40 py-16 md:py-20">
+    <Container>
+      <div class="mb-12 flex max-w-2xl flex-col gap-3">
+        <h2 class="font-display text-headline-md text-on-surface md:text-headline-lg">
+          Al terminar este <span class="text-primary">recorrido…</span>
+        </h2>
+        <p class="text-body-lg text-on-surface-variant">
+          Habrás adquirido una visión general de los componentes de un entorno de desarrollo basado
+          en agentes de IA.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {outcomes.map((outcome) => (
+          <div class="flex flex-col gap-2.5 border-t border-outline-variant pt-5">
+            <p class="flex items-center gap-2 text-primary">
+              <Icon name={outcome.icon} class="size-[18px]" aria-hidden="true" />
+              <span class="font-display text-title-md text-on-surface">{outcome.title}</span>
+            </p>
+            <p class="text-body-sm text-on-surface-variant">{outcome.text}</p>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  <section id="atalhos" class="scroll-mt-20 border-t border-outline-variant/60 py-16 md:py-20">
+    <Container class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      <div class="flex flex-col gap-3 lg:col-span-5">
+        <h2 class="font-display text-headline-md text-on-surface md:text-headline-lg">
+          ¿Ya conoces los <span class="text-primary">fundamentos?</span>
+        </h2>
+        <p class="text-body-md text-on-surface-variant">
+          Puedes saltarte los primeros pasos y acceder directamente a los conceptos que quieres
+          profundizar.
+        </p>
+        <p class="pt-2">
+          <a
+            href="/explorar"
+            class="inline-flex items-center gap-1.5 text-label-md text-primary transition-colors duration-150 hover:text-on-surface"
+          >
+            Explorar todos los conceptos
+            <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+          </a>
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
+        {shortcuts.map((article) => (
+          <a
+            href={`/articulos/${article.id}/`}
+            class="group flex items-center justify-between gap-2 rounded-card border border-outline-variant bg-surface-container-low px-4 py-3.5 transition-colors duration-150 hover:border-outline hover:bg-surface-container"
+          >
+            <span class="font-mono text-body-sm text-on-surface transition-colors duration-150 group-hover:text-primary">
+              {article.data.title}
+            </span>
+            <Icon
+              name="material-symbols:north-east"
+              class="size-4 shrink-0 text-on-surface-variant transition-colors duration-150 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </a>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  <section class="border-t border-outline-variant/60 py-24 md:py-28">
+    <Container class="flex max-w-3xl flex-col items-center gap-5 text-center">
+      <h2 class="font-display text-headline-md text-on-surface text-balance md:text-headline-lg">
+        El siguiente paso es comprender cómo se{' '}
+        <span class="text-primary">conectan las piezas.</span>
+      </h2>
+      <p class="max-w-xl text-pretty text-body-lg text-on-surface-variant">
+        Explora los conceptos y descubre cómo forman parte de un mismo ecosistema de desarrollo con
+        agentes de IA.
+      </p>
+      <ButtonLink
+        href="/explorar"
+        variant="signal"
+        icon="material-symbols:arrow-forward"
+        class="mt-2"
+      >
+        Explorar el ecosistema
+      </ButtonLink>
+    </Container>
+  </section>
 </BaseLayout>

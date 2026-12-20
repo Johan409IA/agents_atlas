@@ -9,6 +9,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Modelo de contenido cerrado en `CONTENT_MODEL.md`: 8 artículos, orden solo en `learning-path.ts`, glosario derivado del frontmatter de cada artículo (término → sección), sin `slug`/`order`/`readingTime` en frontmatter.
 - Paso 2.1 completo: `src/content.config.ts` (colección `articles` validada), `src/data/learning-path.ts` y los 8 `.mdx` con frontmatter y headings definitivos (cuerpo pendiente); `check`/`build`/`format:check` limpios. Ojo: los puntos de `AGENTS.md`/`SKILL.md` desaparecen en el slug (`#que-es-agentsmd`, `#skillmd`).
 - Paso 2.2 completo: plantilla de artículo (`ArticleLayout` + `/articulos/[slug].astro` con `getStaticPaths`, índice lateral, relacionados y prev/next desde `learning-path.ts`) adaptada del mockup `interfaces/articulo_mcp.html` a los tokens reales; ids de heading normalizados sin acentos (`ArticleH2/H3` + `slugifyHeading`), verificados en el HTML renderizado y con Playwright (desktop/móvil, toggle del índice, ancla `#server`); fechas de artículo con `timeZone: 'UTC'` para que no se corran de día.
+- Paso 2.3 completo: `/explorar` (catálogo por categoría con buscador y filtro, anclas `#<id>` que ya usaba la home), `/aprender` (4 etapas en línea de tiempo desde `learning-path.ts`) y `/glosario` (32 términos derivados del frontmatter, agrupados por letra, con buscador, índice alfabético y filtro por categoría), adaptados de `interfaces/indice|ruta_aprender|glosario.html` a los tokens de la home; verificado con Playwright (filtros, alias «ventana de contexto», reset). `CategoryPreview` extraído de `CategoryCard` para reutilizar las previsualizaciones.
 - Verificado con `pnpm check`, `pnpm build` y Playwright (desktop/móvil, menú, buscador y navegación).
 - Dependencias: Astro 7.5.2, Tailwind v4, MDX, sitemap, astro-icon (+ Material Symbols), Prettier, TypeScript 6.
 - Assets listos: logo, símbolo y favicon SVG vectoriales (~6 KB), `favicon.ico` de 15 KB (16/32/48), `apple-touch-icon.png` 180×180, `512.png` 512×512 y hero en `src/assets/` optimizado por `<Image>` en build.
@@ -43,5 +44,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Próximos pasos
 
-- Paso 2.3: páginas reales de Explorar, Aprender y Glosario consumiendo la colección; después, migrar la home y el buscador global (§10 de `CONTENT_MODEL.md`). Los cuerpos de los 8 artículos se redactan tras la plantilla.
+- Paso 2.4: migrar la home a consumir la colección (título, descripción, enlaces a `/articulos/<id>/`) y buscador global sobre el índice estático (§10 de `CONTENT_MODEL.md`). Después, redactar los cuerpos de los 8 artículos.
 - Después: buscador global, SEO, redacción de artículos y revisión responsive final.

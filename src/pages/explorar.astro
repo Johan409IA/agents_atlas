@@ -2,21 +2,331 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/Container.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
+import CategoryPreview from '@/components/CategoryPreview.astro';
+import { Icon } from 'astro-icon/components';
+import { getCollection } from 'astro:content';
+import { categories } from '@/data/categories';
+import { learningPath } from '@/data/learning-path';
+
+const allArticles = await getCollection('articles');
+const byId = new Map(allArticles.map((article) => [article.id, article]));
+const ordered = learningPath.map((id) => byId.get(id)).filter((article) => article !== undefined);
+
+const totalTerms = ordered.reduce((count, article) => count + article.data.glossary.length, 0);
+
+const grouped = categories.map((category) => {
+  const articles = ordered.filter((article) => article.data.category === category.id);
+  return {
+    category,
+    articles: articles.map((article, index) => ({
+      article,
+      label: `${category.number}.${index + 1}`,
+      search: [
+        article.data.title,
+        article.data.description,
+        article.data.level,
+        category.name,
+        ...article.data.keywords,
+        ...article.data.glossary.flatMap((term) => [term.term, ...(term.aliases ?? [])]),
+      ].join(' '),
+    })),
+  };
+});
+
+const levelLabel = (level: string) => (level === 'inicial' ? 'Inicial' : 'Intermedio');
 ---
 
 <BaseLayout
   title="Explorar"
-  description="Catálogo de conceptos, tecnologías y herramientas del ecosistema de agentes de IA."
+  description="Catálogo de los conceptos del ecosistema de agentes de IA, agrupados por categoría."
 >
-  <Container class="py-24 md:py-32">
-    <p class="font-mono text-mono-sm uppercase tracking-[0.15em] text-primary">Explorar</p>
-    <h1 class="mt-4 font-display text-headline-lg text-on-surface">Catálogo de conceptos</h1>
-    <p class="mt-4 max-w-xl text-pretty text-body-lg text-on-surface-variant">
-      Estamos organizando los artículos por categorías. Mientras tanto, la página de inicio resume
-      el ecosistema y la ruta de aprendizaje.
-    </p>
-    <ButtonLink href="/" variant="outline" class="mt-8">
-      Volver al inicio
-    </ButtonLink>
+  <section class="border-b border-outline-variant/60">
+    <Container class="pt-12 pb-10 md:pt-16 md:pb-12">
+      <div class="flex max-w-3xl flex-col gap-4">
+        <p class="font-mono text-mono-sm uppercase text-primary">Explorar · Catálogo</p>
+        <h1 class="font-display text-headline-lg text-on-surface text-balance md:text-display-lg">
+          Explora el <span class="text-primary">ecosistema.</span>
+        </h1>
+        <p class="max-w-2xl text-pretty text-body-lg text-on-surface-variant">
+          Los ocho conceptos principales del ecosistema de agentes, agrupados por categoría. Cada
+          entrada enlaza al artículo completo.
+        </p>
+        <p class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 font-mono text-mono-sm text-on-surface-variant">
+          <span>
+            <span class="text-on-surface">{categories.length}</span> categorías
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span class="text-on-surface">{ordered.length}</span> artículos
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span class="text-on-surface">{totalTerms}</span> términos en el glosario
+          </span>
+        </p>
+      </div>
+
+      <div class="mt-8 flex flex-col gap-5">
+        <form
+          id="explore-search-form"
+          role="search"
+          class="flex w-full max-w-2xl items-center rounded-control border border-outline-variant bg-surface-container-low px-4 py-3 transition-colors duration-150 focus-within:border-primary"
+        >
+          <Icon
+            name="material-symbols:search"
+            class="mr-3 size-[18px] shrink-0 text-on-surface-variant"
+            aria-hidden="true"
+          />
+          <input
+            id="explore-search-input"
+            type="search"
+            aria-label="Buscar en el catálogo"
+            placeholder="Busca un concepto, una tecnología o un término…"
+            autocomplete="off"
+            class="w-full border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+          />
+          <kbd
+            class="ml-3 hidden shrink-0 rounded-tag border border-outline-variant px-1.5 py-0.5 font-mono text-mono-sm text-on-surface-variant sm:inline-block"
+            aria-hidden="true"
+          >
+            /
+          </kbd>
+        </form>
+
+        <nav
+          aria-label="Filtrar por categoría"
+          class="flex items-center gap-2 overflow-x-auto pb-1"
+        >
+          <button
+            type="button"
+            data-filter="all"
+            aria-pressed="true"
+            class="shrink-0 rounded-control border border-primary bg-surface-container-low px-3.5 py-1.5 text-label-md text-primary transition-colors duration-150"
+          >
+            Todas
+          </button>
+          {categories.map((category) => (
+            <button
+              type="button"
+              data-filter={category.id}
+              aria-pressed="false"
+              class="shrink-0 rounded-control border border-outline-variant bg-surface px-3.5 py-1.5 text-label-md text-on-surface-variant transition-colors duration-150 hover:border-outline hover:text-on-surface"
+            >
+              {category.name}
+            </button>
+          ))}
+        </nav>
+      </div>
+    </Container>
+  </section>
+
+  <Container>
+    <div id="catalogo" class="divide-y divide-outline-variant/60">
+      {grouped.map(({ category, articles }) => (
+        <section
+          id={category.id}
+          data-category-block={category.id}
+          aria-labelledby={`${category.id}-heading`}
+          class="category-block grid scroll-mt-24 grid-cols-1 items-start gap-10 py-14 md:py-20 lg:grid-cols-12"
+        >
+          <div class="flex flex-col gap-5 lg:col-span-5">
+            <div class="flex items-center justify-between">
+              <p class="font-mono text-mono-sm uppercase text-primary">
+                {category.number} · {category.name}
+              </p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">
+                {articles.length} artículo{articles.length === 1 ? '' : 's'}
+              </p>
+            </div>
+            <h2
+              id={`${category.id}-heading`}
+              class="font-display text-headline-md text-on-surface md:text-headline-lg"
+            >
+              {category.name}
+            </h2>
+            <p class="text-body-md text-on-surface-variant">{category.description}</p>
+            <div class="[&>div]:mb-0">
+              <CategoryPreview category={category} />
+            </div>
+          </div>
+
+          <div class="divide-y divide-outline-variant border-y border-outline-variant lg:col-span-7">
+            {articles.map(({ article, label, search }) => (
+              <a
+                href={`/articulos/${article.id}/`}
+                data-article-item
+                data-search={search}
+                class="group -mx-3 flex items-start justify-between gap-6 rounded px-3 py-6 transition-colors duration-150 hover:bg-surface-container-low/50"
+              >
+                <span class="flex items-baseline gap-4">
+                  <span class="shrink-0 font-mono text-mono-sm text-primary">{label}</span>
+                  <span class="flex flex-col gap-1.5">
+                    <span class="flex flex-wrap items-center gap-3">
+                      <span class="font-display text-title-md text-on-surface transition-colors duration-150 group-hover:text-primary md:text-title-lg">
+                        {article.data.title}
+                      </span>
+                      <span class="rounded-tag border border-outline-variant px-2 py-0.5 font-mono text-mono-sm text-on-surface-variant">
+                        {levelLabel(article.data.level)}
+                      </span>
+                    </span>
+                    <span class="text-pretty text-body-md text-on-surface-variant">
+                      {article.data.description}
+                    </span>
+                  </span>
+                </span>
+                <Icon
+                  name="material-symbols:arrow-forward"
+                  class="mt-1 size-[18px] shrink-0 text-on-surface-variant transition-colors duration-150 group-hover:text-primary"
+                  aria-hidden="true"
+                />
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div
+      id="explore-empty-state"
+      hidden
+      class="mb-16 flex flex-col items-start gap-3 rounded-card border border-outline-variant bg-surface-container-low p-8"
+    >
+      <h2 class="font-display text-title-lg text-on-surface">Sin resultados en el catálogo.</h2>
+      <p class="text-body-md text-on-surface-variant">
+        Prueba con otro término o explora todas las categorías.
+      </p>
+      <button
+        id="explore-reset-btn"
+        type="button"
+        class="mt-1 inline-flex items-center gap-1.5 text-label-md text-primary transition-colors duration-150 hover:text-on-surface"
+      >
+        <span>Ver todo el catálogo</span>
+        <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+      </button>
+    </div>
   </Container>
+
+  <section class="border-t border-outline-variant/60 bg-surface-container-low/40 py-20 md:py-24">
+    <Container class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+      <div class="flex max-w-xl flex-col gap-3">
+        <p class="flex items-center gap-2 font-mono text-mono-sm uppercase text-primary">
+          <span class="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+          Ruta guiada
+        </p>
+        <h2 class="font-display text-headline-md text-on-surface md:text-headline-lg">
+          ¿No sabes por dónde <span class="text-primary">empezar?</span>
+        </h2>
+        <p class="text-body-lg text-on-surface-variant">
+          Recorre los fundamentos y aprende progresivamente cómo un agente recibe instrucciones, usa
+          herramientas y actúa dentro de unos límites.
+        </p>
+      </div>
+      <ButtonLink
+        href="/aprender"
+        variant="signal"
+        icon="material-symbols:arrow-forward"
+        class="shrink-0"
+      >
+        Comenzar la ruta de aprendizaje
+      </ButtonLink>
+    </Container>
+  </section>
+
+  <section class="border-t border-outline-variant/60 py-20 md:py-24">
+    <Container class="flex flex-col gap-4">
+      <h2 class="max-w-2xl font-display text-headline-md text-on-surface md:text-headline-lg">
+        Todo forma parte de un <span class="text-primary">mismo ecosistema.</span>
+      </h2>
+      <p class="max-w-xl text-pretty text-body-lg text-on-surface-variant">
+        Las instrucciones, las herramientas, las automatizaciones y el entorno de ejecución no
+        funcionan por separado: cada concepto se apoya en los anteriores.
+      </p>
+      <p class="pt-2">
+        <a
+          href="/aprender#ruta"
+          class="inline-flex items-center gap-1.5 text-label-md text-primary transition-colors duration-150 hover:text-on-surface"
+        >
+          Ver la ruta de aprendizaje
+          <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+        </a>
+      </p>
+    </Container>
+  </section>
 </BaseLayout>
+
+<script>
+  const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+  const input = document.getElementById('explore-search-input') as HTMLInputElement | null;
+  const pills = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-category-block]'));
+  const emptyState = document.getElementById('explore-empty-state');
+  const resetButton = document.getElementById('explore-reset-btn');
+
+  let activeFilter = 'all';
+
+  const setPillState = (pill: HTMLButtonElement, active: boolean) => {
+    pill.setAttribute('aria-pressed', String(active));
+    pill.classList.toggle('border-primary', active);
+    pill.classList.toggle('bg-surface-container-low', active);
+    pill.classList.toggle('text-primary', active);
+    pill.classList.toggle('border-outline-variant', !active);
+    pill.classList.toggle('bg-surface', !active);
+    pill.classList.toggle('text-on-surface-variant', !active);
+  };
+
+  const applyFilters = () => {
+    const query = normalize(input?.value.trim() ?? '');
+    let totalVisible = 0;
+
+    blocks.forEach((block) => {
+      const blockMatches = activeFilter === 'all' || block.dataset.categoryBlock === activeFilter;
+      let visibleInBlock = 0;
+
+      block.querySelectorAll<HTMLElement>('[data-article-item]').forEach((item) => {
+        const matches =
+          blockMatches && (!query || normalize(item.dataset.search ?? '').includes(query));
+        item.hidden = !matches;
+        if (matches) visibleInBlock += 1;
+      });
+
+      block.hidden = !blockMatches || visibleInBlock === 0;
+      totalVisible += visibleInBlock;
+    });
+
+    if (emptyState) emptyState.hidden = totalVisible > 0;
+  };
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      activeFilter = pill.dataset.filter ?? 'all';
+      pills.forEach((item) => setPillState(item, item === pill));
+      applyFilters();
+    });
+  });
+
+  input?.addEventListener('input', applyFilters);
+
+  resetButton?.addEventListener('click', () => {
+    if (input) input.value = '';
+    activeFilter = 'all';
+    pills.forEach((item) => setPillState(item, item.dataset.filter === 'all'));
+    applyFilters();
+    input?.focus();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const active = document.activeElement;
+    const isTyping =
+      active instanceof HTMLInputElement ||
+      active instanceof HTMLTextAreaElement ||
+      active instanceof HTMLSelectElement ||
+      (active instanceof HTMLElement && active.isContentEditable);
+    if (event.key === '/' && !isTyping) {
+      event.preventDefault();
+      input?.focus();
+    }
+  });
+
+  applyFilters();
+</script>

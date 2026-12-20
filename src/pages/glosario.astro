@@ -2,21 +2,391 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/Container.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
+import { Icon } from 'astro-icon/components';
+import { getCollection } from 'astro:content';
+import { categories } from '@/data/categories';
+
+const categoryById = new Map(categories.map((category) => [category.id, category]));
+
+const stripAccents = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '');
+
+const termLetter = (term: string) => stripAccents(term).trim().charAt(0).toUpperCase();
+
+const articles = await getCollection('articles');
+
+const terms = articles
+  .flatMap((article) =>
+    article.data.glossary.map((item) => {
+      const category = categoryById.get(article.data.category);
+      if (!category) throw new Error(`Categoría desconocida: ${article.data.category}`);
+      return {
+        ...item,
+        letter: termLetter(item.term),
+        category,
+        articleId: article.id,
+        articleTitle: article.data.title,
+        href: `/articulos/${article.id}/#${item.sectionId}`,
+        search: [
+          item.term,
+          item.definition,
+          article.data.title,
+          category.name,
+          ...(item.aliases ?? []),
+        ].join(' '),
+      };
+    }),
+  )
+  .sort((a, b) => new Intl.Collator('es').compare(a.term, b.term));
+
+const letters = [...new Set(terms.map((term) => term.letter))];
+const groups = letters.map((letter) => ({
+  letter,
+  terms: terms.filter((term) => term.letter === letter),
+}));
+
+const featured = terms.find((term) => term.term === 'Model Context Protocol (MCP)');
 ---
 
 <BaseLayout
   title="Glosario"
-  description="Términos clave del ecosistema de agentes de IA, definidos a partir de los artículos."
+  description="Definiciones breves de los términos del ecosistema de agentes de IA, con enlace al artículo que los explica."
 >
-  <Container class="py-24 md:py-32">
-    <p class="font-mono text-mono-sm uppercase tracking-[0.15em] text-primary">Glosario</p>
-    <h1 class="mt-4 font-display text-headline-lg text-on-surface">Términos del ecosistema</h1>
-    <p class="mt-4 max-w-xl text-pretty text-body-lg text-on-surface-variant">
-      Cada término se definirá a partir del artículo que lo explica, para mantener una sola
-      definición de referencia.
-    </p>
-    <ButtonLink href="/" variant="outline" class="mt-8">
-      Volver al inicio
-    </ButtonLink>
+  <section class="border-b border-outline-variant/60">
+    <Container class="pt-12 pb-10 md:pt-16 md:pb-12">
+      <div class="flex max-w-3xl flex-col gap-4">
+        <p class="font-mono text-mono-sm uppercase text-primary">Glosario · Términos</p>
+        <h1 class="font-display text-headline-lg text-on-surface text-balance md:text-display-lg">
+          Términos del <span class="text-primary">ecosistema.</span>
+        </h1>
+        <p class="max-w-2xl text-pretty text-body-lg text-on-surface-variant">
+          Definiciones breves de los términos que aparecen en los artículos. Cada término enlaza a
+          la sección donde se explica con detalle.
+        </p>
+        <p class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono text-mono-sm text-on-surface-variant">
+          <span>
+            <span class="text-on-surface">{terms.length}</span> términos
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <span class="text-on-surface">{categories.length}</span> categorías
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Definidos desde los artículos</span>
+        </p>
+      </div>
+
+      <div class="mt-8 flex max-w-2xl flex-col gap-2">
+        <form
+          id="glossary-search-form"
+          role="search"
+          class="flex items-center rounded-control border border-outline-variant bg-surface-container-low px-4 py-3 transition-colors duration-150 focus-within:border-primary"
+        >
+          <Icon
+            name="material-symbols:search"
+            class="mr-3 size-[18px] shrink-0 text-on-surface-variant"
+            aria-hidden="true"
+          />
+          <input
+            id="glossary-search-input"
+            type="search"
+            aria-label="Buscar un término"
+            placeholder="Busca un término, un concepto o una tecnología…"
+            autocomplete="off"
+            class="w-full border-0 bg-transparent p-0 text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+          />
+          <kbd
+            class="ml-3 hidden shrink-0 rounded-tag border border-outline-variant px-1.5 py-0.5 font-mono text-mono-sm text-on-surface-variant sm:inline-block"
+            aria-hidden="true"
+          >
+            /
+          </kbd>
+        </form>
+        <p class="font-mono text-mono-sm text-on-surface-variant">
+          Ej.: MCP, Agent Loop, Context Window…
+        </p>
+      </div>
+
+      <nav
+        aria-label="Índice alfabético"
+        class="mt-7 flex items-center gap-1.5 overflow-x-auto border-t border-outline-variant/60 pt-6 pb-1"
+      >
+        <button
+          type="button"
+          data-letter="all"
+          aria-pressed="true"
+          class="alpha-btn shrink-0 border-b border-primary px-2 py-1 font-mono text-mono-sm text-primary"
+        >
+          Todos
+        </button>
+        {letters.map((letter) => (
+          <button
+            type="button"
+            data-letter={letter}
+            aria-pressed="false"
+            class="alpha-btn shrink-0 border-b border-transparent px-2 py-1 font-mono text-mono-sm text-on-surface-variant transition-colors duration-150 hover:text-on-surface"
+          >
+            {letter}
+          </button>
+        ))}
+      </nav>
+
+      <nav
+        aria-label="Filtrar términos por categoría"
+        class="mt-5 flex flex-wrap items-center gap-2"
+      >
+        <button
+          type="button"
+          data-cat="all"
+          aria-pressed="true"
+          class="cat-filter rounded-control border border-primary bg-surface-container-low px-3 py-1 text-label-md text-primary transition-colors duration-150"
+        >
+          Todos
+        </button>
+        {categories.map((category) => (
+          <button
+            type="button"
+            data-cat={category.id}
+            aria-pressed="false"
+            class="cat-filter rounded-control border border-outline-variant bg-surface px-3 py-1 text-label-md text-on-surface-variant transition-colors duration-150 hover:border-outline hover:text-on-surface"
+          >
+            {category.name}
+          </button>
+        ))}
+      </nav>
+    </Container>
+  </section>
+
+  <Container class="py-14 md:py-20">
+    <div class="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+      <div class="flex flex-col gap-12 lg:col-span-8">
+        <div class="flex flex-col gap-2">
+          <h2 class="font-display text-headline-md text-on-surface md:text-headline-lg">
+            Explora los <span class="text-primary">conceptos.</span>
+          </h2>
+          <p class="text-body-md text-on-surface-variant">
+            Una colección de definiciones para comprender el lenguaje del ecosistema de agentes de
+            IA.
+          </p>
+          <p
+            id="glossary-count"
+            aria-live="polite"
+            class="font-mono text-mono-sm text-on-surface-variant"
+          >
+            {terms.length} de {terms.length} términos
+          </p>
+        </div>
+
+        <div
+          id="glossary-empty-state"
+          hidden
+          class="flex flex-col items-start gap-3 rounded-card border border-outline-variant bg-surface-container-low p-8"
+        >
+          <h3 class="font-display text-title-lg text-on-surface">No encontramos este término.</h3>
+          <p class="text-body-md text-on-surface-variant">
+            Prueba con otro nombre o explora las categorías disponibles.
+          </p>
+          <button
+            id="glossary-reset-btn"
+            type="button"
+            class="mt-1 inline-flex items-center gap-1.5 text-label-md text-primary transition-colors duration-150 hover:text-on-surface"
+          >
+            Explorar todos los conceptos
+            <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {groups.map((group) => (
+          <div class="letter-group flex flex-col" data-letter-group={group.letter}>
+            <h3 class="border-b border-outline-variant pb-3 font-display text-headline-md text-primary">
+              {group.letter}
+            </h3>
+            <div class="divide-y divide-outline-variant">
+              {group.terms.map((term) => (
+                <article
+                  class="term-row flex flex-col gap-2.5 py-6"
+                  data-term-row
+                  data-letter={term.letter}
+                  data-cat={term.category.id}
+                  data-search={term.search}
+                >
+                  <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h4 class="font-display text-title-md text-on-surface md:text-title-lg">
+                      {term.term}
+                    </h4>
+                    <span class="font-mono text-mono-sm text-on-surface-variant">
+                      {term.category.name}
+                    </span>
+                  </div>
+                  <p class="text-pretty text-body-md text-on-surface-variant">{term.definition}</p>
+                  {term.aliases && term.aliases.length > 0 && (
+                    <p class="font-mono text-mono-sm text-on-surface-variant">
+                      También: {term.aliases.join(' · ')}
+                    </p>
+                  )}
+                  <p class="pt-1">
+                    <a
+                      href={term.href}
+                      class="inline-flex items-center gap-1.5 text-label-md text-primary transition-colors duration-150 hover:text-on-surface"
+                    >
+                      Ver explicación en {term.articleTitle}
+                      <Icon
+                        name="material-symbols:arrow-forward"
+                        class="size-4"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <aside class="lg:col-span-4 lg:sticky lg:top-24" aria-label="Término destacado">
+        {featured && (
+          <div class="flex flex-col gap-4 rounded-panel border border-outline-variant bg-surface-container-low p-6">
+            <p class="font-mono text-mono-sm uppercase text-primary">Término destacado</p>
+            <h3 class="font-display text-title-lg text-on-surface">{featured.term}</h3>
+            <p class="text-body-sm text-on-surface-variant">“{featured.definition}”</p>
+            <div
+              class="flex flex-col gap-2 rounded-control border border-outline-variant bg-surface p-3 text-center font-mono text-mono-sm"
+              aria-hidden="true"
+            >
+              <span class="rounded-tag bg-surface-container px-2 py-1.5 text-on-surface">
+                AI APPLICATION
+              </span>
+              <span class="text-primary">↓</span>
+              <span class="rounded-tag border border-primary-container bg-surface-container px-2 py-1.5 text-primary">
+                MCP
+              </span>
+              <span class="text-primary">↓</span>
+              <span class="rounded-tag bg-surface-container px-2 py-1.5 text-on-surface-variant">
+                EXTERNAL TOOLS
+              </span>
+            </div>
+            <a
+              href={featured.href}
+              class="inline-flex items-center gap-1.5 pt-1 text-label-md text-primary transition-colors duration-150 hover:text-on-surface"
+            >
+              Leer la explicación
+              <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+            </a>
+          </div>
+        )}
+      </aside>
+    </div>
   </Container>
+
+  <section class="border-t border-outline-variant/60 bg-surface-container-low/40 py-20 md:py-24">
+    <Container class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+      <div class="flex max-w-xl flex-col gap-3">
+        <h2 class="font-display text-headline-md text-on-surface md:text-headline-lg">
+          Un término puede llevarte <span class="text-primary">mucho más lejos.</span>
+        </h2>
+        <p class="text-body-lg text-on-surface-variant">
+          Profundiza en los conceptos y descubre cómo se relacionan las tecnologías del ecosistema.
+        </p>
+      </div>
+      <div class="flex shrink-0 flex-wrap items-center gap-4">
+        <ButtonLink href="/explorar" variant="signal" icon="material-symbols:arrow-forward">
+          Explorar todos los conceptos
+        </ButtonLink>
+        <a
+          href="/aprender"
+          class="inline-flex items-center gap-1.5 text-label-md text-on-surface-variant transition-colors duration-150 hover:text-primary"
+        >
+          Seguir la ruta de aprendizaje
+          <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+        </a>
+      </div>
+    </Container>
+  </section>
 </BaseLayout>
+
+<script>
+  const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+  const input = document.getElementById('glossary-search-input') as HTMLInputElement | null;
+  const letterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-letter]'));
+  const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cat]'));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-term-row]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-letter-group]'));
+  const emptyState = document.getElementById('glossary-empty-state');
+  const resetButton = document.getElementById('glossary-reset-btn');
+  const countLabel = document.getElementById('glossary-count');
+
+  let activeLetter = 'all';
+  let activeCat = 'all';
+
+  const setToggleState = (button: HTMLButtonElement, active: boolean) => {
+    button.setAttribute('aria-pressed', String(active));
+  };
+
+  const applyFilters = () => {
+    const query = normalize(input?.value.trim() ?? '');
+    let visible = 0;
+
+    rows.forEach((row) => {
+      const matches =
+        (activeLetter === 'all' || row.dataset.letter === activeLetter) &&
+        (activeCat === 'all' || row.dataset.cat === activeCat) &&
+        (!query || normalize(row.dataset.search ?? '').includes(query));
+      row.hidden = !matches;
+      if (matches) visible += 1;
+    });
+
+    groups.forEach((group) => {
+      const hasVisible = Array.from(group.querySelectorAll('[data-term-row]')).some(
+        (row) => !(row as HTMLElement).hidden,
+      );
+      group.hidden = !hasVisible;
+    });
+
+    if (emptyState) emptyState.hidden = visible > 0;
+    if (countLabel) countLabel.textContent = `${visible} de ${rows.length} términos`;
+  };
+
+  letterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      activeLetter = button.dataset.letter ?? 'all';
+      letterButtons.forEach((item) => setToggleState(item, item === button));
+      applyFilters();
+    });
+  });
+
+  catButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      activeCat = button.dataset.cat ?? 'all';
+      catButtons.forEach((item) => setToggleState(item, item === button));
+      applyFilters();
+    });
+  });
+
+  input?.addEventListener('input', applyFilters);
+
+  resetButton?.addEventListener('click', () => {
+    if (input) input.value = '';
+    activeLetter = 'all';
+    activeCat = 'all';
+    letterButtons.forEach((item) => setToggleState(item, item.dataset.letter === 'all'));
+    catButtons.forEach((item) => setToggleState(item, item.dataset.cat === 'all'));
+    applyFilters();
+    input?.focus();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const active = document.activeElement;
+    const isTyping =
+      active instanceof HTMLInputElement ||
+      active instanceof HTMLTextAreaElement ||
+      active instanceof HTMLSelectElement ||
+      (active instanceof HTMLElement && active.isContentEditable);
+    if (event.key === '/' && !isTyping) {
+      event.preventDefault();
+      input?.focus();
+    }
+  });
+
+  applyFilters();
+</script>
