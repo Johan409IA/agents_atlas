@@ -3,7 +3,7 @@ title: 'Agent Skills'
 description: 'Procedimientos modulares y reutilizables que un agente carga solo cuando la tarea los necesita.'
 category: 'instrucciones'
 level: 'intermedio'
-lastReviewed: '2026-12-20'
+lastReviewed: '2026-12-21'
 relatedArticles:
   - 'agents-md'
   - 'subagents'
@@ -34,14 +34,90 @@ glossary:
 
 ## Qué son las Agent Skills
 
+Una skill es una carpeta con un archivo `SKILL.md` que empaqueta conocimiento especializado y procedimientos para que un agente los use cuando una tarea lo necesita. Es un formato abierto y ligero, creado por Anthropic y adoptado por otros productos de agentes.
+
+El problema que resuelve es de contexto. Un agente puede ser capaz, pero sin el conocimiento concreto de un equipo —cómo se revisa código aquí, cómo se genera un informe, qué pasos sigue un despliegue— falla o improvisa. Una skill pone ese conocimiento en una carpeta portable y versionable que el agente carga bajo demanda. La documentación oficial señala tres usos:
+
+- **Conocimiento de dominio:** procesos especializados, desde una revisión legal hasta una cadena de análisis de datos, guardados como instrucciones reutilizables.
+- **Flujos repetibles:** tareas de varios pasos convertidas en procedimientos consistentes y auditables.
+- **Reúso entre productos:** una skill escrita una vez funciona en cualquier agente compatible con el formato.
+
 ## Estructura de una skill
+
+El único requisito es la carpeta con su `SKILL.md`. Todo lo demás es opcional y se añade según lo que la skill necesite:
+
+```text
+mi-skill/
+├── SKILL.md          # Obligatorio: metadatos e instrucciones
+├── scripts/          # Opcional: código ejecutable
+├── references/       # Opcional: documentación de apoyo
+├── assets/           # Opcional: plantillas y recursos
+└── ...               # Cualquier otro archivo
+```
+
+La carpeta `scripts/` guarda código que el agente puede ejecutar; conviene que sea autónomo o que documente sus dependencias y trate los errores con mensajes claros. `references/` guarda documentación que el agente lee solo cuando la necesita: cuanto más pequeños y concretos sean esos archivos, menos contexto consumen. `assets/` guarda recursos estáticos como plantillas de documento o de configuración, imágenes y archivos de datos.
 
 ## SKILL.md
 
+El archivo `SKILL.md` combina dos partes: una cabecera en YAML (frontmatter) con los metadatos, y un cuerpo en Markdown con las instrucciones. Un ejemplo mínimo:
+
+```yaml
+---
+name: pdf-processing
+description: Extraer texto de PDF, rellenar formularios y unir archivos. Usar al trabajar con PDF.
+---
+```
+
+El cuerpo no tiene restricciones de formato: manda lo que ayude al agente a resolver la tarea. La especificación recomienda instrucciones paso a paso, ejemplos de entrada y salida, y casos límite frecuentes. Hay un detalle práctico: cuando la skill se activa, el agente carga el archivo entero. Por eso el cuerpo principal debe quedarse manejable —la guía recomienda menos de 500 líneas— y el detalle extenso conviene moverlo a archivos en `references/`, enlazados desde el cuerpo.
+
 ## Metadatos de la skill
+
+Los metadatos son la cabecera YAML de `SKILL.md`. Solo dos campos son obligatorios; el resto es opcional:
+
+| Campo           | Obligatorio | Reglas                                                                                                                                     |
+| --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`          | Sí          | 1–64 caracteres: minúsculas, números y guiones; sin guion al principio o al final, sin `--` y coincidiendo con el nombre de la carpeta.    |
+| `description`   | Sí          | 1–1024 caracteres. Debe decir qué hace la skill **y cuándo usarla**, con palabras clave que ayuden al agente a reconocer la tarea.         |
+| `license`       | No          | Nombre de la licencia o referencia a un archivo de licencia incluido.                                                                      |
+| `compatibility` | No          | Hasta 500 caracteres. Solo si la skill tiene requisitos de entorno: producto previsto, paquetes o acceso a red. La mayoría no lo necesita. |
+| `metadata`      | No          | Pares clave–valor adicionales definidos por cada cliente o equipo.                                                                         |
+| `allowed-tools` | No          | Herramientas preaprobadas que la skill puede usar, separadas por espacios. Es experimental y su soporte varía entre agentes.               |
+
+Dos de estas reglas importan más que las demás. El `name` identifica la skill y **debe coincidir con el nombre de su carpeta**. Y la `description` es la señal que usa el agente para decidir si activa la skill: una descripción vaga («Ayuda con PDF») activa mal o nunca; una concreta («Extrae texto y tablas de PDF, rellena formularios y une archivos. Usar cuando el usuario mencione PDF, formularios o extracción de documentos») activa cuando debe.
 
 ## Carga bajo demanda
 
+Las skills se cargan por **carga progresiva**, en tres etapas. Primero (**descubrimiento**), al arrancar, el agente lee solo el `name` y la `description` de cada skill disponible —unas 100 tokens por skill—: lo justo para saber cuándo podría ser relevante. Después (**activación**), cuando una tarea coincide con esa descripción, lee el `SKILL.md` completo. Por último (**ejecución**), sigue las instrucciones y carga los scripts o archivos de referencia solo si los necesita.
+
+La consecuencia práctica es que un agente puede tener muchas skills a mano con un coste de contexto pequeño: el detalle completo entra en la conversación únicamente cuando una tarea lo pide. Para aprovechar esto, las referencias a otros archivos se escriben con rutas relativas desde la raíz de la skill y se mantienen a un nivel de profundidad desde `SKILL.md`: nada de cadenas largas de enlaces entre documentos.
+
 ## Crear una skill
 
+El proceso oficial, resumido, es el siguiente:
+
+1. **Crea la carpeta.** El nombre de la carpeta es el nombre de la skill. Cada herramienta busca skills en sus rutas por defecto —el quickstart oficial usa `.agents/skills/` en VS Code—, así que conviene seguir la convención de cada producto.
+2. **Escribe `SKILL.md`.** Empieza por el frontmatter: un `name` igual al de la carpeta y una `description` que diga qué hace y cuándo usarla.
+3. **Escribe las instrucciones.** Pasos numerados, ejemplos de entrada y salida, y los casos límite que el agente debe vigilar.
+4. **Añade recursos solo si hacen falta.** Scripts ejecutables en `scripts/`, documentación extensa en `references/` y plantillas en `assets/`, siempre referenciados desde `SKILL.md` con rutas relativas.
+5. **Valida el resultado.** La biblioteca de referencia oficial comprueba el frontmatter y las convenciones de nombres con un comando: `skills-ref validate ./mi-skill`.
+
 ## Ejemplo de una skill
+
+El quickstart oficial enseña el formato con una skill mínima que tira un dado. Traducida y simplificada, sería así:
+
+````markdown
+---
+name: roll-dice
+description: Tirar un dado con un generador aleatorio. Usar cuando se pida tirar un dado (d6, d20, etc.), tirar dados o generar una tirada aleatoria.
+---
+
+Para tirar un dado, usa el comando que genera un número entre 1 y el número de caras indicado:
+
+```bash
+echo $((RANDOM % <caras> + 1))
+```
+
+Sustituye `<caras>` por el número de caras del dado (6 para un dado estándar, 20 para un d20).
+````
+
+Son menos de 20 líneas y cada parte cumple una función: el `name` identifica la skill y debe coincidir con la carpeta (`roll-dice/`), la `description` dice al agente cuándo activarla, y el cuerpo le dice qué hacer al activarse. Cuando escribes «tira un d20», el agente descubre la skill por su descripción, carga el archivo completo y sigue la instrucción con 20 caras. El mismo archivo funciona en cualquier agente compatible, sin cambios.

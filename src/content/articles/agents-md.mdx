@@ -3,7 +3,7 @@ title: 'AGENTS.md'
 description: 'El archivo de instrucciones del proyecto: qué contiene, cómo se organiza y qué conviene escribir en él.'
 category: 'instrucciones'
 level: 'inicial'
-lastReviewed: '2026-12-20'
+lastReviewed: '2026-12-21'
 relatedArticles:
   - 'agent-loop'
   - 'agent-skills'
@@ -26,12 +26,66 @@ glossary:
 
 ## Qué es AGENTS.md
 
+`AGENTS.md` es un formato abierto y sencillo para guiar a los agentes de programación. Funciona como un «README para agentes»: un lugar dedicado y predecible donde poner el contexto y las instrucciones que un agente de IA necesita para trabajar en un proyecto.
+
+El archivo `README.md` está pensado para personas: inicio rápido, descripción del proyecto y guía de contribución. `AGENTS.md` lo complementa con el contexto extra que necesita un agente —pasos de construcción, pruebas y convenciones— sin cargar el README de detalles que a una persona no le interesan o que abruman a quien llega por primera vez.
+
+No es un formato propietario de una herramienta: la idea es que un mismo archivo sirva para cualquier agente compatible. El formato surgió de la colaboración entre OpenAI Codex, Amp, Jules (Google), Cursor y Factory, y hoy lo mantiene la Agentic AI Foundation, bajo la Linux Foundation. Su sitio lo describe como usado en más de 60 000 proyectos de código abierto.
+
 ## Qué contiene
+
+`AGENTS.md` es Markdown estándar, sin campos obligatorios: no hay una estructura oficial que cumplir, y el agente lee el texto que escribas. Aun así, el sitio oficial sugiere cubrir lo que un agente necesita para trabajar con eficacia. Las secciones más habituales son:
+
+- **Resumen del proyecto:** qué es el proyecto y cómo se organiza.
+- **Comandos de construcción y prueba:** instalación de dependencias, servidor de desarrollo y comandos de test, escritos tal cual se ejecutan.
+- **Estilo de código:** normas de formato, tipado y patrones preferidos.
+- **Instrucciones de prueba:** dónde está la CI, qué buscar cuando algo falla y qué debe pasar antes de entregar.
+- **Seguridad:** consideraciones y trampas que el agente debe conocer.
+
+A partir de ahí, cualquier cosa que le dirías a un compañero nuevo cabe en el archivo: mensajes de commit, normas para pull requests, pasos de despliegue o avisos sobre datos delicados.
 
 ## Instrucciones y contexto
 
+Conviene distinguir dos capas. Las **instrucciones del sistema** definen el comportamiento base del agente antes de cualquier petición: vienen con la herramienta y no están en el repositorio. El **contexto del proyecto** es lo que aporta `AGENTS.md`: las convenciones, los comandos habituales y los límites de este proyecto concreto. Sin ese archivo, el agente debe deducir el contexto leyendo el código; con él, empieza sabiendo cómo se trabaja aquí.
+
+Cuando las instrucciones se contradicen, el formato tiene una regla clara: gana el `AGENTS.md` más cercano al archivo que se está editando, y las peticiones explícitas del usuario en el chat prevalecen sobre el archivo. Es decir, `AGENTS.md` orienta el trabajo por defecto, pero no sustituye lo que la persona pide en la conversación.
+
 ## Alcance y jerarquía
+
+Un `AGENTS.md` en la raíz del repositorio cubre todo el proyecto. En un monorepositorio grande, cada paquete o subproyecto puede tener el suyo. El agente lee automáticamente el archivo más cercano en el árbol de directorios, así que el más próximo tiene precedencia y cada subproyecto puede declarar instrucciones a su medida sin mezclarlas con las del resto.
+
+El sitio oficial pone un ejemplo extremo: el repositorio principal de OpenAI tenía 88 archivos `AGENTS.md` al redactarse esa página. En proyectos pequeños basta uno; la jerarquía existe para cuando un solo archivo ya no describe bien todas las partes.
 
 ## Buenas prácticas
 
+- **Trátalo como documentación viva.** Aparece en las FAQ oficiales: `AGENTS.md` no se escribe una vez y se olvida; se actualiza cuando cambian los comandos, las convenciones o los límites del proyecto.
+- **Separa al agente de la persona.** El README sigue siendo para contribuidores humanos. Manda al archivo del agente lo que solo él necesita saber, y deja cada documento centrado en su lector.
+- **Escribe comandos reales y verificables.** Si enumeras comandos de prueba, el agente intentará ejecutarlos y corregir los fallos antes de terminar. Una lista desactualizada produce trabajo inútil en cada tarea.
+- **Añade primero lo esencial.** El sitio sugiere empezar por el resumen, los comandos y el estilo, y sumar después pautas de PR o despliegue a medida que el proyecto las necesite.
+
+Si un procedimiento se repite paso a paso en varios proyectos, el lugar natural de ese conocimiento es una skill reutilizable ([Agent Skills](/articulos/agent-skills/)); `AGENTS.md` se queda con lo propio de este repositorio.
+
 ## Ejemplo de AGENTS.md
+
+El siguiente ejemplo, armado a partir de los ejemplos del sitio oficial, muestra la estructura mínima útil: comandos, estilo y una comprobación antes de entregar.
+
+```md
+# AGENTS.md
+
+## Comandos
+
+- Instalar dependencias: `pnpm install`
+- Servidor de desarrollo: `pnpm dev`
+- Pruebas: `pnpm test`
+
+## Estilo de código
+
+- TypeScript en modo estricto
+- Comillas simples, sin punto y coma
+- Patrones funcionales siempre que sea posible
+
+## Antes de entregar
+
+- Ejecutar `pnpm lint` y `pnpm test` antes de hacer commit
+- Añadir o actualizar las pruebas del código que cambies
+```
