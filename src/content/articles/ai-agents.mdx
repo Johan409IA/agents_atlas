@@ -3,7 +3,7 @@ title: 'Agentes de IA'
 description: 'Qué es un agente de IA, en qué se diferencia de un chatbot y qué piezas lo componen: modelo, herramientas y contexto.'
 category: 'fundamentos'
 level: 'inicial'
-lastReviewed: '2026-12-20'
+lastReviewed: '2026-12-21'
 relatedArticles:
   - 'agent-loop'
   - 'harness-engineering'
@@ -30,12 +30,53 @@ glossary:
 
 ## Qué es un agente de IA
 
+Google Cloud define los agentes de IA como sistemas de software que usan la IA para alcanzar objetivos y completar tareas en nombre de sus usuarios. Muestran razonamiento, planificación y memoria, y tienen un nivel de autonomía para decidir, aprender y adaptarse. IBM lo formula en términos parecidos: un sistema que realiza tareas de forma autónoma diseñando flujos de trabajo con las herramientas disponibles, combinando comprensión del lenguaje, toma de decisiones, resolución de problemas e interacción con entornos externos.
+
+La diferencia frente a un modelo de lenguaje a secas está en las herramientas. Un LLM tradicional responde desde el conocimiento de sus datos de entrenamiento, con límites de conocimiento y razonamiento. Un agente usa esas mismas capacidades para entender cada petición paso a paso y determinar cuándo debe recurrir a sistemas externos: bases de datos, búsquedas web, APIs e incluso otros agentes. Esa capacidad multimodal —texto, voz, vídeo, audio y código a la vez— es la que permite que un agente complete tareas reales y no solo produzca texto.
+
+Autónomo no significa sin dirección. Los objetivos y las reglas existen antes que el agente: los fija quien lo desarrolla, quien lo despliega y, en cada tarea, la persona usuaria con los objetivos y herramientas disponibles. La autonomía consiste en descomponer ese objetivo en subtareas y ejecutarlas sin supervisión constante.
+
 ## Agente vs. chatbot
+
+Un **chatbot** es un sistema conversacional que responde mensajes. Las versiones sin herramientas, memoria ni razonamiento solo alcanzan metas a corto plazo: no pueden planificar y necesitan que la persona intervenga en cada paso. Responden bien a preguntas frecuentes, pero mal a las que dependen de los datos propios del usuario, porque no conservan memoria y no aprenden de sus errores.
+
+Entre el chatbot y el agente hay un punto intermedio que Google Cloud llama **asistente** de IA: un agente pensado para colaborar directamente con la persona. Responde a sus solicitudes, completa tareas sencillas y puede recomendar acciones, pero la decisión la sigue tomando quien usa, paso a paso. La frontera, en realidad, es un espectro de autonomía:
+
+- **Autonomía.** El bot sigue reglas preprogramadas ante activadores concretos. El asistente responde a peticiones y recomienda. El agente opera por objetivos: decide el siguiente paso por sí mismo.
+- **Complejidad.** El bot automatiza interacciones básicas y el asistente, tareas sencillas con supervisión. El agente está diseñado para flujos de trabajo complejos de varios pasos, donde cada acción depende del resultado anterior.
+- **Aprendizaje.** El bot no aprende o lo hace de forma limitada. El asistente puede incorporar algo de contexto. El agente almacena el resultado de sus interacciones —y la retroalimentación recibida— para ajustar su comportamiento en tareas posteriores.
+
+En una frase: un chatbot responde, un asistente ayuda a responder y decidir, y un agente ejecuta el plan completo hasta alcanzar el objetivo.
 
 ## Componentes básicos
 
+Ninguna definición única de «componente» es obligatoria, pero las fuentes coinciden en cuatro piezas: modelo, herramientas, memoria y perfil, con la planificación como proceso que las conecta. Cómo se repite este esquema vuelta tras vuelta es el tema del [Agent Loop](/articulos/agent-loop/).
+
 ### Modelo
+
+El modelo de lenguaje es la base —el «cerebro» del agente—: entiende el lenguaje, razona sobre la situación y decide la siguiente acción. Otros componentes facilitan ese razonamiento y la acción, pero sin modelo no hay comprensión ni decisión. Su límite también es el del agente: lo que no sabe buscar fuera, lo inventará o lo omitirá.
+
+Alrededor del modelo, el resto de piezas lo complementa:
+
+- **Herramientas.** Funciones o recursos externos que permiten acceder a información, manipular datos o controlar sistemas. El agente las usa para completar lo que le falta: consultar una base de datos actualizada, buscar en la web o llamar a otra API. Cada herramienta describe para qué sirve y cuándo aplicarla.
+- **Memoria.** El agente mantiene contexto de tres maneras: lo inmediato de la conversación, el historial relevante a largo plazo y lo que comparte con otros agentes. Ese historial le permite aprender de experiencias anteriores, pero está limitado por el tamaño de la [ventana de contexto](/articulos/agent-loop/#context-window).
+- **Perfil.** Cada agente define su función, su personalidad y su estilo de comunicación, junto con instrucciones específicas. Un perfil claro mantiene un comportamiento coherente entre tareas.
+- **Planificación.** Con el objetivo y las herramientas disponibles, el agente descompone la meta en tareas y subtareas concretas, revisa el plan cuando llega información nueva y se autocorrige durante el proceso. En tareas simples ni siquiera hace falta: basta iterar sobre la respuesta.
 
 ## Cuándo usar un agente
 
+Un agente compensa cuando el trabajo es **de varios pasos y dependiente del resultado anterior**: actualizar una dependencia y corregir lo que se rompe, investigar un repositorio y aplicar un cambio, validar una salida y reintentar si no cumple. También cuando la información necesaria está fuera del modelo —datos actuales en una base, una búsqueda web, el estado de un sistema— y hay que consultarla con herramientas.
+
+Los casos de uso habituales de las fuentes son la automatización de tareas repetitivas y de procesos empresariales, la generación y revisión de código, la asistencia al cliente que necesita consultar sistemas internos y los procesos en segundo plano que analizan datos o detectan problemas de forma proactiva, activados por eventos. Si la tarea la resuelve una sola respuesta o un flujo fijo de reglas, un chatbot o un asistente sobran: el agente añade coste de computación y supervisión sin beneficio claro. Y a la hora de elegir escala, la regla práctica es empezar por un único agente para objetivos bien definidos y sumar más agentes solo cuando la tarea exige colaboración entre especialidades.
+
 ## Límites y riesgos
+
+Los agentes fallan de maneras propias, y las fuentes coinciden en las principales:
+
+- **Bucles infinitos.** Sin un plan claro ni revisión de resultados, el agente repite las mismas herramientas sin avanzar. La mitigación habitual es supervisión en tiempo real y criterios de parada definidos, como se explica en el [criterio de parada](/articulos/agent-loop/#criterio-de-parada).
+- **Dependencias entre agentes.** Cuando varios agentes comparten el mismo modelo base, un fallo común puede tumbar el sistema entero o abrir la misma vulnerabilidad en todas las piezas a la vez.
+- **Coste y tiempo.** Construir un agente potente exige recursos de computación considerables, y algunas tareas tardan días en completarse. Para proyectos pequeños o con presupuesto limitado, ese coste puede no compensar.
+- **Privacidad y seguridad.** Un agente conectado a procesos de negocio y datos de clientes, sin controles, puede exponer información sensible o ejecutar acciones dañinas con comportamiento impredecible.
+- **Comprensión emocional y juicio ético.** Los agentes actuales no interpretan bien los matices emocionales ni las señales no verbales, y carecen del criterio moral para decisiones éticamente complejas —diagnósticos, resolución de conflictos, decisiones judiciales—. Tampoco rinden igual en dominios físicos muy impredecibles que exigen adaptación motora en tiempo real.
+
+Las prácticas recomendadas para contener esos riesgos son consistentes en ambas fuentes: registro de actividad para ver qué herramientas usó el agente y cómo llegó a cada decisión; posibilidad de interrumpir una ejecución que se alarga sin progreso; identificadores únicos que permitan trazar quién desarrolló y desplegó cada agente; y supervisión humana, con aprobación previa obligatoria para las acciones de alto impacto, como enviar correos masivos o ejecutar operaciones financieras. Dicho en el lenguaje del resto de este atlas: esos controles son el tema de [Harness Engineering](/articulos/harness-engineering/).

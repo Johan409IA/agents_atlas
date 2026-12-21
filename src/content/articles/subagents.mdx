@@ -3,7 +3,7 @@ title: 'Subagents'
 description: 'Cómo un agente principal delega tareas en agentes especializados y coordina su trabajo.'
 category: 'coordinacion'
 level: 'intermedio'
-lastReviewed: '2026-12-20'
+lastReviewed: '2026-12-21'
 relatedArticles:
   - 'agent-skills'
   - 'harness-engineering'
@@ -31,12 +31,51 @@ glossary:
 
 ## Qué son los Subagents
 
+Un subagente es un asistente especializado al que el agente principal puede delegar una tarea concreta. Se ejecuta en su propia ventana de contexto, hace su trabajo y devuelve un resumen al hilo principal. Todo el trabajo intermedio —lecturas de archivos, búsquedas, llamadas a herramientas— queda dentro de su contexto y no llega a la conversación principal.
+
+Cada subagente está definido por su propio prompt del sistema, que fija su rol y su comportamiento, y por las herramientas a las que tiene acceso. Claude Code incluye subagentes integrados listos para usar: uno de propósito general para tareas de varios pasos que requieren explorar y actuar, **Explore** para buscar en una base de código, y **Plan** para investigar durante el modo de planificación antes de presentar un plan. Además, puedes crear los tuyos: un revisor de código, un escritor de pruebas o un generador de documentación.
+
+Conviene entender un subagente como un agente más, con sus cuatro piezas: modelo, herramientas, instrucciones y permisos. La diferencia no es de naturaleza, sino de posición: trabaja a las órdenes de otro agente que reparte encargos y recoge resultados.
+
 ## Delegación de tareas
+
+Delegar es repartir una parte del trabajo a un subagente para que la resuelva de forma independiente. El encargo que recibe contiene dos piezas: la descripción de la tarea, escrita por el agente principal según lo que pidió la persona, y el contexto que este decide incluir. El subagente no ve la conversación principal: solo sabe lo que se le envía en el encargo. Si un dato no está en el encargo, para él no existe.
+
+Esa límite es la contraprestación del aislamiento. Delegar ahorra contexto y permite trabajar en paralelo, pero el hilo principal no ve cómo llegó el subagente a sus conclusiones: recibe el resumen, no el recorrido. Y delegar nunca es gratis. El taller de MoureDev resume las cifras de Anthropic —de investigación, no de programación—: un agente consume unas 4 veces los tokens de un chat, y un sistema multiagente, unas 15 veces. Un solo agente bien montado fue, en un caso citado, el doble de rápido. La delegación hay que ganársela.
 
 ## Contexto aislado
 
+La ventana de contexto principal es finita y todo se acumula en ella: cada lectura de archivo, cada búsqueda y cada resultado de herramienta ocupa espacio. Cuando se llena, el agente empieza a perder el rastro de las partes anteriores de la conversación. El taller lo compara con una mesa de trabajo: instrucciones, conversación, archivos leídos y salidas de comandos están sobre la mesa; cuanto más llena, más cara es cada respuesta y más fácil es confundirse.
+
+Un subagente empieza con la mesa vacía. Su contexto inicial es solo su prompt personalizado y la tarea delegada: a partir de ahí lee, busca y edita en su propio espacio. Al terminar, solo un resumen vuelve al hilo principal, que se mantiene limpio. La transcripción completa del trabajo intermedio queda guardada aparte, disponible si hace falta revisarla sin pagar su coste en la conversación principal.
+
 ## Coordinación
+
+El agente principal recibe la tarea completa y decide qué delegar. En un equipo bien montado, ese orquestador planifica y reparte, pero no programa: no necesita herramientas de edición ni de ejecución, solo criterio para dividir y recoger. Cada subagente trabaja su zona —el implementador edita su parte, el probador ejecuta las pruebas, un revisor las comprueba— y devuelve un resultado concreto.
+
+Cuando hay trabajo en paralelo, la coordinación incluye el terreno: cada agente en su propia rama o worktree, de modo que dos agentes no se pisan los archivos. Si dos ramas chocan en el mismo archivo, la decisión de fusión es humana. Y los permisos son mínimos por diseño: lo irreversible no se deja a una instrucción en texto, se bloquea con un [hook](/articulos/hooks/) o una regla ejecutable, porque una instrucción se la puede saltar y un hook, no.
 
 ## Casos de uso
 
+Delegar compensa cuando se cumple alguna de estas condiciones:
+
+- **El contexto se llena.** Explorar una base de código desconocida puede consumir 15 lecturas de archivo para responder un solo dato; un subagente de exploración lo devuelve resumido.
+- **Hay trabajo paralelo descartable:** investigaciones que se lanzan a la vez y cuyo recorrido intermedio no interesa conservar.
+- **Demasiadas herramientas o instrucciones en conflicto** en un único agente: dividir por especialidad lo simplifica.
+- **Revisiones independientes:** un revisor con contexto fresco detecta lo que quien escribió el código ya no ve; el taller y la práctica lo tratan como la excepción que casi siempre compensa.
+
+Y hay criterio en sentido contrario: empieza con un solo agente y añade otro solo cuando sepas por qué. Divide por zona, no por tipo de tarea, y si dos agentes hacen siempre lo mismo juntos, probablemente son uno solo. La pregunta no es «¿cuántos agentes puedo lanzar?», sino «¿qué problema concreto resuelve este?».
+
 ## Ejemplo de delegación
+
+El taller de MoureDev enseña el encargo completo con un reparto de gastos en Python. El orquestador envía al implementador un encargo autosuficiente:
+
+```text
+Objetivo: reparto por pesos en split_bill/core.py.
+Contexto: "Luis:2" cuenta doble; sin peso, cuenta 1.
+Zona: split_bill/. Los tests, para el tester.
+Devuelve: archivos cambiados y resultado de los tests.
+Terminado: python -m unittest en verde.
+```
+
+Fíjate en lo que lleva el encargo: el objetivo exacto, el dato de negocio sin el que el resultado saldría mal, la zona de archivos asignada, el formato de entrega y la condición de terminado verificable. El implementador edita solo su zona; el probador ejecuta las pruebas; y un revisor con el contexto fresco comprueba el resultado. Todo lo que el subagente necesita saber está en el encargo, porque fuera de él no ha visto nada.

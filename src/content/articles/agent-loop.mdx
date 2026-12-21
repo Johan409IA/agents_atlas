@@ -3,7 +3,7 @@ title: 'Agent Loop'
 description: 'Cómo funciona el bucle de un agente: observar, decidir, actuar y revisar hasta cumplir la tarea.'
 category: 'fundamentos'
 level: 'inicial'
-lastReviewed: '2026-12-20'
+lastReviewed: '2026-12-21'
 relatedArticles:
   - 'ai-agents'
   - 'mcp'
@@ -30,18 +30,64 @@ glossary:
 
 ## Qué es el Agent Loop
 
+El Agent Loop es el ciclo de ejecución central de un agente autónomo. En una llamada única de pregunta y respuesta, la salida es el final del camino. En un bucle, la salida se convierte en la entrada de la siguiente decisión: el agente evalúa el estado, elige una acción, la ejecuta, observa el resultado y repite hasta que la tarea está terminada o se alcanza un límite. Por eso también se le llama bucle de retroalimentación.
+
+Eso es lo que separa a un agente de un simple chat —puedes ver la comparación en [Agentes de IA](/articulos/ai-agents/)—: una respuesta no termina el trabajo, solo alimenta el siguiente paso. El agente no sabe de antemano cuántas vueltas tomará una tarea, así que el bucle continúa hasta que se cumple una condición de parada o se agota un límite.
+
+Cada vuelta completa es un **turno**. Una pregunta sencilla, como «qué archivos hay aquí», puede resolverse en dos o tres turnos. Una tarea compleja, como refactorizar un módulo y actualizar sus pruebas, puede encadenar decenas de llamadas a herramientas en muchos turnos, ajustando la estrategia tras cada resultado.
+
 ## El bucle paso a paso
+
+La documentación del Agent SDK de Claude describe el ciclo de cada sesión en cinco momentos: recibir la petición, evaluar y responder, ejecutar herramientas, repetir, y devolver el resultado final. Traducido al esquema de cuatro verbos:
 
 ### Observar
 
+El agente recibe la petición junto con el prompt del sistema, las definiciones de las herramientas disponibles y el historial de la conversación. Después de cada acción, el resultado de la herramienta vuelve al agente como nueva observación: el contenido de un archivo leído, la salida de un comando o un mensaje de error. Esa observación es la base de la siguiente decisión.
+
 ### Decidir
+
+El modelo evalúa el estado actual —qué se pidió, qué se ha hecho y qué devolvió el entorno— y decide cómo seguir. En cada turno puede responder solo con texto, pedir una o varias herramientas, o hacer ambas cosas. Normalmente el modelo propone la acción y el entorno de ejecución la lleva a cabo dentro de los permisos concedidos.
 
 ### Actuar
 
+Las herramientas ejecutadas convierten la decisión en acción real: leer archivos, editar código, ejecutar comandos, buscar en el código o llamar a servicios externos. Las herramientas de solo lectura pueden ejecutarse en paralelo; las que modifican estado se ejecutan en secuencia para evitar conflictos. Sin herramientas, el modelo solo puede responder con texto: no puede leer el proyecto ni comprobar nada.
+
 ### Revisar
+
+El resultado de cada acción se incorpora al contexto y el agente revisa si ha avanzado. Un ejemplo completo, de la documentación de Claude: ante «corrige las pruebas que fallan en `auth.ts`», el agente ejecuta primero la suite de pruebas y ve tres fallos (turno 1), lee el módulo y sus pruebas (turno 2) y edita el archivo antes de repetir las pruebas (turno 3). Al pasar todo, produce un último turno solo con texto —«corregido, las tres pruebas pasan»— y el bucle termina. Cuatro turnos: tres con herramientas y uno final de texto.
 
 ## Context Window
 
+La ventana de contexto es todo lo que el modelo tiene en cuenta durante una sesión: el prompt del sistema, las definiciones de herramientas, el historial y las entradas y salidas de cada herramienta. No se reinicia entre turnos: se acumula. Por eso una sesión larga con muchas llamadas consume mucho más contexto que una corta, y una sola salida verbosa —un archivo grande, un comando con la salida completa— puede gastar miles de tokens en un turno.
+
+Cuando la conversación se acerca al límite, el SDK de Claude **compacta** el contexto automáticamente: resume el historial antiguo para liberar espacio y conserva los intercambios recientes y las decisiones clave. El resumen sustituye a los mensajes originales, así que una instrucción concreta dada al principio puede perderse; por eso la documentación recomienda guardar las reglas persistentes en el archivo de instrucciones del proyecto, que se vuelve a inyectar en cada petición, y no solo en el primer prompt.
+
+Tres estrategias ayudan a mantener el contexto bajo control en sesiones largas:
+
+- **Delegar subtareas** en [subagentes](/articulos/subagents/): el agente principal recibe solo el resumen final, no la transcripción completa del trabajo delegado.
+- **Limitar las herramientas**: cada definición ocupa contexto, así que conviene cargar solo las necesarias.
+- **Reducir el esfuerzo de razonamiento** en tareas rutinarias, como listar archivos, donde no hace falta análisis profundo.
+
 ## Tool Calling
 
+El Tool Calling es el mecanismo que conecta la decisión del modelo con el mundo real. El modelo solicita una o más herramientas; el entorno las ejecuta y devuelve los resultados, que alimentan automáticamente la siguiente decisión, sin ceder el control a código externo entre turno y turno. Si una herramienta es denegada, el agente recibe el rechazo como resultado y normalmente intenta otro enfoque o informa de que no puede continuar.
+
+Que una llamada se ejecute depende de los permisos, no del modelo. Hay tres controles habituales:
+
+- **Lista de permitidas**: las herramientas enumeradas se aprueban sin preguntar; el resto cae en las reglas generales de aprobación.
+- **Lista de denegadas**: bloquea esas herramientas pase lo que pase.
+- **Modo de permisos**: define cuánta supervisión humana hace falta, desde pedir aprobación en cada acción sensible hasta no preguntar nunca en entornos aislados.
+
+Las herramientas pueden ser integradas —leer, editar, buscar, ejecutar comandos— o externas, conectadas mediante servidores [MCP](/articulos/mcp/) (bases de datos, navegadores, APIs) o definidas a medida. En todos los casos el patrón es el mismo: el modelo pide, el entorno ejecuta o deniega, y el resultado vuelve al bucle.
+
 ## Criterio de parada
+
+Un bucle sin condición de parada no termina por iniciativa propia: sigue intentándolo hasta agotar el presupuesto. Hay tres niveles de cierre, y conviene definir los tres.
+
+**El cierre natural.** El bucle termina cuando el modelo produce una respuesta sin llamadas a herramientas. Es la señal de «tarea completada», pero fiarse solo del juicio del modelo es frágil: también puede detenerse creyendo que terminó cuando no es así.
+
+**Los límites duros.** Un máximo de turnos y un presupuesto máximo actúan como interruptor de emergencia: al llegar, el bucle se detiene y devuelve lo que tenga, aunque el modelo quiera seguir. Ojo con el conteo: el límite de turnos incluye el turno final de texto, así que un límite demasiado justo puede cortar la ejecución justo antes de la acción clave y dejar la tarea sin respuesta final.
+
+**Las condiciones de terminación.** Además del conteo, hacen falta reglas observables de «hecho»: por ejemplo, «compilación limpia sin avisos nuevos» o «los tres fallos de `auth.ts` en verde». También hay que definir el camino de fallo: tres errores idénticos seguidos deberían marcar la tarea como fallida, no dar pie a un cuarto intento. Repetir lo mismo sin información nueva —reintentar una petición rechazada con los mismos parámetros, relanzar la compilación tras editar un archivo ajeno— no es avanzar, es girar en vacío. Si no hay progreso observable (los mismos errores, la misma lista de tareas pendiente), la estrategia debe cambiar o el trabajo debe escalarse a una persona.
+
+La regla práctica que resume JetBrains: construye la salida antes de necesitarla. Límites de iteraciones y de presupuesto, presupuestos de reintento separados por herramienta, comprobaciones de progreso en cada vuelta y rutas de escalado definidas son parte del diseño del bucle, no un parche posterior.

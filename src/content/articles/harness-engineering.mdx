@@ -3,7 +3,7 @@ title: 'Harness Engineering'
 description: 'El entorno que contiene al agente: permisos, herramientas, evaluación y límites de seguridad.'
 category: 'coordinacion'
 level: 'intermedio'
-lastReviewed: '2026-12-20'
+lastReviewed: '2026-12-21'
 relatedArticles:
   - 'subagents'
   - 'hooks'
@@ -38,14 +38,49 @@ glossary:
 
 ## Qué es el Harness
 
+«Harness» se ha convertido en la palabra corta para decir: todo lo que acompaña al modelo en un agente. La fórmula que circula en la comunidad lo resume así: **Agente = Modelo + Harness**. El harness incluye el bucle de ejecución, las herramientas, los permisos y el contexto que el agente recibe.
+
+En el contexto acotado de un agente de programación, conviene afinar la definición. Parte del harness ya viene construido por quien crea la herramienta —el prompt del sistema, el mecanismo de recuperación de código o la orquestación—. Otra parte la construye quien usa el agente, adaptada a su proyecto. Esa capa exterior es la que Martin Fowler describe como «harness del usuario»: guías que orientan al agente antes de actuar y sensores que observan después y le permiten corregirse. Un buen harness persigue dos objetivos: aumentar la probabilidad de acertar a la primera y detectar los errores antes de que lleguen a ojos humanos, reduciendo revisiones y tokens desperdiciados.
+
+OpenAI llevó la idea al extremo en un experimento publicado en febrero de 2026: un producto desarrollado durante cinco meses sin escribir ni una línea de código a mano —alrededor de un millón de líneas generadas por Codex, con unos 1 500 pull requests revisados por un equipo que creció de tres a siete ingenieros—. Su conclusión no fue sobre el modelo, sino sobre el entorno: cuando la tarea del equipo deja de ser escribir código, el trabajo consiste en diseñar entornos, especificar intenciones y construir bucles de retroalimentación que permitan al agente trabajar de forma fiable. Los humanos guían; los agentes ejecutan.
+
 ## Agent Runtime
+
+El runtime es el entorno de ejecución que sostiene al agente mientras trabaja: el [Agent Loop](/articulos/agent-loop/) que repite decisión y acción, las herramientas que puede invocar, los permisos que lo limitan y el acceso al repositorio y a sus señales. Es también el «harness» integrado que cada producto trae de fábrica; el harness exterior del equipo se construye encima, con sus propias reglas y comprobaciones.
+
+OpenAI hizo el runtime legible para el agente, en lugar de opaco. La aplicación puede arrancarse por cada cambio en su propio worktree de git, con el protocolo de Chrome DevTools conectado al entorno de ejecución: el agente reproduce errores, valida correcciones y razona sobre la interfaz directamente. Del mismo modo, los registros, las métricas y los trazos se exponen mediante una pila de observabilidad local y efímera —creada para cada tarea y eliminada al terminar—, consultable con LogQL y PromQL. Con esas señales disponibles, peticiones como «el arranque del servicio debe completarse en menos de 800 ms» se vuelven comprobables por el agente en lugar de depender de la intuición de una persona.
 
 ## Componentes del entorno
 
+Un harness útil combina dos tipos de controles, según el modelo de Fowler. Las **guías** (feedforward) actúan antes de la acción: convenciones en `AGENTS.md`, [skills](/articulos/agent-skills/) con procedimientos, reglas de arquitectura escritas. Los **sensores** (feedback) actúan después: observan el resultado y permiten al agente corregirse. Solo con sensores, el agente repite los mismos errores; solo con guías, nunca sabe si funcionaron. Y cada control puede ser **computacional** —determinista y rápido, como pruebas, linters o comprobadores de tipos— o **inferencial** —análisis semántico con un modelo, más lento, más caro y no determinista, como un agente revisor—.
+
 ### Permisos
+
+Los permisos determinan qué puede hacer el agente sin supervisión y qué requiere aprobación. En la práctica se expresan como listas de herramientas permitidas o denegadas y modos de aprobación: desde pedir confirmación en cada acción sensible hasta no preguntar nunca en entornos aislados. Como mínimo, las operaciones de mayor riesgo —bases de datos, configuración de producción, APIs externas— deberían pasar por un punto de control humano antes de continuar, con límites más estrictos que el trabajo rutinario.
 
 ### Evaluación
 
+La evaluación es el conjunto de sensores que comprueban el resultado. Los computacionales son la base: pruebas, linters, comprobadores de tipos y análisis estructural son baratos y fiables, y pueden ejecutarse en cada cambio, junto al agente. Los inferenciales —revisiones con otro modelo— aportan juicio semántico sobre lo que las herramientas deterministas no ven, a cambio de coste y variabilidad; por eso no se lanzan en cada commit.
+
+OpenAI aplicó este patrón a la revisión: Codex revisa sus propios cambios localmente, solicita revisiones adicionales de agentes especializados y responde a los comentarios iterando en un bucle hasta que los revisores están satisfechos. La advertencia honesta de Fowler: comprobar que la suite de pruebas generada está en verde y tiene buena cobertura no basta todavía para el comportamiento funcional. La corrección depende de que alguien haya especificado con claridad qué se quería; sin esa especificación, ningún sensor la garantiza.
+
 ### Límites de seguridad
 
+Los límites son las reglas que el entorno impone aunque el agente quiera otra cosa. OpenAI los formuló como invariantes en lugar de microgestión: la arquitectura se divide en capas con dependencias en una sola dirección, validadas mecánicamente con linters y pruebas estructurales; el registro estructurado, las convenciones de nombres y los límites de tamaño se comprueban de forma estática, con mensajes de error que incluyen cómo corregirlo, pensados para que el agente los lea y actúe. Dentro de esos límites, el agente conserva libertad sobre cómo expresar la solución.
+
+Los límites también necesitan mantenimiento. Fowler describe «principios dorados» codificados en el repositorio y tareas recurrentes de limpieza que escanean desviaciones y abren pull requests de refactor. La analogía de OpenAI es la recolección de basura: la deuda técnica se paga en cuotas pequeñas y continuas, no en tandas difíciles. Un detalle útil de las acciones sensibles: pueden validarse de forma determinista con [Hooks](/articulos/hooks/), sin depender del criterio del modelo.
+
 ## Ejemplo de un harness
+
+El ejemplo más completo publicado es el propio experimento de OpenAI. Con el harness construido —entorno legible, arquitectura impuesta mecánicamente, revisión entre agentes y observabilidad local—, un solo prompt permite a Codex gestionar de principio a fin una funcionalidad:
+
+1. Validar el estado actual del código base.
+2. Reproducir el fallo y grabar un vídeo que lo demuestra.
+3. Implementar la solución.
+4. Validar la corrección conduciendo la aplicación.
+5. Grabar un segundo vídeo que demuestra la resolución.
+6. Abrir una pull request y responder a los comentarios.
+7. Detectar y remediar fallos de compilación.
+8. Fusionar el cambio, escalando a una persona solo cuando se requiere criterio humano.
+
+OpenAI advierte que ese nivel de autonomía depende por completo de la estructura y las herramientas de ese repositorio, y que no debe suponerse generalizable sin una inversión similar. El patrón, no obstante, sí es transferible: la tarea de ingeniería pasa a ser el bucle de dirección —cuando un problema se repite, se mejora la guía o el sensor que lo causa, en lugar de corregir el mismo error a mano otra vez—. Incluso esa mejora del harness puede hacerse con ayuda de agentes: redactar reglas a partir de patrones observados, andamiar linters personalizados o escribir pruebas estructurales cuesta hoy mucho menos que antes.
