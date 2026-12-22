@@ -34,7 +34,7 @@ glossary:
 
 ## Qué son las Agent Skills
 
-Una skill es una carpeta con un archivo `SKILL.md` que empaqueta conocimiento especializado y procedimientos para que un agente los use cuando una tarea lo necesita. Es un formato abierto y ligero, creado por Anthropic y adoptado por otros productos de agentes.
+Una skill es una carpeta con un archivo `SKILL.md` que empaqueta conocimiento especializado y procedimientos para que un agente los use cuando una tarea lo necesita. Es un formato abierto y ligero que cualquier agente compatible puede adoptar.
 
 El problema que resuelve es de contexto. Un agente puede ser capaz, pero sin el conocimiento concreto de un equipo —cómo se revisa código aquí, cómo se genera un informe, qué pasos sigue un despliegue— falla o improvisa. Una skill pone ese conocimiento en una carpeta portable y versionable que el agente carga bajo demanda. La documentación oficial señala tres usos:
 
@@ -95,7 +95,7 @@ La consecuencia práctica es que un agente puede tener muchas skills a mano con 
 
 El proceso oficial, resumido, es el siguiente:
 
-1. **Crea la carpeta.** El nombre de la carpeta es el nombre de la skill. Cada herramienta busca skills en sus rutas por defecto —el quickstart oficial usa `.agents/skills/` en VS Code—, así que conviene seguir la convención de cada producto.
+1. **Crea la carpeta.** El nombre de la carpeta es el nombre de la skill. Cada agente busca skills en sus rutas por defecto —la ruta compartida habitual es `.agents/skills/`—, así que conviene seguir la convención de cada producto.
 2. **Escribe `SKILL.md`.** Empieza por el frontmatter: un `name` igual al de la carpeta y una `description` que diga qué hace y cuándo usarla.
 3. **Escribe las instrucciones.** Pasos numerados, ejemplos de entrada y salida, y los casos límite que el agente debe vigilar.
 4. **Añade recursos solo si hacen falta.** Scripts ejecutables en `scripts/`, documentación extensa en `references/` y plantillas en `assets/`, siempre referenciados desde `SKILL.md` con rutas relativas.
@@ -121,3 +121,23 @@ Sustituye `<caras>` por el número de caras del dado (6 para un dado estándar, 
 ````
 
 Son menos de 20 líneas y cada parte cumple una función: el `name` identifica la skill y debe coincidir con la carpeta (`roll-dice/`), la `description` dice al agente cuándo activarla, y el cuerpo le dice qué hacer al activarse. Cuando escribes «tira un d20», el agente descubre la skill por su descripción, carga el archivo completo y sigue la instrucción con 20 caras. El mismo archivo funciona en cualquier agente compatible, sin cambios.
+
+## Aplicación en agentes concretos
+
+Los cuatro aceptan carpetas `SKILL.md`, pero difieren en dónde las buscan y en cómo se invocan manualmente.
+
+### Claude Code
+
+Busca las skills del proyecto en `.claude/skills/` y se invoca una skill con `/nombre-de-skill`. Admite `context: fork` para ejecutarla en un contexto separado, como un subagente.
+
+### Codex
+
+Busca las skills del proyecto en `.agents/skills/` y se invoca una skill con `$nombre-de-skill`. Incluye `$skill-creator` para crear skills y `$skill-installer` para instalarlas desde repositorios.
+
+### Command Code
+
+Busca primero en `.commandcode/skills/` y también admite la carpeta compartida `.agents/skills/`; se invoca una skill con `/nombre-de-skill`. Incluye `/skill-builder` para crear y validar skills.
+
+### OpenCode
+
+Admite su carpeta propia `.opencode/skills/` y la compartida `.agents/skills/`; se invoca una skill con `@id-de-skill`. El identificador se deriva de la ruta de la carpeta, no del campo `name`.

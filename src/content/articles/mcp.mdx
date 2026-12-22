@@ -50,7 +50,7 @@ glossary:
 
 Model Context Protocol (MCP) es un estándar abierto para conectar aplicaciones de inteligencia artificial con sistemas externos: fuentes de datos, herramientas y flujos de trabajo. En lugar de definir una conexión distinta para cada aplicación, MCP define una interfaz común entre la aplicación y cada sistema al que accede.
 
-La documentación oficial lo compara con un puerto USB-C: igual que USB-C estandarizó la conexión entre dispositivos electrónicos, MCP estandariza la conexión entre aplicaciones de IA y los sistemas con los que trabajan. Un servidor MCP construido una vez puede reutilizarse en cualquier aplicación compatible; el ecosistema ya incluye asistentes como Claude o ChatGPT y herramientas de desarrollo como Visual Studio Code o Cursor.
+La documentación oficial lo compara con un puerto USB-C: igual que USB-C estandarizó la conexión entre dispositivos electrónicos, MCP estandariza la conexión entre aplicaciones de IA y los sistemas con los que trabajan. Un servidor MCP construido una vez puede reutilizarse en cualquier aplicación compatible.
 
 Un límite importante: MCP define el protocolo de intercambio de contexto. No decide cómo usa el modelo esa información ni cómo gestiona la aplicación el contexto recibido. Esas decisiones siguen siendo de cada aplicación.
 
@@ -64,7 +64,7 @@ MCP reduce ese coste porque separa las dos piezas. La aplicación —el host— 
 - **Aplicaciones y agentes:** acceso a un ecosistema de fuentes de datos, herramientas y aplicaciones, lo que amplía sus capacidades.
 - **Usuarios finales:** aplicaciones más capaces, que pueden acceder a sus datos y realizar acciones en su nombre cuando es necesario.
 
-En la práctica, eso permite casos como que un agente consulte un calendario y un bloc de notas para preparar una reunión, o que genere una aplicación web a partir de un diseño en Figma. El valor no está en el modelo, sino en lo que la conexión permite hacer con sistemas reales.
+En la práctica, eso permite casos como que un agente consulte un calendario y un bloc de notas para preparar una reunión, o que genere una aplicación web a partir de un diseño. El valor no está en el modelo, sino en lo que la conexión permite hacer con sistemas reales.
 
 ## Cómo funciona
 
@@ -83,11 +83,11 @@ MCP aporta la conexión. Qué debe hacer el agente con esas capacidades lo defin
 
 ## Arquitectura
 
-Los tres participantes de MCP son el host, el cliente y el servidor. La documentación oficial usa Visual Studio Code como ejemplo: el editor actúa como host y, al conectarse a un servidor, crea un cliente que mantiene esa conexión. Si después se conecta a otro servidor, crea otro cliente distinto.
+Los tres participantes de MCP son el host, el cliente y el servidor. Un editor compatible actúa como host y, al conectarse a un servidor, crea un cliente que mantiene esa conexión. Si después se conecta a otro servidor, crea otro cliente distinto.
 
 ### Host
 
-El host es la aplicación de IA que coordina y gestiona uno o varios clientes MCP. Es la pieza que contiene al modelo y decide cómo se usa el contexto recibido. Ejemplos de la documentación oficial: Claude Code, Claude Desktop o Visual Studio Code.
+El host es la aplicación de IA que coordina y gestiona uno o varios clientes MCP. Es la pieza que contiene al modelo y decide cómo se usa el contexto recibido.
 
 ### Client
 
@@ -95,7 +95,7 @@ El cliente es el componente que mantiene la conexión con un servidor MCP y obti
 
 ### Server
 
-El servidor es el programa que proporciona contexto a los clientes. Aquí, «servidor» nombra al programa que sirve los datos, sin importar dónde se ejecuta. Un servidor local (por ejemplo, uno que da acceso al sistema de archivos) corre en la misma máquina y suele atender a un único cliente vía stdio. Un servidor remoto (por ejemplo, el de una plataforma como Sentry) corre fuera y atiende a muchos clientes vía Streamable HTTP.
+El servidor es el programa que proporciona contexto a los clientes. Aquí, «servidor» nombra al programa que sirve los datos, sin importar dónde se ejecuta. Un servidor local (por ejemplo, uno que da acceso al sistema de archivos) corre en la misma máquina y suele atender a un único cliente vía stdio. Un servidor remoto (por ejemplo, el de una plataforma de seguimiento de errores) corre fuera y atiende a muchos clientes vía Streamable HTTP.
 
 ## Componentes principales
 
@@ -152,6 +152,26 @@ Conectar una aplicación con sistemas externos amplía su superficie de riesgo, 
 - **Permisos mínimos.** Pide solo los alcances necesarios para la operación actual y amplía el acceso de forma incremental cuando una acción lo requiere, en lugar de conceder el máximo desde el inicio.
 
 En un proyecto concreto, además de estos controles del protocolo, las acciones sensibles pueden validarse de forma determinista con [Hooks](/articulos/hooks/): comprobaciones automáticas que no dependen del modelo.
+
+## Aplicación en agentes concretos
+
+Los cuatro aceptan servidores locales y remotos, y usan OAuth para autenticar los servidores remotos. Lo que cambia es el archivo donde se declara cada servidor y algún control propio.
+
+### Claude Code
+
+Guarda la configuración compartida del proyecto en `.mcp.json` y la de usuario en `~/.claude.json`. Los servidores de proyecto requieren aprobación antes de conectarse, y puede diferir la carga de herramientas cuando hay muchos servidores conectados.
+
+### Codex
+
+Configura MCP en TOML, en `~/.codex/config.toml`. Permite decidir por servidor qué herramientas se habilitan y cuáles necesitan aprobación; la configuración de proyecto solo se carga en proyectos de confianza.
+
+### Command Code
+
+Distingue tres alcances: privado por proyecto, compartido en `.mcp.json` y global en `~/.commandcode/mcp.json`. Los servidores compartidos no se inician hasta que el proyecto es de confianza.
+
+### OpenCode
+
+Declara los servidores en `opencode.json` o `opencode.jsonc`, dentro de `mcp.servers`. Por defecto los reúne con Code Mode, en lugar de exponer cada herramienta MCP por separado.
 
 ## Recursos oficiales
 

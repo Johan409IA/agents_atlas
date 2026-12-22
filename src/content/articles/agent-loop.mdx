@@ -38,7 +38,7 @@ Cada vuelta completa es un **turno**. Una pregunta sencilla, como «qué archivo
 
 ## El bucle paso a paso
 
-La documentación del Agent SDK de Claude describe el ciclo de cada sesión en cinco momentos: recibir la petición, evaluar y responder, ejecutar herramientas, repetir, y devolver el resultado final. Traducido al esquema de cuatro verbos:
+En una sesión de agente, el ciclo puede describirse en cinco momentos: recibir la petición, evaluar y responder, ejecutar herramientas, repetir, y devolver el resultado final. Traducido al esquema de cuatro verbos:
 
 ### Observar
 
@@ -54,13 +54,13 @@ Las herramientas ejecutadas convierten la decisión en acción real: leer archiv
 
 ### Revisar
 
-El resultado de cada acción se incorpora al contexto y el agente revisa si ha avanzado. Un ejemplo completo, de la documentación de Claude: ante «corrige las pruebas que fallan en `auth.ts`», el agente ejecuta primero la suite de pruebas y ve tres fallos (turno 1), lee el módulo y sus pruebas (turno 2) y edita el archivo antes de repetir las pruebas (turno 3). Al pasar todo, produce un último turno solo con texto —«corregido, las tres pruebas pasan»— y el bucle termina. Cuatro turnos: tres con herramientas y uno final de texto.
+El resultado de cada acción se incorpora al contexto y el agente revisa si ha avanzado. Un ejemplo completo: ante «corrige las pruebas que fallan en `auth.ts`», el agente ejecuta primero la suite de pruebas y ve tres fallos (turno 1), lee el módulo y sus pruebas (turno 2) y edita el archivo antes de repetir las pruebas (turno 3). Al pasar todo, produce un último turno solo con texto —«corregido, las tres pruebas pasan»— y el bucle termina. Cuatro turnos: tres con herramientas y uno final de texto.
 
 ## Context Window
 
 La ventana de contexto es todo lo que el modelo tiene en cuenta durante una sesión: el prompt del sistema, las definiciones de herramientas, el historial y las entradas y salidas de cada herramienta. No se reinicia entre turnos: se acumula. Por eso una sesión larga con muchas llamadas consume mucho más contexto que una corta, y una sola salida verbosa —un archivo grande, un comando con la salida completa— puede gastar miles de tokens en un turno.
 
-Cuando la conversación se acerca al límite, el SDK de Claude **compacta** el contexto automáticamente: resume el historial antiguo para liberar espacio y conserva los intercambios recientes y las decisiones clave. El resumen sustituye a los mensajes originales, así que una instrucción concreta dada al principio puede perderse; por eso la documentación recomienda guardar las reglas persistentes en el archivo de instrucciones del proyecto, que se vuelve a inyectar en cada petición, y no solo en el primer prompt.
+Cuando la conversación se acerca al límite, el entorno puede **compactar** el contexto automáticamente: resume el historial antiguo para liberar espacio y conserva los intercambios recientes y las decisiones clave. El resumen sustituye a los mensajes originales, así que una instrucción concreta dada al principio puede perderse; por eso conviene guardar las reglas persistentes en el archivo de instrucciones del proyecto, que se vuelve a inyectar en cada petición, y no solo en el primer prompt.
 
 Tres estrategias ayudan a mantener el contexto bajo control en sesiones largas:
 
@@ -90,4 +90,4 @@ Un bucle sin condición de parada no termina por iniciativa propia: sigue intent
 
 **Las condiciones de terminación.** Además del conteo, hacen falta reglas observables de «hecho»: por ejemplo, «compilación limpia sin avisos nuevos» o «los tres fallos de `auth.ts` en verde». También hay que definir el camino de fallo: tres errores idénticos seguidos deberían marcar la tarea como fallida, no dar pie a un cuarto intento. Repetir lo mismo sin información nueva —reintentar una petición rechazada con los mismos parámetros, relanzar la compilación tras editar un archivo ajeno— no es avanzar, es girar en vacío. Si no hay progreso observable (los mismos errores, la misma lista de tareas pendiente), la estrategia debe cambiar o el trabajo debe escalarse a una persona.
 
-La regla práctica que resume JetBrains: construye la salida antes de necesitarla. Límites de iteraciones y de presupuesto, presupuestos de reintento separados por herramienta, comprobaciones de progreso en cada vuelta y rutas de escalado definidas son parte del diseño del bucle, no un parche posterior.
+La regla práctica es construir la salida antes de necesitarla. Límites de iteraciones y de presupuesto, presupuestos de reintento separados por herramienta, comprobaciones de progreso en cada vuelta y rutas de escalado definidas son parte del diseño del bucle, no un parche posterior.

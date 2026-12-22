@@ -29,7 +29,7 @@ glossary:
 
 Un hook es un manejador definido por el usuario que se ejecuta en un punto concreto del ciclo de vida del agente: justo antes de enviar un prompt, de llamar a una herramienta o de compactar la memoria. Recibe datos estructurados sobre lo que está a punto de ocurrir y puede observarlo, registrarlo, modificarlo o bloquearlo antes de que suceda.
 
-La clave está en el lugar donde se sienta: dentro del bucle del agente, entre su decisión y la ejecución. Un hook ve el comando exacto antes de que corra, los argumentos de una llamada a herramienta y el contexto completo de la sesión —identificador, directorio de trabajo, modelo— sin necesidad de proxy ni certificados. Los principales agentes de programación ya los exponen: Claude Code, Cursor, Codex y VS Code Copilot, entre otros. El manejador puede ser un script, un endpoint HTTP, una herramienta MCP o un pequeño prompt a otro modelo.
+La clave está en el lugar donde se sienta: dentro del bucle del agente, entre su decisión y la ejecución. Un hook ve el comando exacto antes de que corra, los argumentos de una llamada a herramienta y el contexto completo de la sesión —identificador, directorio de trabajo, modelo— sin necesidad de proxy ni certificados. Los agentes de programación modernos ya exponen hooks. El manejador puede ser un script, un endpoint HTTP, una herramienta MCP o un pequeño prompt a otro modelo.
 
 Un hook no sustituye a otros controles. La identidad y los permisos definen a qué puede acceder el agente en total; un gateway intercepta el tráfico que sale hacia el exterior. El hook actúa dentro de ese perímetro, sobre una acción concreta que el agente ya está autorizado a hacer: detiene, modifica o redirige esa llamada específica. Las tres capas cubren fallos distintos.
 
@@ -66,24 +66,23 @@ Los usos reales se agrupan en cuatro buckets:
 
 - **Aplicación de políticas en tiempo real:** bloquear comandos destructivos antes de que se ejecuten, denegar escrituras en bases de datos de producción, quitar secretos de los prompts o impedir commits con credenciales incrustadas.
 - **Observabilidad y auditoría:** registrar cada prompt, llamada a herramienta y respuesta en un almacén central consultable, con el uso de tokens desglosado por equipo o por flujo.
-- **Seguridad del código:** ejecutar herramientas como Semgrep o Snyk sobre cada archivo editado o cada instalación de paquetes, devolviendo al agente retroalimentación estructurada inmediata para que regenere el código en el mismo turno.
+- **Seguridad del código:** ejecutar herramientas de análisis de seguridad sobre cada archivo editado o cada instalación de paquetes, devolviendo al agente retroalimentación estructurada inmediata para que regenere el código en el mismo turno.
 - **Automatización del flujo:** formatear cada archivo al editarlo, inyectar el estado de git al inicio de la sesión, relanzar una comprobación si las pruebas fallan al terminar o avisar cuando una tarea larga concluye.
 
 ## Ejemplo de un hook
 
-El ejemplo canónico de la guía de Speakeasy bloquea el comando `rm -rf` antes de que se ejecute en Claude Code. Primero, la configuración registra el manejador solo para la herramienta Bash y solo cuando el comando encaja en el patrón:
+Un ejemplo habitual bloquea el comando `rm -rf` antes de que se ejecute. Primero, la configuración registra el manejador solo para la herramienta de shell:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "shell",
         "hooks": [
           {
             "type": "command",
-            "if": "Bash(rm -rf *)",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/block-rm.sh"
+            "command": "./hooks/block-rm.sh"
           }
         ]
       }
@@ -96,16 +95,33 @@ El script lee el evento JSON de la entrada estándar, busca el comando y, si coi
 
 ```bash
 #!/bin/bash
-COMMAND=$(jq -r '.tool_input.command')
+COMMAND=$(jq -r '.command')
 if echo "$COMMAND" | grep -q 'rm -rf'; then
   jq -n '{
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "deny",
-      permissionDecisionReason: "Comando destructivo bloqueado"
-    }
+    decision: "deny",
+    reason: "Comando destructivo bloqueado"
   }'
 fi
 ```
 
-Si el evento no encaja en el matcher o en la condición, el hook no se ejecuta y la herramienta continúa. Si encaja, el agente recibe la decisión de denegación antes de tocar nada. Los nombres y formatos varían por proveedor —Cursor, por ejemplo, responde con un campo `permission`— pero el contrato es el mismo: evento estructurado entrante, decisión estructurada saliente.
+Si el evento no encaja en el matcher o en la condición, el hook no se ejecuta y la herramienta continúa. Si encaja, el agente recibe la decisión de denegación antes de tocar nada. Los nombres de los eventos y de los campos varían entre agentes, pero el contrato es el mismo: evento estructurado entrante, decisión estructurada saliente.
+
+## Aplicación en agentes concretos
+
+Claude Code, Codex y Command Code configuran sus hooks en archivos (JSON, o JSON y TOML en Codex); OpenCode los registra desde plugins escritos en TypeScript. Donde más difieren es en los tipos de manejador que cada uno admite.
+
+### Claude Code
+
+Configura sus hooks en `settings.json`. Es el de mayor variedad de manejadores: además de scripts, admite endpoints HTTP, herramientas MCP, un prompt a otro modelo y un subagente evaluador experimental.
+
+### Codex
+
+Configura sus hooks en `hooks.json` o en `config.toml`. Sus manejadores documentados son los comandos y las herramientas MCP; los hooks definidos en el proyecto necesitan revisión y confianza antes de ejecutarse.
+
+### Command Code
+
+Configura sus hooks en `settings.json`, con scripts en `.commandcode/hooks/`. Solo ofrece cuatro eventos —antes y después de una herramienta, al terminar el turno y al iniciar la sesión— y manejadores de tipo comando; para otros puntos del ciclo recomienda sus Mods.
+
+### OpenCode
+
+No usa scripts configurados en un archivo de hooks. Sus plugins, en `.opencode/plugins/`, registran hooks que pueden interceptar prompts, contexto, decisiones de permisos y llamadas a herramientas.

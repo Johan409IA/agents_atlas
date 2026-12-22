@@ -30,7 +30,7 @@ glossary:
 
 El archivo `README.md` está pensado para personas: inicio rápido, descripción del proyecto y guía de contribución. `AGENTS.md` lo complementa con el contexto extra que necesita un agente —pasos de construcción, pruebas y convenciones— sin cargar el README de detalles que a una persona no le interesan o que abruman a quien llega por primera vez.
 
-No es un formato propietario de una herramienta: la idea es que un mismo archivo sirva para cualquier agente compatible. El formato surgió de la colaboración entre OpenAI Codex, Amp, Jules (Google), Cursor y Factory, y hoy lo mantiene la Agentic AI Foundation, bajo la Linux Foundation. Su sitio lo describe como usado en más de 60 000 proyectos de código abierto.
+No es un formato propietario de una herramienta: la idea es que un mismo archivo sirva para cualquier agente compatible. El formato surgió de la colaboración entre varios productos de agentes, y hoy lo mantiene la Agentic AI Foundation, bajo la Linux Foundation. Su sitio lo describe como usado en más de 60 000 proyectos de código abierto.
 
 ## Qué contiene
 
@@ -54,7 +54,7 @@ Cuando las instrucciones se contradicen, el formato tiene una regla clara: gana 
 
 Un `AGENTS.md` en la raíz del repositorio cubre todo el proyecto. En un monorepositorio grande, cada paquete o subproyecto puede tener el suyo. El agente lee automáticamente el archivo más cercano en el árbol de directorios, así que el más próximo tiene precedencia y cada subproyecto puede declarar instrucciones a su medida sin mezclarlas con las del resto.
 
-El sitio oficial pone un ejemplo extremo: el repositorio principal de OpenAI tenía 88 archivos `AGENTS.md` al redactarse esa página. En proyectos pequeños basta uno; la jerarquía existe para cuando un solo archivo ya no describe bien todas las partes.
+En un repositorio grande pueden confluir decenas de archivos `AGENTS.md` repartidos por sus paquetes. En proyectos pequeños basta uno; la jerarquía existe para cuando un solo archivo ya no describe bien todas las partes.
 
 ## Buenas prácticas
 
@@ -89,3 +89,23 @@ El siguiente ejemplo, armado a partir de los ejemplos del sitio oficial, muestra
 - Ejecutar `pnpm lint` y `pnpm test` antes de hacer commit
 - Añadir o actualizar las pruebas del código que cambies
 ```
+
+## Aplicación en agentes concretos
+
+Codex, OpenCode y Command Code leen `AGENTS.md` en la raíz del proyecto, admiten archivos anidados por subdirectorio y permiten instrucciones globales de usuario.
+
+### Claude Code
+
+Su archivo principal es `CLAUDE.md`, y `/init` genera ese archivo. Lee `AGENTS.md` de forma condicional: solo si no encuentra `CLAUDE.md` ni `CLAUDE.local.md` en el directorio de trabajo o sus antecesores.
+
+### Codex
+
+Su archivo principal es `AGENTS.md`, y `/init` lo crea. `AGENTS.override.md` sustituye al archivo ordinario de su nivel; el límite por defecto es de 32 KiB combinados.
+
+### Command Code
+
+Su archivo principal es `AGENTS.md`, y `/init` lo crea desde una plantilla inicial.
+
+### OpenCode
+
+Su archivo principal es `AGENTS.md`. Combina los archivos de instrucciones sin resolver las contradicciones entre ellos.
