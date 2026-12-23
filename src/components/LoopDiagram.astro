@@ -1,0 +1,70 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const steps = [
+  {
+    number: '01',
+    title: 'Observar',
+    detail: 'Lee la petición, el contexto y el estado del entorno.',
+  },
+  { number: '02', title: 'Decidir', detail: 'El modelo elige el siguiente paso.' },
+  { number: '03', title: 'Actuar', detail: 'Ejecuta una o varias herramientas.' },
+  { number: '04', title: 'Revisar', detail: 'Contrasta el resultado con la tarea.' },
+];
+---
+
+<figure
+  data-visual
+  class="visual-live my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6"
+>
+  <div class="font-mono text-mono-sm uppercase text-primary">El bucle, en una vuelta</div>
+
+  <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-stretch">
+    {steps.map((step, index) => (
+      <>
+        <div
+          class="loop-node flex-1 rounded-card border border-outline-variant bg-surface p-4"
+          style={`--i:${index}`}
+        >
+          <div class="font-mono text-mono-sm text-primary">{step.number}</div>
+          <div class="mt-2 text-title-md text-on-surface">{step.title}</div>
+          <div class="mt-1.5 text-body-sm text-on-surface-variant">{step.detail}</div>
+        </div>
+        {index < steps.length - 1 && (
+          <>
+            <span
+              class="loop-arrow flex justify-center text-outline lg:hidden"
+              style={`--i:${index}`}
+              aria-hidden="true"
+            >
+              <Icon name="material-symbols:arrow-downward" class="size-4" />
+            </span>
+            <span
+              class="loop-arrow hidden items-center text-primary lg:flex"
+              style={`--i:${index}`}
+              aria-hidden="true"
+            >
+              <Icon name="material-symbols:arrow-forward" class="size-4" />
+            </span>
+          </>
+        )}
+      </>
+    ))}
+  </div>
+
+  <div class="mt-4 flex items-center gap-3 rounded-card border border-primary-container bg-surface px-4 py-3">
+    <Icon
+      name="material-symbols:replay"
+      class="loop-replay size-5 shrink-0 text-primary"
+      aria-hidden="true"
+    />
+    <span class="text-body-sm text-on-surface-variant">
+      <span class="font-medium text-on-surface">El resultado vuelve como nueva observación</span> y
+      el ciclo continúa hasta cumplir la condición de parada.
+    </span>
+  </div>
+
+  <figcaption class="mt-4 text-body-sm text-on-surface-variant">
+    Una vuelta completa es un turno. El agente no sabe de antemano cuántas necesitará una tarea.
+  </figcaption>
+</figure>

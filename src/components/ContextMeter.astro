@@ -1,0 +1,72 @@
+---
+const legend = [
+  { label: 'Sistema y definiciones de herramientas', dotClass: 'bg-secondary' },
+  { label: 'Historial e intercambios', dotClass: 'bg-primary' },
+  { label: 'Salidas de herramientas', dotClass: 'bg-surface-container-high border border-outline' },
+  { label: 'Resumen del historial (tras compactar)', dotClass: 'bg-primary-container' },
+];
+---
+
+<figure
+  data-visual
+  class="visual-live my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6"
+>
+  <div class="font-mono text-mono-sm uppercase text-primary">La ventana, turno a turno</div>
+
+  <div class="mt-5">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+      <span class="text-label-md text-on-surface">Antes de compactar</span>
+      <span class="font-mono text-mono-sm text-error">Cerca del límite</span>
+    </div>
+    <div
+      class="relative mt-2 flex h-7 overflow-hidden rounded-control border border-outline-variant"
+      role="img"
+      aria-label="Barra casi llena: sistema y herramientas, historial acumulado y salidas de herramientas ocupan casi toda la ventana"
+    >
+      <div class="meter-segment h-full w-[18%] bg-secondary" style="--i:0" />
+      <div class="meter-segment h-full w-[52%] bg-primary" style="--i:1" />
+      <div class="meter-segment h-full w-[26%] bg-surface-container-high" style="--i:2" />
+      <span
+        class="meter-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-white/10"
+        style="--d:0s"
+        aria-hidden="true"
+      />
+    </div>
+  </div>
+
+  <div class="mt-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+      <span class="text-label-md text-on-surface">Tras compactar</span>
+      <span class="font-mono text-mono-sm text-primary">Espacio liberado</span>
+    </div>
+    <div
+      class="relative mt-2 flex h-7 overflow-hidden rounded-control border border-outline-variant bg-surface"
+      role="img"
+      aria-label="Barra con espacio libre: el historial antiguo se ha sustituido por un resumen corto y quedan los intercambios recientes"
+    >
+      <div class="meter-segment h-full w-[18%] bg-secondary" style="--i:3" />
+      <div class="meter-segment h-full w-[20%] bg-primary-container" style="--i:4" />
+      <div class="meter-segment h-full w-[30%] bg-primary" style="--i:5" />
+      <div class="meter-segment h-full w-[12%] bg-surface-container-high" style="--i:6" />
+      <span
+        class="meter-sheen pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-white/10"
+        style="--d:1.9s"
+        aria-hidden="true"
+      />
+    </div>
+  </div>
+
+  <div class="mt-5 flex flex-wrap gap-x-5 gap-y-1.5">
+    {legend.map((item) => (
+      <span class="flex items-center gap-2 text-body-sm text-on-surface-variant">
+        <span class:list={['size-2.5 shrink-0 rounded-full', item.dotClass]} aria-hidden="true" />
+        {item.label}
+      </span>
+    ))}
+  </div>
+
+  <figcaption class="mt-4 text-body-sm text-on-surface-variant">
+    Al compactar, el historial antiguo se sustituye por un resumen y se conserva lo reciente: se
+    libera espacio, pero el detalle original ya no está.
+  </figcaption>
+</figure>

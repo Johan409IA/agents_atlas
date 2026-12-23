@@ -1,0 +1,97 @@
+---
+const rows = [
+  {
+    count: 1000,
+    amountLabel: '1.000',
+    label: 'Un archivo de código de unas 100 líneas',
+    widthClass: 'w-[6%]',
+    barClass: 'bg-secondary',
+  },
+  {
+    count: 100000,
+    amountLabel: '100.000',
+    label: 'Una novela de 300 páginas',
+    widthClass: 'w-[38%]',
+    barClass: 'bg-primary-container',
+  },
+  {
+    count: 1000000,
+    amountLabel: '1.000.000',
+    label: 'Unas diez novelas, o unos mil archivos de código',
+    widthClass: 'w-full',
+    barClass: 'bg-primary',
+  },
+];
+---
+
+<figure
+  data-visual
+  data-token-scale
+  class="visual-live my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6"
+>
+  <div class="font-mono text-mono-sm uppercase text-primary">Qué significa 1M de tokens</div>
+
+  <div class="mt-5 flex flex-col gap-5">
+    {rows.map((row, index) => (
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+          <span class="font-mono text-mono-sm text-primary">
+            ≈ <span data-count={row.count}>{row.amountLabel}</span> tokens
+          </span>
+          <span class="text-body-sm text-on-surface-variant">{row.label}</span>
+        </div>
+        <div class="relative mt-1.5 h-2.5 rounded-full bg-surface-container-high">
+          <div
+            class:list={['scale-fill h-full rounded-full', row.widthClass, row.barClass]}
+            style={`--i:${index}`}
+          />
+          {index === rows.length - 1 && (
+            <span
+              class="scale-scan absolute top-1/2 size-3 -translate-y-1/2 rounded-full bg-on-primary-container shadow-[0_0_0_3px_rgb(102_139_190/0.25)]"
+              aria-hidden="true"
+            />
+          )}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <figcaption class="mt-5 text-body-sm text-on-surface-variant">
+    Órdenes de magnitud para orientarse: los anchos son esquemáticos, no una escala lineal, y el
+    conteo real depende del texto y del tokenizador.
+  </figcaption>
+</figure>
+
+<script>
+  const formatter = new Intl.NumberFormat('es-ES');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function countUp(el: HTMLElement) {
+    const target = Number(el.dataset.count ?? 0);
+    if (reduceMotion.matches || target === 0) {
+      el.textContent = formatter.format(target);
+      return;
+    }
+    const duration = 1500;
+    const start = performance.now();
+    function tick(now: number) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = formatter.format(Math.round(target * eased));
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const counterObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        counterObserver.unobserve(entry.target);
+        entry.target.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => countUp(el));
+      });
+    },
+    { threshold: 0.3 },
+  );
+  document.querySelectorAll('[data-token-scale]').forEach((el) => counterObserver.observe(el));
+</script>

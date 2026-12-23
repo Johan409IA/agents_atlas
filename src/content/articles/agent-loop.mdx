@@ -16,6 +16,12 @@ glossary:
     sectionId: 'que-es-el-agent-loop'
     aliases:
       - 'bucle del agente'
+  - term: 'Token'
+    definition: 'Unidad mínima de texto que el modelo procesa: una palabra puede ser uno o varios tokens, y de ellos dependen el coste y el límite de contexto.'
+    sectionId: 'tokens'
+    aliases:
+      - 'tokens'
+      - 'tokenización'
   - term: 'Context Window'
     definition: 'Cantidad de texto que el modelo puede tener en cuenta a la vez; limita lo que el agente recuerda en cada paso.'
     sectionId: 'context-window'
@@ -28,6 +34,12 @@ glossary:
       - 'llamada a herramientas'
 ---
 
+import ContextMeter from '../../components/ContextMeter.astro';
+import LoopDiagram from '../../components/LoopDiagram.astro';
+import TokenChips from '../../components/TokenChips.astro';
+import TokenScale from '../../components/TokenScale.astro';
+import TurnTrace from '../../components/TurnTrace.astro';
+
 ## Qué es el Agent Loop
 
 El Agent Loop es el ciclo de ejecución central de un agente autónomo. En una llamada única de pregunta y respuesta, la salida es el final del camino. En un bucle, la salida se convierte en la entrada de la siguiente decisión: el agente evalúa el estado, elige una acción, la ejecuta, observa el resultado y repite hasta que la tarea está terminada o se alcanza un límite. Por eso también se le llama bucle de retroalimentación.
@@ -35,6 +47,8 @@ El Agent Loop es el ciclo de ejecución central de un agente autónomo. En una l
 Eso es lo que separa a un agente de un simple chat —puedes ver la comparación en [Agentes de IA](/articulos/ai-agents/)—: una respuesta no termina el trabajo, solo alimenta el siguiente paso. El agente no sabe de antemano cuántas vueltas tomará una tarea, así que el bucle continúa hasta que se cumple una condición de parada o se agota un límite.
 
 Cada vuelta completa es un **turno**. Una pregunta sencilla, como «qué archivos hay aquí», puede resolverse en dos o tres turnos. Una tarea compleja, como refactorizar un módulo y actualizar sus pruebas, puede encadenar decenas de llamadas a herramientas en muchos turnos, ajustando la estrategia tras cada resultado.
+
+<LoopDiagram />
 
 ## El bucle paso a paso
 
@@ -56,9 +70,31 @@ Las herramientas ejecutadas convierten la decisión en acción real: leer archiv
 
 El resultado de cada acción se incorpora al contexto y el agente revisa si ha avanzado. Un ejemplo completo: ante «corrige las pruebas que fallan en `auth.ts`», el agente ejecuta primero la suite de pruebas y ve tres fallos (turno 1), lee el módulo y sus pruebas (turno 2) y edita el archivo antes de repetir las pruebas (turno 3). Al pasar todo, produce un último turno solo con texto —«corregido, las tres pruebas pasan»— y el bucle termina. Cuatro turnos: tres con herramientas y uno final de texto.
 
+<TurnTrace />
+
+## Tokens
+
+Los modelos no leen letras ni palabras: leen **tokens**, las unidades mínimas en las que se divide el texto antes de procesarlo. Un tokenizador corta la entrada en fragmentos que suelen aparecer juntos: una palabra común acostumbra a ser un token, mientras que una palabra larga o poco habitual se parte en varios, y los espacios, los signos y los acentos también forman parte del recuento. Un ejemplo ilustrativo, no una tokenización exacta: «tokenización» puede acabar como `token` + `ización`, y el corte concreto depende del tokenizador de cada modelo.
+
+<TokenChips />
+
+Entenderlo explica detalles que parecen raros. El modelo no ve letras, ve piezas: por eso le cuesta contar caracteres o localizar una letra dentro de una palabra. Y el mismo texto puede ocupar distinto en modelos distintos, porque cada tokenizador tiene su propio vocabulario.
+
+La equivalencia con palabras es aproximada. En inglés se toma como referencia un token ≈ cuatro caracteres ≈ tres cuartos de palabra, así que 100 tokens son unas 75 palabras. En español se suele gastar algo más, porque las palabras son más largas, llevan acentos y muchos vocabularios están más ajustados al inglés: como orden de magnitud, entre 1,3 y 2 tokens por palabra. Sirve para estimar; el conteo real lo da el tokenizador.
+
+Los tokens son a la vez la unidad de coste, de límite y de tiempo. Se facturan (entrada y salida por separado, normalmente la salida más cara), ocupan la ventana de contexto y determinan en buena parte la latencia. En un bucle agente eso pesa el doble, porque cada turno reenvía el contexto acumulado: una conversación de veinte turnos no paga veinte veces el último mensaje, sino veinte veces el historial que ya tenía. Algunos entornos cachean las partes estables del contexto para abaratar ese reenvío, pero el gasto sigue creciendo con la sesión.
+
+Un millón de tokens es la cifra redonda que ya rondan las ventanas más grandes, y conviene saber qué significa. En inglés equivale a unas 750.000 palabras; en español, algo menos. Como referencias prácticas: una novela de 300 páginas ronda los 100.000 tokens, así que un millón son unas diez novelas; un archivo de código de cien líneas ronda los mil tokens, así que un millón son unos mil archivos. Son órdenes de magnitud para hacerse una idea, no medidas exactas.
+
+<TokenScale />
+
+Una ventana enorme no vuelve innecesaria la compactación. Más contexto también cuesta más, tarda más y diluye lo importante entre el ruido: el modelo no atiende igual a todo lo que hay dentro, y lo enterrado en medio de un contexto gigante se pierde con más facilidad que lo que está al principio o al final. La sección siguiente explica cómo se gestiona ese límite.
+
 ## Context Window
 
 La ventana de contexto es todo lo que el modelo tiene en cuenta durante una sesión: el prompt del sistema, las definiciones de herramientas, el historial y las entradas y salidas de cada herramienta. No se reinicia entre turnos: se acumula. Por eso una sesión larga con muchas llamadas consume mucho más contexto que una corta, y una sola salida verbosa —un archivo grande, un comando con la salida completa— puede gastar miles de tokens en un turno.
+
+<ContextMeter />
 
 Cuando la conversación se acerca al límite, el entorno puede **compactar** el contexto automáticamente: resume el historial antiguo para liberar espacio y conserva los intercambios recientes y las decisiones clave. El resumen sustituye a los mensajes originales, así que una instrucción concreta dada al principio puede perderse; por eso conviene guardar las reglas persistentes en el archivo de instrucciones del proyecto, que se vuelve a inyectar en cada petición, y no solo en el primer prompt.
 

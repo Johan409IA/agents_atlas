@@ -163,7 +163,7 @@ Los `sectionId` del glosario apuntan a estos ids. Reglas para cualquier `section
 | Artículo              | Secciones (`id`)                                                                                                                                                                                                      |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ai-agents`           | `que-es-un-agente-de-ia`, `agente-vs-chatbot`, `componentes-basicos`, `modelo`, `cuando-usar-un-agente`, `limites-y-riesgos`                                                                                          |
-| `agent-loop`          | `que-es-el-agent-loop`, `el-bucle-paso-a-paso`, `observar`, `decidir`, `actuar`, `revisar`, `context-window`, `tool-calling`, `criterio-de-parada`                                                                    |
+| `agent-loop`          | `que-es-el-agent-loop`, `el-bucle-paso-a-paso`, `observar`, `decidir`, `actuar`, `revisar`, `tokens`, `context-window`, `tool-calling`, `criterio-de-parada`                                                          |
 | `agents-md`           | `que-es-agentsmd`, `que-contiene`, `instrucciones-y-contexto`, `alcance-y-jerarquia`, `buenas-practicas`, `ejemplo-de-agentsmd`                                                                                       |
 | `agent-skills`        | `que-son-las-agent-skills`, `estructura-de-una-skill`, `skillmd`, `metadatos-de-la-skill`, `carga-bajo-demanda`, `crear-una-skill`, `ejemplo-de-una-skill`                                                            |
 | `mcp`                 | `que-es-mcp`, `que-problema-resuelve`, `como-funciona`, `arquitectura`, `host`, `client`, `server`, `componentes-principales`, `tools`, `resources`, `prompts`, `ejemplo-practico`, `seguridad`, `recursos-oficiales` |
@@ -179,6 +179,7 @@ Los `sectionId` del glosario apuntan a estos ids. Reglas para cualquier `section
 |                       | Chatbot                                   | `agente-vs-chatbot`        |
 |                       | Modelo de lenguaje (LLM)                  | `modelo`                   |
 | `agent-loop`          | Agent Loop                                | `que-es-el-agent-loop`     |
+|                       | Token                                     | `tokens`                   |
 |                       | Context Window                            | `context-window`           |
 |                       | Tool Calling                              | `tool-calling`             |
 | `agents-md`           | AGENTS.md                                 | `que-es-agentsmd`          |

@@ -46,6 +46,8 @@ glossary:
       - 'prompts MCP'
 ---
 
+import McpFlow from '../../components/McpFlow.astro';
+
 ## ¿Qué es MCP?
 
 Model Context Protocol (MCP) es un estándar abierto para conectar aplicaciones de inteligencia artificial con sistemas externos: fuentes de datos, herramientas y flujos de trabajo. En lugar de definir una conexión distinta para cada aplicación, MCP define una interfaz común entre la aplicación y cada sistema al que accede.
@@ -84,6 +86,8 @@ MCP aporta la conexión. Qué debe hacer el agente con esas capacidades lo defin
 ## Arquitectura
 
 Los tres participantes de MCP son el host, el cliente y el servidor. Un editor compatible actúa como host y, al conectarse a un servidor, crea un cliente que mantiene esa conexión. Si después se conecta a otro servidor, crea otro cliente distinto.
+
+<McpFlow />
 
 ### Host
 

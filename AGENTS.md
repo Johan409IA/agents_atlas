@@ -37,6 +37,7 @@ Sitio educativo estático sobre el ecosistema de agentes de IA, en español, par
 - Puedes usar playwright cli con su skill que esta a nivel global para que compruebes el diseño y la funcionalidad de la pagina web.
 - Usa la skill 'design-taste-frontend' para la interfaz de la pagina web.
 - Usa 'taste-copywriting' para lo que viene hacer el contenido de texto para las cabeceras, parrafos, etc para no se note que fue redactado por una IA y le de un tono de formalismo.
+- El sitio web ya esta desplegado, esta en: [Agent Atlas — The AI Agent Ecosystem](https://agent-atlas-1i6.pages.dev/)
 
 ## Memoria
 

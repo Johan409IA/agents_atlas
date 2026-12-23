@@ -256,4 +256,15 @@ const tocItems = headings
       .querySelector<HTMLElement>('[data-toc-close-icon]')
       ?.classList.toggle('hidden', isHidden);
   });
+
+  // Visuales animados: las animaciones solo corren mientras están en pantalla
+  const visualObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle('is-visible', entry.isIntersecting);
+      });
+    },
+    { threshold: 0.2 },
+  );
+  document.querySelectorAll('[data-visual]').forEach((el) => visualObserver.observe(el));
 </script>

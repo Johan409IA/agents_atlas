@@ -1,0 +1,81 @@
+---
+const turns = [
+  {
+    number: '01',
+    action: 'Ejecuta la suite de pruebas',
+    detail: 'Corre las pruebas de auth.ts antes de tocar nada.',
+    result: '3 fallos',
+    dotClass: 'border-error bg-error',
+    chipClass: 'border-error/40 bg-error/10 text-error',
+  },
+  {
+    number: '02',
+    action: 'Lee el módulo y sus pruebas',
+    detail: 'Observa dónde nace el primer fallo.',
+    result: 'Observación',
+    dotClass: 'border-primary bg-primary',
+    chipClass: 'border-outline-variant bg-surface text-on-surface-variant',
+  },
+  {
+    number: '03',
+    action: 'Edita y vuelve a probar',
+    detail: 'Corrige la función y repite la suite completa.',
+    result: 'Todo pasa',
+    dotClass: 'border-primary bg-primary',
+    chipClass: 'border-primary-container bg-primary-container text-on-primary-container',
+  },
+  {
+    number: '04',
+    action: 'Responde sin herramientas',
+    detail: '«Corregido, las tres pruebas pasan». Sin llamadas, el bucle termina.',
+    result: 'Fin del bucle',
+    dotClass: 'border-on-primary-container bg-on-primary-container',
+    chipClass: 'border-primary bg-surface text-primary',
+  },
+];
+---
+
+<figure
+  data-visual
+  class="visual-live my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6"
+>
+  <div class="font-mono text-mono-sm uppercase text-primary">Ejemplo guiado</div>
+  <div class="mt-2 font-display text-title-lg text-on-surface">
+    Cuatro turnos, de principio a fin
+  </div>
+
+  <div class="mt-6">
+    {turns.map((turn, index) => (
+      <div class="turn-row flex gap-4" style={`--i:${index}`}>
+        <div class="flex flex-col items-center" aria-hidden="true">
+          <span
+            class:list={['turn-dot mt-1.5 size-3 shrink-0 rounded-full border', turn.dotClass]}
+          />
+          {index < turns.length - 1 && <span class="w-px flex-1 bg-outline-variant" />}
+        </div>
+        <div class:list={['flex-1', index < turns.length - 1 && 'pb-6']}>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+            <span class="text-title-md text-on-surface">
+              <span class="mr-2 font-mono text-mono-sm text-primary">{turn.number}</span>
+              {turn.action}
+            </span>
+            <span
+              class:list={[
+                'turn-chip rounded-tag border px-2 py-0.5 font-mono text-mono-sm',
+                turn.chipClass,
+              ]}
+            >
+              {turn.result}
+            </span>
+          </div>
+          <div class="mt-1 text-body-sm text-on-surface-variant">{turn.detail}</div>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <figcaption class="mt-4 text-body-sm text-on-surface-variant">
+    Tres turnos con herramientas y uno final, solo con texto. Esa última respuesta sin llamadas es
+    la señal de cierre del bucle.
+  </figcaption>
+</figure>

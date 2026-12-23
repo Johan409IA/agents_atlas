@@ -1,0 +1,77 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const steps = [
+  {
+    number: '01',
+    title: 'Host',
+    detail: 'La aplicación de IA que contiene el modelo.',
+  },
+  {
+    number: '02',
+    title: 'Cliente MCP',
+    detail: 'Un cliente por servidor; mantiene la sesión.',
+  },
+  {
+    number: '03',
+    title: 'Servidor MCP',
+    detail: 'Expone el contexto del sistema externo.',
+  },
+  {
+    number: '04',
+    title: 'Herramienta',
+    detail: 'Tools, recursos y prompts: p. ej., una llamada tools/call.',
+  },
+];
+---
+
+<figure
+  data-visual
+  class="visual-live my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6"
+>
+  <div class="font-mono text-mono-sm uppercase text-primary">Recorrido de una llamada</div>
+
+  <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-stretch">
+    {steps.map((step, index) => (
+      <>
+        <div
+          class="mcp-node flex-1 rounded-card border border-outline-variant bg-surface p-4"
+          style={`--i:${index}`}
+        >
+          <div class="font-mono text-mono-sm text-primary">{step.number}</div>
+          <div class="mt-2 text-title-md text-on-surface">{step.title}</div>
+          <div class="mt-1.5 text-body-sm text-on-surface-variant">{step.detail}</div>
+        </div>
+        {index < steps.length - 1 && (
+          <>
+            <span class="flex justify-center text-outline lg:hidden" aria-hidden="true">
+              <Icon name="material-symbols:arrow-downward" class="size-4" />
+            </span>
+            <span class="hidden items-center text-primary lg:flex" aria-hidden="true">
+              <Icon name="material-symbols:arrow-forward" class="size-4" />
+            </span>
+          </>
+        )}
+      </>
+    ))}
+  </div>
+
+  <div class="relative mt-6 hidden h-6 items-center lg:flex" aria-hidden="true">
+    <span class="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 bg-outline-variant" />
+    <span class="mcp-dot absolute top-1/2 size-3 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_0_4px_rgb(102_139_190/0.22)]" />
+    <span class="absolute left-0 font-mono text-mono-sm text-on-surface-variant">Petición</span>
+    <span class="absolute right-0 font-mono text-mono-sm text-on-surface-variant">Respuesta</span>
+  </div>
+
+  <div class="mcp-return mt-4 flex items-center gap-3 rounded-card border border-primary-container bg-surface px-4 py-3">
+    <Icon name="material-symbols:undo" class="size-5 shrink-0 text-primary" aria-hidden="true" />
+    <span class="text-body-sm text-on-surface-variant">
+      <span class="font-medium text-on-surface">El resultado regresa por el cliente</span> hasta el
+      host, y el modelo redacta la respuesta con él.
+    </span>
+  </div>
+
+  <figcaption class="mt-4 text-body-sm text-on-surface-variant">
+    Cada host crea un cliente por servidor: la conexión es dedicada y su sesión es propia.
+  </figcaption>
+</figure>
