@@ -1,0 +1,78 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const parts = [
+  {
+    number: '01',
+    title: 'Modelo',
+    detail: 'Genera respuestas y puede proponer llamadas a herramientas.',
+  },
+  {
+    number: '02',
+    title: 'Herramientas',
+    detail: 'Funciones externas para actuar sobre el entorno.',
+  },
+  {
+    number: '03',
+    title: 'Contexto',
+    detail: 'Información disponible para la petición actual.',
+  },
+  {
+    number: '04',
+    title: 'Instrucciones',
+    detail: 'Objetivo y límites para orientar la tarea.',
+  },
+];
+---
+
+<figure
+  data-visual
+  class="visual-live my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6"
+>
+  <div class="font-mono text-mono-sm uppercase text-primary">Las cuatro piezas</div>
+
+  <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-stretch">
+    {parts.map((part, index) => (
+      <>
+        <div
+          class="loop-node flex-1 rounded-card border border-outline-variant bg-surface p-4"
+          style={`--i:${index}`}
+        >
+          <div class="font-mono text-mono-sm text-primary">{part.number}</div>
+          <div class="mt-2 text-title-md text-on-surface">{part.title}</div>
+          <div class="mt-1.5 text-body-sm text-on-surface-variant">{part.detail}</div>
+        </div>
+        {index < parts.length - 1 && (
+          <>
+            <span class="flex justify-center text-outline lg:hidden" aria-hidden="true">
+              <Icon name="material-symbols:arrow-downward" class="size-4" />
+            </span>
+            <span
+              class="loop-arrow hidden items-center text-primary lg:flex"
+              style={`--i:${index}`}
+              aria-hidden="true"
+            >
+              <Icon name="material-symbols:arrow-forward" class="size-4" />
+            </span>
+          </>
+        )}
+      </>
+    ))}
+  </div>
+
+  <div class="mt-4 flex items-center gap-3 rounded-card border border-primary-container bg-surface px-4 py-3">
+    <Icon
+      name="material-symbols:account-tree"
+      class="size-5 shrink-0 text-primary"
+      aria-hidden="true"
+    />
+    <span class="text-body-sm text-on-surface-variant">
+      <span class="font-medium text-on-surface">Planificación y revisión:</span> el agente puede
+      organizar pasos y ajustarlos según los resultados.
+    </span>
+  </div>
+
+  <figcaption class="mt-4 text-body-sm text-on-surface-variant">
+    La memoria persistente es opcional y depende de la configuración del sistema.
+  </figcaption>
+</figure>

@@ -23,16 +23,16 @@ const conceptEditorial: Record<
     icon: 'material-symbols:description',
     role: 'Las instrucciones del proyecto',
     detail:
-      'Es lo primero que el agente lee al entrar en un proyecto. Ahí constan las convenciones, los comandos habituales y los límites que debe respetar.',
-    aporta: 'Contexto y reglas antes de tocar una sola línea de código.',
+      'Puede reunir las convenciones, los comandos habituales y los límites del proyecto. Su lectura depende de la herramienta y de su configuración.',
+    aporta: 'Contexto y pautas de trabajo para el proyecto.',
   },
   'agent-skills': {
     category: 'Capacidades',
     icon: 'material-symbols:menu-book',
     role: 'Conocimiento reutilizable',
     detail:
-      'Una Skill empaqueta un procedimiento completo —por ejemplo, cómo desplegar o cómo revisar código— para que el agente lo cargue solo cuando la tarea lo necesita.',
-    aporta: 'Procedimientos especializados bajo demanda, sin cargar todo el contexto siempre.',
+      'Una Skill reúne un procedimiento y, cuando hace falta, recursos para tareas como revisar código. Su selección y carga dependen del entorno.',
+    aporta: 'Procedimientos reutilizables que pueden cargarse bajo demanda.',
   },
   mcp: {
     category: 'Integraciones',
@@ -47,8 +47,8 @@ const conceptEditorial: Record<
     icon: 'material-symbols:bolt',
     role: 'Reacciones del entorno',
     detail:
-      'Cuando el agente termina una acción, un Hook puede ejecutar una validación automática —formato, pruebas, revisión— antes de continuar. No depende del modelo: ocurre siempre.',
-    aporta: 'Control determinista en puntos concretos de la ejecución.',
+      'Un hook puede activar una comprobación o una tarea automática en un evento compatible, antes o después de una acción.',
+    aporta: 'Automatización y comprobaciones en eventos configurados.',
   },
   subagents: {
     category: 'Coordinación',
@@ -63,8 +63,8 @@ const conceptEditorial: Record<
     icon: 'material-symbols:shield',
     role: 'El entorno que lo contiene',
     detail:
-      'El harness es todo lo que rodea al modelo: permisos, herramientas disponibles, evaluación de resultados y límites. Es donde se decide qué puede y qué no puede hacer el agente.',
-    aporta: 'Seguridad y evaluación: el marco que hace fiable al agente.',
+      'El harness reúne herramientas, permisos, instrucciones y comprobaciones que ayudan a orientar y revisar el trabajo del agente.',
+    aporta: 'Un entorno con límites y comprobaciones para revisar el trabajo del agente.',
   },
 };
 
@@ -87,7 +87,7 @@ const loopSteps = [
     id: 'observar',
     label: 'Observar',
     title: 'Lee el contexto',
-    body: 'El agente lee la tarea, el archivo AGENTS.md y el estado del proyecto antes de actuar. Todavía no ha modificado nada: primero entiende dónde está.',
+    body: 'En este ejemplo, el agente consulta la tarea, las instrucciones disponibles y el estado del proyecto antes de proponer un cambio.',
     log: '→ leer AGENTS.md · explorar src/',
   },
   {
@@ -101,14 +101,14 @@ const loopSteps = [
     id: 'actuar',
     label: 'Actuar',
     title: 'Usa una herramienta',
-    body: 'El modelo no escribe en el proyecto por sí mismo: solicita una acción a una herramienta —editar un archivo, consultar una API vía MCP— y la herramienta la ejecuta.',
+    body: 'El modelo solicita una acción, como editar un archivo. El entorno comprueba los permisos y ejecuta la herramienta si la acción está autorizada.',
     log: '→ tool: edit_file · consultar vía MCP',
   },
   {
     id: 'revisar',
     label: 'Revisar',
     title: 'Comprueba y vuelve a empezar',
-    body: 'El resultado regresa al agente, que lo contrasta con la tarea. Si algo falla, corrige y repite el bucle; si está completo, se detiene y entrega el resultado.',
+    body: 'El resultado regresa al agente, que lo contrasta con la tarea. Puede intentar otra acción, informar de un error o terminar y comunicar sus comprobaciones.',
     log: '→ test: ejecutar pruebas · corregir si falla',
   },
 ];
@@ -119,7 +119,7 @@ const stageDetails: Record<string, string> = {
   instrucciones:
     'Cómo se le da contexto y conocimiento a un agente: un archivo de instrucciones del proyecto y paquetes de procedimientos reutilizables.',
   integraciones:
-    'Cómo el agente se conecta con servicios externos mediante MCP y cómo los Hooks ejecutan validaciones automáticas durante la ejecución.',
+    'Cómo conectar servicios externos mediante MCP y activar tareas o comprobaciones con hooks en eventos compatibles.',
   coordinacion:
     'Cómo se delegan tareas entre agentes y cómo se diseña el entorno —permisos, evaluación y límites— en el que todo ello ocurre.',
 };
@@ -136,28 +136,28 @@ const stages = categories.map((category) => ({
 const comparisonRows = [
   {
     aspect: 'Entrada',
-    chat: 'Una pregunta del usuario',
-    agent: 'Una tarea con contexto del proyecto',
+    chat: 'Una petición para explicar un problema',
+    agent: 'Una tarea para investigar un problema',
   },
   {
     aspect: 'Proceso',
-    chat: 'Genera una respuesta y termina',
-    agent: 'Observa, decide, actúa y revisa en un bucle',
+    chat: 'Genera una respuesta para la persona',
+    agent: 'Decide sus pasos según los resultados',
   },
   {
     aspect: 'Herramientas',
-    chat: 'Solo el modelo',
-    agent: 'Archivos, terminal, APIs y servicios vía MCP',
+    chat: 'Puede tener herramientas, según la aplicación',
+    agent: 'Puede usar archivos, terminal o servicios autorizados',
   },
   {
     aspect: 'Resultado',
-    chat: 'Texto que el usuario debe aplicar',
-    agent: 'Cambios realizados y verificados en el entorno',
+    chat: 'Una explicación o propuesta',
+    agent: 'Un informe y, si se autoriza, posibles cambios',
   },
   {
     aspect: 'Límites',
-    chat: 'Los que marque la conversación',
-    agent: 'Hooks, permisos y reglas del proyecto',
+    chat: 'Dependen de la aplicación y sus permisos',
+    agent: 'Dependen del entorno, sus permisos y su configuración',
   },
 ];
 ---
@@ -244,7 +244,8 @@ const comparisonRows = [
         </h2>
         <p class="mt-4 text-pretty text-body-lg text-on-surface-variant">
           Tarea de ejemplo: «Añade validación al formulario de registro y explica el cambio». El
-          agente no responde de una vez: recorre un bucle hasta terminar el trabajo.
+          ejemplo muestra un recorrido posible con las acciones autorizadas; el agente también puede
+          encontrar errores o detenerse sin completar la tarea.
         </p>
       </div>
 
@@ -346,8 +347,8 @@ const comparisonRows = [
             Seis piezas, un mismo ecosistema
           </h2>
           <p class="mt-4 text-pretty text-body-lg text-on-surface-variant">
-            Ninguna pieza funciona sola. Toca cada nodo para ver qué aporta al conjunto y qué
-            pasaría si faltara.
+            Estas piezas pueden combinarse de distintas maneras. Toca cada nodo para conocer su
+            función; no todos los proyectos necesitan utilizarlas todas.
           </p>
         </div>
         <p class="shrink-0 font-mono text-mono-sm uppercase text-on-surface-variant">
@@ -493,8 +494,8 @@ const comparisonRows = [
           Un agente no es solo un chat
         </h2>
         <p class="mt-4 text-pretty text-body-lg text-on-surface-variant">
-          La diferencia no está en el modelo. Está en lo que ocurre entre la pregunta y la
-          respuesta.
+          Estos ejemplos comparan una respuesta en un chat con una tarea delegada a un agente. Los
+          productos reales pueden combinar ambas capacidades.
         </p>
       </div>
 
@@ -522,8 +523,8 @@ const comparisonRows = [
       </div>
 
       <p class="reveal mt-6 max-w-2xl text-pretty text-body-md text-on-surface-variant">
-        Si solo hay modelo y una conversación, hay un chat. Cuando aparecen el bucle, las
-        herramientas y los límites, el sistema empieza a comportarse como un agente.
+        La diferencia está en qué pasos están definidos de antemano y cuáles se deciden durante la
+        ejecución. Usar una herramienta por sí solo no convierte una interacción en un agente.
       </p>
     </Container>
   </section>

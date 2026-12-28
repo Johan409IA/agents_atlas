@@ -2,33 +2,33 @@
 const turns = [
   {
     number: '01',
-    action: 'Ejecuta la suite de pruebas',
-    detail: 'Corre las pruebas de auth.ts antes de tocar nada.',
-    result: '3 fallos',
+    action: 'Comprueba el enlace',
+    detail: 'El destino existe, pero lleva a la sección Tokens.',
+    result: 'Destino incorrecto',
     dotClass: 'border-error bg-error',
     chipClass: 'border-error/40 bg-error/10 text-error',
   },
   {
     number: '02',
-    action: 'Lee el módulo y sus pruebas',
-    detail: 'Observa dónde nace el primer fallo.',
-    result: 'Observación',
+    action: 'Investiga el origen',
+    detail: 'Una búsqueda no encuentra un glosario independiente; revisa el frontmatter.',
+    result: 'Cambia de estrategia',
     dotClass: 'border-primary bg-primary',
     chipClass: 'border-outline-variant bg-surface text-on-surface-variant',
   },
   {
     number: '03',
-    action: 'Edita y vuelve a probar',
-    detail: 'Corrige la función y repite la suite completa.',
-    result: 'Todo pasa',
+    action: 'Solicita la corrección',
+    detail: 'El runtime comprueba el permiso y actualiza el destino autorizado.',
+    result: 'Edición autorizada',
     dotClass: 'border-primary bg-primary',
     chipClass: 'border-primary-container bg-primary-container text-on-primary-container',
   },
   {
     number: '04',
-    action: 'Responde sin herramientas',
-    detail: '«Corregido, las tres pruebas pasan». Sin llamadas, el bucle termina.',
-    result: 'Fin del bucle',
+    action: 'Comprueba e informa',
+    detail: 'Verifica que el ancla existe y explica Tool Calling antes de informar.',
+    result: 'Resultado verificado',
     dotClass: 'border-on-primary-container bg-on-primary-container',
     chipClass: 'border-primary bg-surface text-primary',
   },
@@ -41,7 +41,7 @@ const turns = [
 >
   <div class="font-mono text-mono-sm uppercase text-primary">Ejemplo guiado</div>
   <div class="mt-2 font-display text-title-lg text-on-surface">
-    Cuatro turnos, de principio a fin
+    Una investigación en cuatro pasos
   </div>
 
   <div class="mt-6">
@@ -75,7 +75,6 @@ const turns = [
   </div>
 
   <figcaption class="mt-4 text-body-sm text-on-surface-variant">
-    Tres turnos con herramientas y uno final, solo con texto. Esa última respuesta sin llamadas es
-    la señal de cierre del bucle.
+    Simulación del caso ficticio: los pasos ilustran decisiones, no un conteo universal de turnos.
   </figcaption>
 </figure>

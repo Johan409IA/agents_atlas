@@ -1,0 +1,42 @@
+---
+const rows = [
+  { amount: '1×', label: 'Interacción de chat', width: 'w-[6.67%]', color: 'bg-secondary' },
+  { amount: '≈ 4×', label: 'Agente', width: 'w-[26.67%]', color: 'bg-primary-container' },
+  { amount: '≈ 15×', label: 'Sistema multiagente', width: 'w-full', color: 'bg-primary' },
+];
+---
+
+<figure class="my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6">
+  <div class="font-mono text-mono-sm uppercase text-primary">Consumo de tokens en un estudio</div>
+  <p class="mt-2 text-body-sm text-on-surface-variant">
+    Referencia común: interacción de chat = 1×
+  </p>
+
+  <div class="mt-5 flex flex-col gap-5">
+    {rows.map((row) => (
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span class="text-body-sm text-on-surface">{row.label}</span>
+          <span class="font-mono text-mono-sm text-primary">{row.amount}</span>
+        </div>
+        <div
+          class="mt-2 h-2.5 overflow-hidden rounded-full bg-surface-container-high"
+          aria-hidden="true"
+        >
+          <div class:list={['h-full rounded-full', row.width, row.color]} />
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <figcaption class="mt-5 text-body-sm text-on-surface-variant">
+    <a
+      href="https://www.anthropic.com/research/multi-agent-research-system"
+      class="text-primary underline underline-offset-4"
+    >
+      Anthropic, 2025
+    </a>
+    : cifras aproximadas de su contexto de investigación, no multiplicadores generales para
+    programación. El consumo depende de la tarea, el modelo y la implementación.
+  </figcaption>
+</figure>

@@ -44,13 +44,12 @@ const highlighted = new Set([1, 2]);
 
   <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
     <span class="font-mono text-mono-sm text-on-surface-variant">
-      {pieces.length} tokens en este ejemplo
+      {pieces.length} fragmentos en este ejemplo hipotético
     </span>
-    <span class="font-mono text-mono-sm text-primary">1 palabra → 2 tokens: tokenización</span>
+    <span class="font-mono text-mono-sm text-primary">Una posible división: token + ización</span>
   </div>
 
   <figcaption class="mt-4 text-body-sm text-on-surface-variant">
-    El corte exacto depende del tokenizador de cada modelo, y el espacio suele ir pegado al token
-    siguiente.
+    La división y el recuento reales dependen del tokenizador, incluidos los espacios y signos.
   </figcaption>
 </figure>

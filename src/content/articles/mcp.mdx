@@ -1,9 +1,9 @@
 ---
 title: 'Model Context Protocol'
-description: 'Comprende cómo MCP conecta agentes con herramientas externas mediante hosts, clientes y servidores.'
+description: 'Cómo MCP conecta aplicaciones de IA con herramientas, recursos y plantillas de sistemas externos.'
 category: 'integraciones'
 level: 'intermedio'
-lastReviewed: '2026-12-20'
+lastReviewed: '2026-12-27'
 relatedArticles:
   - 'agent-skills'
   - 'hooks'
@@ -12,35 +12,35 @@ keywords:
   - 'servidor MCP'
 glossary:
   - term: 'Model Context Protocol (MCP)'
-    definition: 'Estándar abierto para conectar modelos y agentes con herramientas, recursos y datos externos.'
+    definition: 'Protocolo abierto para conectar aplicaciones de IA con capacidades y datos de sistemas externos.'
     sectionId: 'que-es-mcp'
     aliases:
       - 'MCP'
   - term: 'MCP Host'
-    definition: 'Aplicación que contiene al modelo y coordina a los clientes MCP para acceder a servidores externos.'
+    definition: 'Aplicación que coordina clientes MCP y decide cómo usar las capacidades y los datos disponibles.'
     sectionId: 'host'
   - term: 'MCP Client'
-    definition: 'Componente que establece y mantiene la comunicación entre el host y un servidor MCP.'
+    definition: 'Componente de un host que se comunica con un servidor mediante MCP.'
     sectionId: 'client'
     aliases:
       - 'cliente MCP'
   - term: 'MCP Server'
-    definition: 'Componente que expone herramientas, recursos y prompts de un servicio externo a través de MCP.'
+    definition: 'Programa que expone una o varias capacidades a clientes mediante MCP.'
     sectionId: 'server'
     aliases:
       - 'servidor MCP'
   - term: 'MCP Tools'
-    definition: 'Funciones que el servidor MCP pone a disposición del agente para ejecutar acciones.'
+    definition: 'Funciones que un servidor MCP puede ofrecer para consultar información o realizar acciones.'
     sectionId: 'tools'
     aliases:
       - 'herramientas MCP'
   - term: 'MCP Resources'
-    definition: 'Datos de solo lectura que el servidor MCP expone para que el agente los consulte.'
+    definition: 'Datos identificados por una URI que un servidor MCP puede ofrecer como contexto.'
     sectionId: 'resources'
     aliases:
       - 'recursos MCP'
   - term: 'MCP Prompts'
-    definition: 'Plantillas reutilizables que el servidor MCP ofrece para guiar interacciones concretas.'
+    definition: 'Plantillas de mensajes que un servidor MCP puede ofrecer para una interacción.'
     sectionId: 'prompts'
     aliases:
       - 'prompts MCP'
@@ -50,82 +50,76 @@ import McpFlow from '../../components/McpFlow.astro';
 
 ## ¿Qué es MCP?
 
-Model Context Protocol (MCP) es un estándar abierto para conectar aplicaciones de inteligencia artificial con sistemas externos: fuentes de datos, herramientas y flujos de trabajo. En lugar de definir una conexión distinta para cada aplicación, MCP define una interfaz común entre la aplicación y cada sistema al que accede.
+Un agente recibe una petición para revisar un enlace del glosario. La descripción del problema está en un sistema de incidencias externo, pero el agente no puede leerla sin una integración que le dé acceso. MCP ofrece una forma común de conectar la aplicación con ese sistema.
 
-La documentación oficial lo compara con un puerto USB-C: igual que USB-C estandarizó la conexión entre dispositivos electrónicos, MCP estandariza la conexión entre aplicaciones de IA y los sistemas con los que trabajan. Un servidor MCP construido una vez puede reutilizarse en cualquier aplicación compatible.
+**Model Context Protocol (MCP)** es un protocolo abierto para intercambiar capacidades y contexto entre aplicaciones de IA y sistemas externos. Una aplicación compatible puede conectarse a un servidor MCP que ofrezca, por ejemplo, consultas de incidencias, archivos o herramientas de trabajo.
 
-Un límite importante: MCP define el protocolo de intercambio de contexto. No decide cómo usa el modelo esa información ni cómo gestiona la aplicación el contexto recibido. Esas decisiones siguen siendo de cada aplicación.
+MCP define cómo se describen y se intercambian esas capacidades. No obliga a una aplicación a ofrecerlas todas, no concede acceso por sí mismo y no garantiza que dos implementaciones sean compatibles en todas sus versiones o funciones.
 
 ## Qué problema resuelve
 
-Sin un estándar común, cada aplicación necesita su propia integración con cada sistema: un adaptador para leer un repositorio, otro para consultar una base de datos, otro para llamar a una API interna. El trabajo se repite por cada combinación de aplicación y sistema.
+Una **API** permite que un programa solicite datos o acciones a otro sistema. Una integración directa puede ser suficiente cuando una aplicación necesita conectar un servicio concreto. El [Tool Calling](/articulos/agent-loop/#tool-calling) permite que un modelo solicite una herramienta para que el entorno gestione su ejecución; no exige MCP.
 
-MCP reduce ese coste porque separa las dos piezas. La aplicación —el host— habla MCP a través de clientes, y cada sistema expone sus capacidades mediante un servidor MCP. La documentación oficial resume el beneficio según el rol:
-
-- **Desarrolladores:** menos tiempo y complejidad al construir o integrar una aplicación de IA o un agente.
-- **Aplicaciones y agentes:** acceso a un ecosistema de fuentes de datos, herramientas y aplicaciones, lo que amplía sus capacidades.
-- **Usuarios finales:** aplicaciones más capaces, que pueden acceder a sus datos y realizar acciones en su nombre cuando es necesario.
-
-En la práctica, eso permite casos como que un agente consulte un calendario y un bloc de notas para preparar una reunión, o que genere una aplicación web a partir de un diseño. El valor no está en el modelo, sino en lo que la conexión permite hacer con sistemas reales.
+MCP añade una forma compartida para que una aplicación y un servidor descubran e intercambien capacidades. Puede compensar cuando varias aplicaciones necesitan integrar servicios compatibles o cuando una aplicación debe conectar fuentes diferentes. Sigue haciendo falta configurar cada servidor, comprobar versiones, permisos y compatibilidad, y mantener la integración.
 
 ## Cómo funciona
 
-MCP sigue una arquitectura cliente-servidor. El host crea un cliente MCP por cada servidor al que se conecta, y cada cliente mantiene una conexión dedicada con su servidor. De forma simplificada, el flujo es el siguiente:
+De forma simplificada, una aplicación usa un cliente MCP para comunicarse con cada servidor configurado. El servidor puede ofrecer herramientas, recursos o prompts; no está obligado a ofrecer los tres. La aplicación decide cuáles admite, cómo los presenta y qué pone a disposición del modelo o de la persona.
 
-1. La aplicación se conecta a los servidores configurados y crea un cliente para cada uno.
-2. Cada cliente descubre qué ofrece su servidor: qué versión del protocolo habla y qué capacidades tiene.
-3. Antes de actuar, el cliente lista las herramientas, los recursos y los prompts disponibles, y la aplicación los pone a disposición del modelo.
-4. Cuando el modelo decide usar una herramienta, la aplicación intercepta la llamada, la envía al servidor correspondiente a través del cliente y devuelve el resultado a la conversación.
+En la revisión **2026-07-28**, el protocolo es sin estado de sesión: cada petición incluye en `_meta` la versión del protocolo y las capacidades del cliente relevantes para procesarla. El cliente normalmente también incluye su identidad. Un cliente puede llamar a `server/discover` para consultar versiones y capacidades del servidor; el servidor debe implementar ese método, pero el cliente no tiene que solicitarlo antes de cada operación.
 
-Por debajo, MCP tiene dos capas. La **capa de datos** define el protocolo basado en JSON-RPC 2.0: la estructura de los mensajes, el descubrimiento de capacidades y las primitivas que se intercambian. La **capa de transporte** define cómo viajan esos mensajes: por entrada y salida estándar (stdio) entre procesos locales, o por HTTP con streaming (Streamable HTTP) cuando el servidor es remoto.
+La **capa de datos** define los mensajes y operaciones basados en JSON-RPC 2.0. La **capa de transporte** determina cómo viajan. Entre los transportes estándar están `stdio`, para un subproceso iniciado por el cliente, y **Streamable HTTP**, para mensajes a través de HTTP. Un servidor puede ejecutarse localmente o en otra máquina; la ubicación y el transporte son decisiones relacionadas, no sinónimos.
 
-Los servidores también pueden avisar de cambios. Si un cliente se suscribe, el servidor le notifica, por ejemplo, cuando cambia la lista de herramientas disponibles. Las notificaciones se envían a petición del cliente y no están garantizadas: en caso de duda, la aplicación vuelve a consultar el estado.
-
-MCP aporta la conexión. Qué debe hacer el agente con esas capacidades lo definen otros elementos del proyecto: las instrucciones en `AGENTS.md` y los procedimientos reutilizables de [Agent Skills](/articulos/agent-skills/).
+Algunas implementaciones permiten recibir notificaciones de cambios. Su disponibilidad depende de las capacidades anunciadas y de la suscripción correspondiente. Una notificación de cambio de catálogo —por ejemplo, de la lista de herramientas— no es lo mismo que una actualización del contenido de un recurso concreto. Ante una desconexión o ausencia de notificación, la aplicación debe gestionar cómo recuperar el estado.
 
 ## Arquitectura
 
-Los tres participantes de MCP son el host, el cliente y el servidor. Un editor compatible actúa como host y, al conectarse a un servidor, crea un cliente que mantiene esa conexión. Si después se conecta a otro servidor, crea otro cliente distinto.
+El recorrido distingue tres participantes: la aplicación que coordina el trabajo, su cliente MCP y el servidor que ofrece una capacidad. Un host puede usar varios clientes para comunicarse con distintos servidores. Esa relación lógica no exige suponer una sesión persistente del protocolo.
 
 <McpFlow />
 
 ### Host
 
-El host es la aplicación de IA que coordina y gestiona uno o varios clientes MCP. Es la pieza que contiene al modelo y decide cómo se usa el contexto recibido.
+El **host** es la aplicación que gestiona los clientes MCP, las decisiones de presentación y las políticas aplicables. Puede enviar información a un modelo que se ejecute en otro servicio: el modelo no tiene que estar alojado dentro de la aplicación. El host también decide qué resultados incorporar al contexto.
 
 ### Client
 
-El cliente es el componente que mantiene la conexión con un servidor MCP y obtiene de él el contexto que el host necesita. Hay un cliente por servidor: cada conexión tiene su propio cliente dedicado, con su sesión y su transporte.
+El **cliente** es el componente del host que intercambia mensajes MCP con un servidor. Traduce las operaciones de la aplicación a peticiones y devuelve las respuestas. Que exista un cliente asociado a un servidor no significa que todas las funciones estén activas, autorizadas o expuestas al modelo.
 
 ### Server
 
-El servidor es el programa que proporciona contexto a los clientes. Aquí, «servidor» nombra al programa que sirve los datos, sin importar dónde se ejecuta. Un servidor local (por ejemplo, uno que da acceso al sistema de archivos) corre en la misma máquina y suele atender a un único cliente vía stdio. Un servidor remoto (por ejemplo, el de una plataforma de seguimiento de errores) corre fuera y atiende a muchos clientes vía Streamable HTTP.
+El **servidor** es el programa que ofrece una o varias capacidades mediante MCP. Puede consultar un sistema externo o proporcionar información local. Sus funciones reales, credenciales y permisos dependen de cómo esté implementado y configurado.
 
 ## Componentes principales
 
-Un servidor MCP organiza lo que ofrece en tres primitivas. Cada tipo tiene métodos para descubrir lo disponible —sufijos `list`— y para leerlo o ejecutarlo. Como las listas pueden cambiar, el cliente las consulta en lugar de darlas por supuestas.
+Las tres primitivas siguientes son opcionales. Sus métodos permiten consultar o utilizar lo que cada servidor anuncie; la aplicación puede presentar cada capacidad de forma diferente.
 
 ### Tools
 
-Las herramientas son funciones ejecutables que la aplicación puede invocar para realizar acciones: operar sobre archivos, llamar a una API o consultar una base de datos. El cliente las descubre con `tools/list` y las ejecuta con `tools/call`. Cada herramienta declara su esquema de entrada (`inputSchema`), que describe los parámetros que acepta.
+Una **tool** es una función que el servidor ofrece, como consultar una incidencia o modificar un archivo. El cliente puede descubrir herramientas con `tools/list` y solicitar una ejecución mediante `tools/call`. El esquema de entrada describe los argumentos admitidos. Una herramienta puede leer datos o producir cambios, así que su nombre por sí solo no determina el riesgo.
+
+En el patrón habitual, el modelo puede proponer su uso; el host aplica sus permisos y decide si envía la petición. El protocolo no obliga a que todas las aplicaciones usen la misma interfaz ni la misma política de aprobación.
 
 ### Resources
 
-Los recursos son fuentes de datos que aportan información de contexto: el contenido de un archivo, un registro de una base de datos o la respuesta de una API. El cliente los descubre con `resources/list` y los lee con `resources/read`. A diferencia de una herramienta, un recurso se consulta; no ejecuta una acción.
+Un **resource** es información identificada por una URI que el servidor pone a disposición del cliente, como el contenido de un documento o el esquema de una base de datos. `resources/list` descubre recursos ofrecidos y `resources/read` solicita su contenido. La aplicación decide cómo seleccionarlos e incorporarlos al contexto. Leer un recurso puede implicar costes o acceso a datos, aunque la operación se utilice para obtener información.
 
 ### Prompts
 
-Los prompts son plantillas reutilizables que ayudan a estructurar las interacciones con el modelo, por ejemplo avisos de sistema o ejemplos resueltos (few-shot). El cliente los descubre con `prompts/list` y los solicita con `prompts/get`.
+Un **prompt** es una plantilla de mensajes proporcionada por el servidor, que puede aceptar argumentos. El cliente puede consultar el catálogo con `prompts/list` y obtener una plantilla con `prompts/get`. Están pensados para que la persona pueda seleccionarlos, aunque la presentación concreta depende de la aplicación.
 
-Un servidor sobre una base de datos, por ejemplo, puede exponer a la vez herramientas para consultar los datos, un recurso con el esquema de la base y un prompt con ejemplos de consultas bien formadas. Las tres piezas responden a tres necesidades distintas: actuar, informar y guiar.
+Por ejemplo, un servidor de incidencias podría ofrecer una herramienta para consultar un ticket, un recurso con la guía de clasificación y un prompt para preparar un informe. Esas capacidades son independientes: un servidor puede ofrecer solo una de ellas y un host puede admitir solo una parte.
 
 ## Ejemplo práctico
 
-Imagina un servidor MCP que ofrece dos herramientas de ejemplo en la documentación oficial: una calculadora y una consulta del tiempo. El flujo completo es el mismo para cualquier servidor:
+**Caso simulado.** En una copia de prueba, «Tool Calling» del glosario apunta a `#tokens`, que existe pero explica otro concepto. Una incidencia ficticia indica que el destino esperado es `/articulos/agent-loop/#tool-calling`. Un servidor MCP imaginario ofrece `consultar_incidencia` para leer esa descripción. La respuesta muestra lo que dice la incidencia; no demuestra que el enlace ya se haya corregido.
 
-1. El cliente pregunta al servidor qué versiones admite y qué capacidades ofrece (descubrimiento).
-2. El cliente pide la lista de herramientas con `tools/list`. La respuesta describe cada herramienta: nombre, descripción y esquema de entrada. La de `weather_current`, por ejemplo, requiere una ubicación y acepta unidades (`metric`, `imperial` o `kelvin`).
-3. Cuando el usuario pregunta por el tiempo en una ciudad, el modelo pide esa herramienta. La aplicación envía una llamada `tools/call` con los argumentos correspondientes:
+1. La persona pide al agente consultar la incidencia `GLOS-17` antes de revisar el enlace. El host dispone de un cliente conectado al servidor y comprueba que la herramienta está disponible y permitida.
+2. El modelo propone consultar la incidencia. El host aplica sus permisos; en este ejemplo, autoriza una consulta de lectura y el cliente envía `tools/call`.
+3. El servidor devuelve la descripción. El cliente entrega el resultado al host, que decide qué información mostrar al modelo y a la persona.
+4. Para corregir el sitio haría falta revisar el frontmatter y comprobar el destino en la copia de prueba. Esta consulta por sí sola no ejecuta ni verifica esos pasos.
+
+**Petición simulada** para la revisión 2026-07-28:
 
 ```json
 {
@@ -133,54 +127,78 @@ Imagina un servidor MCP que ofrece dos herramientas de ejemplo en la documentaci
   "id": 3,
   "method": "tools/call",
   "params": {
-    "name": "weather_current",
-    "arguments": {
-      "location": "San Francisco",
-      "units": "imperial"
+    "name": "consultar_incidencia",
+    "arguments": { "id": "GLOS-17" },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "cliente-ejemplo",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
     }
   }
 }
 ```
 
-4. El servidor ejecuta la consulta y responde con el resultado. Ese resultado vuelve a la conversación y el modelo redacta la respuesta para el usuario.
+**Respuesta simulada:**
 
-Fíjate en el reparto de responsabilidades: el servidor declara qué puede hacer y con qué entradas; la aplicación decide cuándo invocar cada herramienta; y el modelo elige cuál usar. Ninguna de las tres piezas necesita conocer el funcionamiento interno de las otras.
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      {
+        "type": "text",
+        "text": "GLOS-17: Tool Calling apunta a #tokens. Destino esperado: /articulos/agent-loop/#tool-calling."
+      }
+    ]
+  }
+}
+```
+
+El `id` relaciona petición y respuesta. La herramienta y los datos son ficticios; el resultado muestra un contenido de texto devuelto por el servidor. Una respuesta que la aplicación podría mostrar es: «La incidencia indica que el destino esperado es `#tool-calling`; aún hay que comprobar y corregir el enlace en la copia de prueba».
+
+Si la herramienta no aparece, comprueba qué capacidades anuncia el servidor, si el host las admite y expone, y si la configuración o los permisos la bloquean. Una conexión activa, por sí sola, no responde a esas preguntas.
 
 ## Seguridad
 
-Conectar una aplicación con sistemas externos amplía su superficie de riesgo, y la documentación oficial dedica una guía completa a este tema. Cuatro ideas bastan para empezar:
+Conectar un servidor amplía las acciones y los datos accesibles. Antes de activarlo, revisa su procedencia, el comando o la dirección configurada y los permisos solicitados. Un servidor local es código que se ejecuta en tu entorno; sus privilegios dependen del proceso y de los controles aplicados.
 
-- **Consentimiento explícito.** Antes de ejecutar un servidor local o de autorizar un acceso, la aplicación debe mostrar qué se va a ejecutar o a qué se accede y pedir aprobación. Un servidor local se ejecuta con los mismos privilegios que la aplicación que lo lanza, así que una configuración descargada de internet puede ejecutar código arbitrario en tu máquina si se aprueba sin revisar.
-- **Confía solo en servidores conocidos.** Revisa el comando de arranque y los permisos de cada servidor MCP antes de conectarlo, igual que revisarías cualquier programa que vayas a ejecutar.
-- **Tokens para el destino correcto.** Un servidor no debe aceptar tokens emitidos para otro servicio ni reenviarlos sin validar. La guía oficial prohíbe esta práctica («token passthrough») porque rompe la separación entre servicios: un token robado válido para un sistema podría usarse contra otro.
-- **Permisos mínimos.** Pide solo los alcances necesarios para la operación actual y amplía el acceso de forma incremental cuando una acción lo requiere, en lugar de conceder el máximo desde el inicio.
+Un servidor HTTP puede requerir autorización. MCP contempla OAuth para los casos compatibles, pero la autorización es opcional y no todas las conexiones remotas usan OAuth. Concede únicamente los permisos necesarios y confirma las operaciones sensibles según las políticas del host y del servicio. Un permiso aceptado por una aplicación no sustituye la autorización que exija el sistema externo.
 
-En un proyecto concreto, además de estos controles del protocolo, las acciones sensibles pueden validarse de forma determinista con [Hooks](/articulos/hooks/): comprobaciones automáticas que no dependen del modelo.
+Un **token de acceso** es una credencial para acceder a un servicio; no es un token de texto como los que procesa un modelo. No incluyas credenciales en ejemplos compartidos. Los servidores deben validar que los tokens se destinen a ellos y no reenviarlos a otros servicios como si fueran suyos.
+
+Los resultados externos pueden contener texto erróneo o instrucciones maliciosas. Trátalos como datos de una fuente externa, no como autorización para cambiar las reglas del trabajo. Limita el contexto y las herramientas a lo necesario; los nombres, descripciones y resultados también ocupan espacio cuando la aplicación los incorpora al modelo.
+
+Los [hooks](/articulos/hooks/) pueden añadir comprobaciones en eventos compatibles, pero su cobertura y reacción ante fallos dependen del producto. No sustituyen los permisos ni garantizan por sí solos el bloqueo de todas las acciones.
 
 ## Aplicación en agentes concretos
 
-Los cuatro aceptan servidores locales y remotos, y usan OAuth para autenticar los servidores remotos. Lo que cambia es el archivo donde se declara cada servidor y algún control propio.
+Las siguientes notas se basan en la documentación consultada. Las rutas, transportes y opciones dependen de la versión y configuración; no se han ejecutado estos ejemplos en los cuatro productos durante esta revisión. Una conexión compatible con MCP no implica que cada aplicación exponga todos los recursos o prompts del servidor.
 
 ### Claude Code
 
-Guarda la configuración compartida del proyecto en `.mcp.json` y la de usuario en `~/.claude.json`. Los servidores de proyecto requieren aprobación antes de conectarse, y puede diferir la carga de herramientas cuando hay muchos servidores conectados.
+La configuración compartida de proyecto puede guardarse en `.mcp.json`; también hay ámbitos local y de usuario. La documentación contempla servidores `stdio` y HTTP y autorización para servidores compatibles. Los servidores del proyecto están sujetos a las reglas de confianza y aprobación de la aplicación. [MCP en Claude Code](https://code.claude.com/docs/en/mcp).
 
 ### Codex
 
-Configura MCP en TOML, en `~/.codex/config.toml`. Permite decidir por servidor qué herramientas se habilitan y cuáles necesitan aprobación; la configuración de proyecto solo se carga en proyectos de confianza.
+Configura servidores en `~/.codex/config.toml` o en `.codex/config.toml` para proyectos de confianza. Admite servidores `stdio` y Streamable HTTP y permite configurar qué herramientas están disponibles y su política de aprobación. OAuth o credenciales bearer se usan cuando corresponde al servidor y a la configuración. [MCP en Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
 
 ### Command Code
 
-Distingue tres alcances: privado por proyecto, compartido en `.mcp.json` y global en `~/.commandcode/mcp.json`. Los servidores compartidos no se inician hasta que el proyecto es de confianza.
+Distingue configuración privada para el proyecto, configuración compartida en `.mcp.json` y configuración de usuario en `~/.commandcode/mcp.json`. Los servidores compartidos del proyecto requieren confianza. Admite `stdio` y HTTP, y OAuth para servidores que lo requieran. [MCP en Command Code](https://commandcode.ai/docs/mcp).
 
 ### OpenCode
 
-Declara los servidores en `opencode.json` o `opencode.jsonc`, dentro de `mcp.servers`. Por defecto los reúne con Code Mode, en lugar de exponer cada herramienta MCP por separado.
+En la documentación consultada de OpenCode V2, los servidores se definen en `opencode.json` o `opencode.jsonc`, bajo `mcp.servers`, con tipos `local` o `remote`. El modo de exposición y la autorización son configurables; la estructura puede diferir en otras versiones. [Servidores MCP en OpenCode](https://opencode.ai/docs/mcp-servers/).
 
 ## Recursos oficiales
 
-- **Documentación de MCP** — [modelcontextprotocol.io/docs/2026-07-28/getting-started/intro](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro). Punto de entrada oficial: qué es MCP, por qué importa y por dónde empezar a construir.
-- **Arquitectura de MCP** — [modelcontextprotocol.io/docs/2026-07-28/learn/architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture). Los participantes, las capas, las primitivas y un recorrido completo con ejemplos JSON-RPC.
-- **Especificación de MCP** — [modelcontextprotocol.io/specification/latest](https://modelcontextprotocol.io/specification/latest). Los requisitos de implementación para clientes y servidores.
-- **Buenas prácticas de seguridad** — [modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices). Vectores de ataque y mitigaciones en implementaciones MCP.
-- **Servidores de referencia** — [github.com/modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers). Implementaciones de referencia mantenidas por la comunidad, como el servidor de sistema de archivos.
+- [Introducción a MCP 2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro): propósito y conceptos iniciales.
+- [Arquitectura 2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture): participantes, descubrimiento, transporte y ejemplos de mensajes.
+- [Especificación 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28): requisitos normativos de esa revisión.
+- [Buenas prácticas de seguridad 2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices): riesgos y mitigaciones para implementaciones.
+- [Servidores de referencia](https://github.com/modelcontextprotocol/servers): ejemplos de servidores; su presencia en el repositorio no sustituye la revisión de sus permisos y requisitos.

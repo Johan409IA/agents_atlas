@@ -5,22 +5,17 @@ const steps = [
   {
     number: '01',
     title: 'Host',
-    detail: 'La aplicación de IA que contiene el modelo.',
+    detail: 'La aplicación decide qué capacidad usar y aplica sus permisos.',
   },
   {
     number: '02',
     title: 'Cliente MCP',
-    detail: 'Un cliente por servidor; mantiene la sesión.',
+    detail: 'Envía la petición y recibe la respuesta del servidor.',
   },
   {
     number: '03',
     title: 'Servidor MCP',
-    detail: 'Expone el contexto del sistema externo.',
-  },
-  {
-    number: '04',
-    title: 'Herramienta',
-    detail: 'Tools, recursos y prompts: p. ej., una llamada tools/call.',
+    detail: 'Ofrece la herramienta y devuelve el resultado solicitado.',
   },
 ];
 ---
@@ -34,10 +29,7 @@ const steps = [
   <div class="mt-5 flex flex-col gap-3 lg:flex-row lg:items-stretch">
     {steps.map((step, index) => (
       <>
-        <div
-          class="mcp-node flex-1 rounded-card border border-outline-variant bg-surface p-4"
-          style={`--i:${index}`}
-        >
+        <div class="flex-1 rounded-card border border-outline-variant bg-surface p-4">
           <div class="font-mono text-mono-sm text-primary">{step.number}</div>
           <div class="mt-2 text-title-md text-on-surface">{step.title}</div>
           <div class="mt-1.5 text-body-sm text-on-surface-variant">{step.detail}</div>
@@ -56,22 +48,23 @@ const steps = [
     ))}
   </div>
 
-  <div class="relative mt-6 hidden h-6 items-center lg:flex" aria-hidden="true">
-    <span class="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 bg-outline-variant" />
-    <span class="mcp-dot absolute top-1/2 size-3 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_0_4px_rgb(102_139_190/0.22)]" />
-    <span class="absolute left-0 font-mono text-mono-sm text-on-surface-variant">Petición</span>
-    <span class="absolute right-0 font-mono text-mono-sm text-on-surface-variant">Respuesta</span>
+  <div class="mt-5 rounded-card border border-outline-variant bg-surface px-4 py-3">
+    <span class="font-mono text-mono-sm text-primary">Petición</span>
+    <p class="mt-1 text-body-sm text-on-surface-variant">
+      Host → cliente → servidor: consulta una herramienta autorizada.
+    </p>
   </div>
 
-  <div class="mcp-return mt-4 flex items-center gap-3 rounded-card border border-primary-container bg-surface px-4 py-3">
+  <div class="mt-3 flex items-center gap-3 rounded-card border border-primary-container bg-surface px-4 py-3">
     <Icon name="material-symbols:undo" class="size-5 shrink-0 text-primary" aria-hidden="true" />
     <span class="text-body-sm text-on-surface-variant">
-      <span class="font-medium text-on-surface">El resultado regresa por el cliente</span> hasta el
-      host, y el modelo redacta la respuesta con él.
+      <span class="font-medium text-on-surface">Respuesta:</span> servidor → cliente → host. La
+      aplicación decide cómo presentar el resultado o incorporarlo al contexto del modelo.
     </span>
   </div>
 
   <figcaption class="mt-4 text-body-sm text-on-surface-variant">
-    Cada host crea un cliente por servidor: la conexión es dedicada y su sesión es propia.
+    Es un recorrido ilustrativo. La relación cliente-servidor no exige una sesión persistente; las
+    capacidades y permisos disponibles dependen de la configuración.
   </figcaption>
 </figure>

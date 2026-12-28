@@ -1,9 +1,9 @@
 ---
 title: 'Hooks'
-description: 'Disparadores deterministas que ejecutan validaciones automáticas cuando ocurren eventos en la ejecución del agente.'
+description: 'Cómo responder a eventos del agente con automatizaciones y comprobaciones configuradas.'
 category: 'integraciones'
 level: 'intermedio'
-lastReviewed: '2026-12-21'
+lastReviewed: '2026-12-27'
 relatedArticles:
   - 'mcp'
   - 'harness-engineering'
@@ -13,115 +13,117 @@ keywords:
   - 'automatización'
 glossary:
   - term: 'Hook'
-    definition: 'Acción automática que se ejecuta en un momento concreto de la ejecución del agente, sin depender del modelo.'
+    definition: 'Mecanismo que ejecuta un manejador configurado cuando ocurre un evento compatible durante la ejecución del agente.'
     sectionId: 'que-son-los-hooks'
   - term: 'Event Trigger'
-    definition: 'Evento del entorno o del agente —como terminar una edición— que activa un hook.'
+    definition: 'Evento que puede activar un hook, sujeto a los filtros y a la configuración del entorno.'
     sectionId: 'eventos-y-disparadores'
     aliases:
       - 'disparador'
   - term: 'Validación determinista'
-    definition: 'Comprobación automática que se ejecuta siempre igual ante un evento, sin intervención del modelo.'
+    definition: 'Comprobación que produce el mismo resultado para las mismas entradas y condiciones de ejecución.'
     sectionId: 'validacion-determinista'
 ---
 
+import HookGate from '../../components/HookGate.astro';
+
 ## Qué son los Hooks
 
-Un hook es un manejador definido por el usuario que se ejecuta en un punto concreto del ciclo de vida del agente: justo antes de enviar un prompt, de llamar a una herramienta o de compactar la memoria. Recibe datos estructurados sobre lo que está a punto de ocurrir y puede observarlo, registrarlo, modificarlo o bloquearlo antes de que suceda.
+Un agente va a modificar un archivo del glosario. Antes de la edición, el entorno puede ejecutar una comprobación de la ruta; después, puede lanzar un formateador. Cada acción ocurre en un momento distinto y sirve para una decisión distinta.
 
-La clave está en el lugar donde se sienta: dentro del bucle del agente, entre su decisión y la ejecución. Un hook ve el comando exacto antes de que corra, los argumentos de una llamada a herramienta y el contexto completo de la sesión —identificador, directorio de trabajo, modelo— sin necesidad de proxy ni certificados. Los agentes de programación modernos ya exponen hooks. El manejador puede ser un script, un endpoint HTTP, una herramienta MCP o un pequeño prompt a otro modelo.
+Un **hook** conecta un evento del ciclo de ejecución con un **manejador** configurado: código o alguna otra acción admitida por el producto. Según el evento y la implementación, el manejador puede registrar información, añadir contexto, ejecutar una comprobación o devolver una decisión que el entorno interprete antes de continuar.
 
-Un hook no sustituye a otros controles. La identidad y los permisos definen a qué puede acceder el agente en total; un gateway intercepta el tráfico que sale hacia el exterior. El hook actúa dentro de ese perímetro, sobre una acción concreta que el agente ya está autorizado a hacer: detiene, modifica o redirige esa llamada específica. Las tres capas cubren fallos distintos.
+Un hook no es necesariamente una validación: también puede automatizar una tarea o producir un aviso. Su ejecución, los datos que recibe y el efecto de su respuesta dependen del producto, de la versión y de la configuración. Los permisos y controles del entorno siguen limitando las acciones del agente.
 
 ## Eventos y disparadores
 
-Un **disparador** (event trigger) es el evento del ciclo que pone en marcha el hook: que el usuario envíe un prompt, que el agente vaya a usar una herramienta, que la herramienta devuelva un resultado o que la sesión termine. La mayoría de plataformas expone decenas de eventos, pero cuatro cubren casi todo el control práctico:
+Un **evento** es un punto del ciclo que la aplicación hace observable. Un **disparador** es ese evento cuando activa un hook configurado. Algunos ejemplos son:
 
-- **Al enviar el prompt** (`UserPromptSubmit` y equivalentes): el punto de entrada. Ahí se pueden detectar secretos pegados en el prompt, redactar datos sensibles antes de que lleguen al modelo o inyectar contexto adicional.
-- **Antes de la herramienta** (`PreToolUse`): el punto de salida. El hook ve el nombre de la herramienta y sus argumentos antes de ejecutarla; es donde vive casi toda la aplicación de políticas en tiempo real.
-- **Después de la herramienta** (`PostToolUse`): inspecciona lo que la herramienta devolvió. Sirve, por ejemplo, para detectar que el resultado de un comando contiene secretos que el agente no debería seguir usando.
-- **Al terminar** (`SessionEnd` o `stop`): captura la transcripción completa para auditoría posterior.
+- **Antes de usar una herramienta:** el entorno puede consultar un manejador antes de ejecutar una llamada compatible.
+- **Después de una herramienta:** puede examinar el resultado o iniciar una tarea posterior, como formatear un archivo editado.
+- **Al enviar una petición:** puede registrar o revisar los datos que el producto entregue para ese evento.
+- **Al terminar un turno o una sesión:** puede ejecutar tareas de cierre o comprobación. El fin de un turno no equivale necesariamente al cierre de toda la sesión.
 
-Los hooks se acotan con filtros: un matcher puede limitar el hook a una herramienta concreta, y una condición adicional a un patrón de comando, para no ejecutar el manejador en cada evento. Varios hooks pueden registrarse sobre el mismo evento y componerse —un detector rápido de secretos, un clasificador más lento y un registrador de telemetría conviven sin conocerse entre sí—.
+Los nombres y la disponibilidad de estos eventos varían. Un **filtro** o _matcher_, cuando existe, limita qué eventos activan el manejador; por ejemplo, puede seleccionar una herramienta concreta. Si una llamada no pasa por el evento vigilado o no coincide con el filtro, esa comprobación no la cubre.
 
 ## Flujo de ejecución
 
-El modelo de configuración es compartido entre proveedores: un archivo JSON en una ruta conocida enumera los eventos, los filtros opcionales y el manejador a ejecutar. Cuando el evento encaja en los filtros, el agente invoca el manejador pasándole el evento como JSON; el manejador responde con una decisión en JSON: permitir, denegar, modificar la entrada o inyectar contexto. Si el evento no encaja, el hook no se ejecuta y la acción continúa sin cambios.
+Una forma de seguir un hook es separar cinco piezas:
 
-Hay cuatro tipos de manejador, con el mismo contrato de entrada y salida. Los **scripts** locales son los más rápidos y funcionan sin red. Un endpoint **HTTP** centraliza la lógica en un servicio común. Una **herramienta MCP** reutiliza un servidor ya conectado. Un **prompt** a otro modelo permite expresar criterios difusos («¿este comando parece destructivo?») sin escribir código, a cambio de coste y latencia. El patrón habitual combina ambos mundos: comprobaciones deterministas y baratas en local —una expresión regular que busca secretos, una lista de comandos prohibidos— y el resto como evento estructurado hacia un backend central para análisis más lentos.
+1. **Evento:** ocurre un punto del ciclo compatible con el producto.
+2. **Filtro:** la configuración decide si ese evento corresponde al manejador.
+3. **Manejador:** el entorno ejecuta el código o mecanismo configurado y le proporciona los datos que admite ese evento.
+4. **Resultado:** el manejador termina, devuelve información o produce un error.
+5. **Continuación:** el entorno interpreta ese resultado según las reglas del evento y sigue, detiene o modifica el flujo si esa implementación lo permite.
 
-Una propiedad define el diseño: los hooks **fallan abiertos**. Si el script da error, la red falla o el evaluador agota el tiempo, el agente continúa su trabajo. Es una decisión deliberada de los proveedores —una visibilidad que rompe al agente acaba desactivándose—, pero tiene una consecuencia honesta: un hook no es una garantía absoluta, es un control más dentro de una estrategia con permisos bien acotados y supervisión.
+Algunas herramientas ejecutan un comando y le entregan datos por entrada estándar; otras ofrecen callbacks de un plugin o manejadores de otro tipo. Los campos, códigos de salida y decisiones admitidas no forman un contrato universal: consulta la documentación del producto y del evento antes de escribir una configuración.
+
+Un manejador **síncrono** termina antes de que el flujo que lo espera continúe. Uno **asíncrono** puede dejar que el trabajo siga mientras realiza su tarea. Un resultado que llega después de que una acción comience no puede impedirla retroactivamente. Para una decisión previa, comprueba que el evento espere el resultado y que la implementación permita denegar esa acción.
+
+También hay que decidir qué sucede si el manejador falla o agota el tiempo: según el producto, el evento y la configuración, la acción puede continuar o bloquearse. Un error no equivale a una denegación válida. Comprueba la política efectiva, los avisos y las rutas cubiertas antes de confiar en ella.
 
 ## Validación determinista
 
-Aquí está la distinción más importante de todo el artículo: un hook **antes** de la acción puede cambiar el resultado —denegar, modificar o retener la acción para aprobación—, mientras que un hook **después** solo puede registrar lo que ya ha ocurrido. Todo lo que nunca debe suceder tiene que interceptarse en el punto anterior a la ejecución; registrarlo después es evidencia para auditar, no un control.
+Una **validación determinista** produce el mismo resultado si recibe las mismas entradas bajo las mismas condiciones. Por ejemplo, una comprobación de rutas puede comparar un destino resuelto con un directorio permitido. Que esa comprobación se invoque mediante un hook no garantiza que cubra todas las herramientas, ni que sus entradas o el entorno sean siempre iguales.
 
-La validación determinista es justo eso: una comprobación automática que se ejecuta siempre igual ante un evento, sin depender del criterio del modelo. La diferencia con una instrucción en texto es total. Una instrucción en `AGENTS.md` dice «escribe solo en `tests/`»: ayuda, pero si el agente se confunde o se lo piden en el chat, puede saltársela. Un hook que se ejecuta antes de cada edición y bloquea las rutas fuera de `tests/` no negocia: la acción simplemente no ocurre. Por eso las comprobaciones críticas —comandos destructivos, escritura fuera de zona, credenciales en el código— pertenecen a hooks, y las preferencias generales pueden quedarse como instrucciones.
+Un manejador que consulta a un modelo puede aportar juicio sobre una situación, pero su resultado no es necesariamente determinista. La ejecución automática de un hook y la naturaleza determinista de la comprobación son propiedades distintas.
 
-Tampoco conviene sobrevenderlos. Un hook que se dispara según lo que el modelo decidió es tan fiable como el contexto que produjo esa decisión, y una inyección de prompt puede intentar que el agente ni siquiera invoque la acción vigilada. La postura madura es usar los hooks como una capa —la de aplicación inmediata y consistente de una política ya decidida— junto a credenciales bien acotadas y, cuando hace falta, puntos de control humanos en las acciones irreversibles.
+Una comprobación anterior a una acción puede rechazar una llamada **si** el evento la intercepta y el producto respeta esa decisión. Una comprobación posterior puede detectar o señalar un problema y pedir corrección, pero la acción original ya ocurrió. Para límites importantes, combina las validaciones adecuadas con permisos, aislamiento y supervisión; no uses un hook como única frontera de seguridad.
 
 ## Casos de uso
 
-Los usos reales se agrupan en cuatro buckets:
+- **Antes de editar:** revisar si la ruta solicitada está dentro de la zona de trabajo autorizada.
+- **Después de editar:** ejecutar un formateador sobre el archivo cambiado, si el producto proporciona el evento y los datos necesarios.
+- **Durante el trabajo:** recoger una señal o aportar contexto para una tarea, dentro de los límites del evento.
+- **Al terminar un turno:** ejecutar una comprobación y devolver observaciones si la implementación admite ese flujo.
 
-- **Aplicación de políticas en tiempo real:** bloquear comandos destructivos antes de que se ejecuten, denegar escrituras en bases de datos de producción, quitar secretos de los prompts o impedir commits con credenciales incrustadas.
-- **Observabilidad y auditoría:** registrar cada prompt, llamada a herramienta y respuesta en un almacén central consultable, con el uso de tokens desglosado por equipo o por flujo.
-- **Seguridad del código:** ejecutar herramientas de análisis de seguridad sobre cada archivo editado o cada instalación de paquetes, devolviendo al agente retroalimentación estructurada inmediata para que regenere el código en el mismo turno.
-- **Automatización del flujo:** formatear cada archivo al editarlo, inyectar el estado de git al inicio de la sesión, relanzar una comprobación si las pruebas fallan al terminar o avisar cuando una tarea larga concluye.
+Registra solo los datos necesarios. Los eventos y salidas pueden contener rutas, fragmentos de código o información sensible; revisa dónde se guardan, quién puede verlos y durante cuánto tiempo. Antes de instalar un hook externo, inspecciona su procedencia, el código que ejecuta, sus dependencias y los permisos que recibe.
 
 ## Ejemplo de un hook
 
-Un ejemplo habitual bloquea el comando `rm -rf` antes de que se ejecute. Primero, la configuración registra el manejador solo para la herramienta de shell:
+**Simulación en una copia de prueba.** Una persona autoriza al agente a corregir la entrada de «Tool Calling» en `src/content/articles/agent-loop.mdx`. En esa copia, el destino apunta a `#tokens` y debería apuntar a `#tool-calling`. El ejemplo describe una política supuesta; no es una configuración lista para copiar ni una ejecución real.
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "shell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "./hooks/block-rm.sh"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+La aplicación de prueba tiene un hook síncrono **antes de editar** que recibe la ruta de una herramienta de edición cubierta por el filtro. Su política permite editar archivos dentro de `src/content/articles/` en la copia de prueba. La ruta se interpreta y normaliza respecto a la raíz configurada antes de compararla; una implementación real debe contemplar rutas absolutas, `..`, enlaces simbólicos, diferencias de sistema operativo y acceso por otras herramientas. Los permisos del entorno son un control separado.
 
-El script lee el evento JSON de la entrada estándar, busca el comando y, si coincide, responde con la decisión de denegar:
+<div className="overflow-x-auto" role="region" aria-label="Escenarios simulados del hook" tabIndex="0">
 
-```bash
-#!/bin/bash
-COMMAND=$(jq -r '.command')
-if echo "$COMMAND" | grep -q 'rm -rf'; then
-  jq -n '{
-    decision: "deny",
-    reason: "Comando destructivo bloqueado"
-  }'
-fi
-```
+| Situación simulada                                                                                       | Resultado del manejador                        | Continuación en este entorno ficticio                                                                     |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| La edición solicita `src/content/articles/agent-loop.mdx` y la persona ya concedió el permiso necesario. | La ruta coincide con el ámbito de la política. | La aplicación permite continuar con esa edición cubierta.                                                 |
+| La edición solicita una ruta fuera de `src/content/articles/`.                                           | El manejador devuelve una denegación válida.   | La aplicación rechaza esa llamada antes de editar.                                                        |
+| El manejador falla antes de emitir una decisión.                                                         | No hay decisión válida.                        | En este ejemplo se ha configurado bloquear ante el fallo; otro producto o configuración podría continuar. |
 
-Si el evento no encaja en el matcher o en la condición, el hook no se ejecuta y la herramienta continúa. Si encaja, el agente recibe la decisión de denegación antes de tocar nada. Los nombres de los eventos y de los campos varían entre agentes, pero el contrato es el mismo: evento estructurado entrante, decisión estructurada saliente.
+</div>
+
+En el primer caso, después de la edición, un hook **posterior** puede ejecutar un formateador sobre el archivo cambiado. Si el formateador falla, el informe debe indicarlo: la edición ya ocurrió y el fallo no la deshace automáticamente. El agente aún debe comprobar que `#tool-calling` existe y que la sección corresponde al término; el formateo por sí solo no verifica esa relación.
+
+Esta simulación presupone que las llamadas atraviesan los eventos configurados y que los filtros y la política de fallo funcionan como se indica. Para proteger el directorio fuera de la simulación también hacen falta permisos y aislamiento adecuados. Las rutas, eventos y contratos concretos deben probarse en el producto elegido.
+
+<HookGate />
 
 ## Aplicación en agentes concretos
 
-Claude Code, Codex y Command Code configuran sus hooks en archivos (JSON, o JSON y TOML en Codex); OpenCode los registra desde plugins escritos en TypeScript. Donde más difieren es en los tipos de manejador que cada uno admite.
+Estas notas resumen la documentación consultada; los eventos, ámbitos, contratos y cobertura dependen de la versión y configuración. No se han probado ejemplos ejecutables para los cuatro productos en esta revisión.
 
 ### Claude Code
 
-Configura sus hooks en `settings.json`. Es el de mayor variedad de manejadores: además de scripts, admite endpoints HTTP, herramientas MCP, un prompt a otro modelo y un subagente evaluador experimental.
+Configura hooks en archivos de ajustes, incluidos ámbitos de usuario y proyecto. Ofrece eventos como `PreToolUse`, `PostToolUse`, `Stop` y `SessionEnd`, y admite distintos tipos de manejador según el evento y la versión. En versiones compatibles, `onFailure` puede configurar el efecto del fallo de ciertos manejadores; hay excepciones por evento y entorno. [Referencia de hooks](https://code.claude.com/docs/en/hooks).
 
 ### Codex
 
-Configura sus hooks en `hooks.json` o en `config.toml`. Sus manejadores documentados son los comandos y las herramientas MCP; los hooks definidos en el proyecto necesitan revisión y confianza antes de ejecutarse.
+Admite configuración en `hooks.json` o `config.toml`, con manejadores de comando o herramientas MCP en los ámbitos documentados. Los hooks no administrados requieren revisión y confianza. `PreToolUse` puede interceptar llamadas compatibles, pero hay rutas que no lo atraviesan: no es una frontera completa. [Hooks de Codex](https://learn.chatgpt.com/docs/hooks).
 
 ### Command Code
 
-Configura sus hooks en `settings.json`, con scripts en `.commandcode/hooks/`. Solo ofrece cuatro eventos —antes y después de una herramienta, al terminar el turno y al iniciar la sesión— y manejadores de tipo comando; para otros puntos del ciclo recomienda sus Mods.
+Documenta manejadores de comando en `settings.json` y eventos como `PreToolUse`, `PostToolUse`, `Stop` y `SessionStart`. La interpretación del resultado depende del evento: por ejemplo, un bloqueo previo puede omitir una herramienta, mientras que después la herramienta ya se ejecutó. `Stop` corresponde al fin de turno descrito por ese producto. [Hooks de Command Code](https://commandcode.ai/docs/hooks).
 
 ### OpenCode
 
-No usa scripts configurados en un archivo de hooks. Sus plugins, en `.opencode/plugins/`, registran hooks que pueden interceptar prompts, contexto, decisiones de permisos y llamadas a herramientas.
+En la API de plugins de servidor documentada para OpenCode V2, `execute.before` permite inspeccionar o sustituir entradas de herramientas y `execute.after` observar resultados o errores. El mecanismo usa callbacks de plugin, no el mismo contrato de un comando por entrada y salida estándar. La compatibilidad y el efecto concreto deben revisarse para la versión elegida. [API de plugins de servidor](https://opencode.ai/docs/build/plugins/server/).
+
+## Fuentes
+
+- [Claude Code: referencia de hooks](https://code.claude.com/docs/en/hooks): eventos, manejadores y comportamiento ante fallos.
+- [Codex: hooks](https://learn.chatgpt.com/docs/hooks): configuración, confianza y cobertura.
+- [Command Code: hooks](https://commandcode.ai/docs/hooks): eventos y resultados de los manejadores.
+- [OpenCode: API de plugins de servidor](https://opencode.ai/docs/build/plugins/server/): callbacks de herramientas de la versión documentada.

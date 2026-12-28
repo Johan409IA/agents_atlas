@@ -1,9 +1,9 @@
 ---
 title: 'Agent Loop'
-description: 'Cómo funciona el bucle de un agente: observar, decidir, actuar y revisar hasta cumplir la tarea.'
+description: 'Cómo un agente observa resultados, decide acciones y comprueba su trabajo dentro de los límites de su entorno.'
 category: 'fundamentos'
 level: 'inicial'
-lastReviewed: '2026-12-21'
+lastReviewed: '2026-12-27'
 relatedArticles:
   - 'ai-agents'
   - 'mcp'
@@ -12,23 +12,23 @@ keywords:
   - 'loop'
 glossary:
   - term: 'Agent Loop'
-    definition: 'Secuencia repetida de observación, decisión, acción y revisión con la que un agente ejecuta una tarea paso a paso.'
+    definition: 'Ciclo en el que un agente usa observaciones para decidir acciones y evaluar sus resultados hasta detenerse.'
     sectionId: 'que-es-el-agent-loop'
     aliases:
       - 'bucle del agente'
   - term: 'Token'
-    definition: 'Unidad mínima de texto que el modelo procesa: una palabra puede ser uno o varios tokens, y de ellos dependen el coste y el límite de contexto.'
+    definition: 'Unidad en que un modelo representa información; su recuento depende del contenido y del tokenizador.'
     sectionId: 'tokens'
     aliases:
       - 'tokens'
       - 'tokenización'
   - term: 'Context Window'
-    definition: 'Cantidad de texto que el modelo puede tener en cuenta a la vez; limita lo que el agente recuerda en cada paso.'
+    definition: 'Límite de información que un modelo puede procesar en una petición, según las reglas de su implementación.'
     sectionId: 'context-window'
     aliases:
       - 'ventana de contexto'
   - term: 'Tool Calling'
-    definition: 'Mecanismo por el que el modelo solicita ejecutar una herramienta y recibe su resultado para continuar.'
+    definition: 'Mecanismo por el que un modelo solicita una herramienta y recibe su resultado para continuar.'
     sectionId: 'tool-calling'
     aliases:
       - 'llamada a herramientas'
@@ -42,88 +42,97 @@ import TurnTrace from '../../components/TurnTrace.astro';
 
 ## Qué es el Agent Loop
 
-El Agent Loop es el ciclo de ejecución central de un agente autónomo. En una llamada única de pregunta y respuesta, la salida es el final del camino. En un bucle, la salida se convierte en la entrada de la siguiente decisión: el agente evalúa el estado, elige una acción, la ejecuta, observa el resultado y repite hasta que la tarea está terminada o se alcanza un límite. Por eso también se le llama bucle de retroalimentación.
+Una persona pide corregir un enlace del glosario. Para hacerlo, un agente puede comprobar el destino, buscar dónde se define, modificarlo y volver a verificarlo. Cada resultado influye en lo que decide hacer después.
 
-Eso es lo que separa a un agente de un simple chat —puedes ver la comparación en [Agentes de IA](/articulos/ai-agents/)—: una respuesta no termina el trabajo, solo alimenta el siguiente paso. El agente no sabe de antemano cuántas vueltas tomará una tarea, así que el bucle continúa hasta que se cumple una condición de parada o se agota un límite.
+El **Agent Loop** es ese ciclo de observación, decisión, acción y revisión. El modelo propone cómo continuar; el entorno de ejecución, o _runtime_, coordina las llamadas, aplica permisos y puede ejecutar herramientas. El proceso termina cuando se alcanza una condición de parada, aunque eso no garantiza que la tarea esté resuelta. [Agentes de IA](/articulos/ai-agents/) explica las piezas que participan.
 
-Cada vuelta completa es un **turno**. Una pregunta sencilla, como «qué archivos hay aquí», puede resolverse en dos o tres turnos. Una tarea compleja, como refactorizar un módulo y actualizar sus pruebas, puede encadenar decenas de llamadas a herramientas en muchos turnos, ajustando la estrategia tras cada resultado.
+Una **llamada al modelo** produce una respuesta a partir del contexto recibido. Esa respuesta puede incluir texto o solicitudes de herramientas. Una **llamada a una herramienta** solicita una acción concreta y sus argumentos. Un **mensaje** es una unidad de comunicación de la conversación. Para explicar el ciclo hablaremos de **iteración** como un paso de decisión y revisión; el significado de «turno» y su conteo dependen del runtime. Una respuesta puede solicitar varias herramientas y una tarea puede necesitar varias llamadas al modelo.
 
 <LoopDiagram />
 
 ## El bucle paso a paso
 
-En una sesión de agente, el ciclo puede describirse en cinco momentos: recibir la petición, evaluar y responder, ejecutar herramientas, repetir, y devolver el resultado final. Traducido al esquema de cuatro verbos:
-
 ### Observar
 
-El agente recibe la petición junto con el prompt del sistema, las definiciones de las herramientas disponibles y el historial de la conversación. Después de cada acción, el resultado de la herramienta vuelve al agente como nueva observación: el contenido de un archivo leído, la salida de un comando o un mensaje de error. Esa observación es la base de la siguiente decisión.
+El agente recibe la petición y la información que el runtime incorpora a cada llamada: instrucciones, mensajes pertinentes, herramientas disponibles y resultados anteriores. El resultado de una herramienta puede ser el contenido de un archivo, un error o una denegación.
 
 ### Decidir
 
-El modelo evalúa el estado actual —qué se pidió, qué se ha hecho y qué devolvió el entorno— y decide cómo seguir. En cada turno puede responder solo con texto, pedir una o varias herramientas, o hacer ambas cosas. Normalmente el modelo propone la acción y el entorno de ejecución la lleva a cabo dentro de los permisos concedidos.
+El modelo interpreta esa información y propone una respuesta o una acción. Puede pedir más datos, solicitar una o varias herramientas o informar del resultado. La decisión se basa en la información disponible y puede ser incorrecta.
 
 ### Actuar
 
-Las herramientas ejecutadas convierten la decisión en acción real: leer archivos, editar código, ejecutar comandos, buscar en el código o llamar a servicios externos. Las herramientas de solo lectura pueden ejecutarse en paralelo; las que modifican estado se ejecutan en secuencia para evitar conflictos. Sin herramientas, el modelo solo puede responder con texto: no puede leer el proyecto ni comprobar nada.
+Cuando se solicita una herramienta, el runtime interpreta la solicitud, comprueba los permisos aplicables y ejecuta o deniega la acción. Según la implementación y las dependencias entre acciones, algunas llamadas pueden ejecutarse en paralelo y otras necesitan un orden. El modelo no lee ni modifica archivos por sí mismo: necesita acceso a la herramienta correspondiente.
 
 ### Revisar
 
-El resultado de cada acción se incorpora al contexto y el agente revisa si ha avanzado. Un ejemplo completo: ante «corrige las pruebas que fallan en `auth.ts`», el agente ejecuta primero la suite de pruebas y ve tres fallos (turno 1), lee el módulo y sus pruebas (turno 2) y edita el archivo antes de repetir las pruebas (turno 3). Al pasar todo, produce un último turno solo con texto —«corregido, las tres pruebas pasan»— y el bucle termina. Cuatro turnos: tres con herramientas y uno final de texto.
+El runtime devuelve el resultado al modelo para que decida si debe continuar. Un error puede requerir una estrategia distinta; una salida aparentemente correcta puede necesitar otra comprobación. El agente debería distinguir lo que observó de lo que supone.
+
+**Ejemplo simulado: un enlace a la sección equivocada.** En una copia de prueba, «Tool Calling» apunta a `/articulos/agent-loop/#tokens`. El ancla existe, pero explica otro concepto. La tarea consiste en dirigir el término a `/articulos/agent-loop/#tool-calling`.
+
+1. **Observar:** el agente comprueba el enlace y encuentra la sección «Tokens». La existencia del ancla no demuestra que sea el destino correcto.
+2. **Decidir y actuar:** solicita `buscar({ texto: "Tool Calling", ruta: "src/content" })`. El runtime comprueba que la lectura está permitida, ejecuta la búsqueda y devuelve una entrada del frontmatter con `sectionId: tokens`. Los nombres de herramientas y resultados son ilustrativos.
+3. **Revisar un fallo:** busca una definición independiente del glosario y no encuentra ninguna. En vez de repetir la misma búsqueda, revisa el frontmatter y confirma que allí se deriva el destino.
+4. **Corregir:** solicita cambiar el `sectionId` a `tool-calling`. El runtime aplica la política de edición y, si corresponde, pide aprobación antes de escribir. En esta simulación la edición está autorizada.
+5. **Comprobar:** vuelve a consultar el término y verifica que la URL generada existe y que la sección trata Tool Calling. Solo entonces informa del cambio y de las comprobaciones realizadas.
+
+Si se deniega la edición, el agente informa de la limitación; si necesita aclaración, la solicita. Ninguno de esos resultados equivale a una corrección verificada.
 
 <TurnTrace />
 
 ## Tokens
 
-Los modelos no leen letras ni palabras: leen **tokens**, las unidades mínimas en las que se divide el texto antes de procesarlo. Un tokenizador corta la entrada en fragmentos que suelen aparecer juntos: una palabra común acostumbra a ser un token, mientras que una palabra larga o poco habitual se parte en varios, y los espacios, los signos y los acentos también forman parte del recuento. Un ejemplo ilustrativo, no una tokenización exacta: «tokenización» puede acabar como `token` + `ización`, y el corte concreto depende del tokenizador de cada modelo.
+Los **tokens** son unidades que utiliza un modelo para representar información. En texto pueden corresponder a palabras completas, fragmentos, espacios o signos. El corte depende del tokenizador y del contenido; en otros formatos, como imágenes, el cómputo depende además del modelo y del servicio.
 
 <TokenChips />
 
-Entenderlo explica detalles que parecen raros. El modelo no ve letras, ve piezas: por eso le cuesta contar caracteres o localizar una letra dentro de una palabra. Y el mismo texto puede ocupar distinto en modelos distintos, porque cada tokenizador tiene su propio vocabulario.
+Como referencia aproximada para inglés, 100 tokens equivalen a unas 75 palabras. Esa relación no permite calcular con precisión el tamaño de un texto en español ni de un archivo de código. Para una cifra fiable hay que usar el contador del modelo y considerar también las instrucciones, las definiciones de herramientas y el formato de la petición.
 
-La equivalencia con palabras es aproximada. En inglés se toma como referencia un token ≈ cuatro caracteres ≈ tres cuartos de palabra, así que 100 tokens son unas 75 palabras. En español se suele gastar algo más, porque las palabras son más largas, llevan acentos y muchos vocabularios están más ajustados al inglés: como orden de magnitud, entre 1,3 y 2 tokens por palabra. Sirve para estimar; el conteo real lo da el tokenizador.
+Los tokens de **entrada** representan la información procesada en una petición. Los de **salida** corresponden a lo generado. Algunos modelos contabilizan tokens de razonamiento dentro de la salida aunque no se muestren como texto. Si el servicio informa de tokens de entrada reutilizados desde caché, son una parte de la entrada, no una tercera cantidad que deba sumarse otra vez al total. Tarifas, modalidades y límites dependen del proveedor y del modelo.
 
-Los tokens son a la vez la unidad de coste, de límite y de tiempo. Se facturan (entrada y salida por separado, normalmente la salida más cara), ocupan la ventana de contexto y determinan en buena parte la latencia. En un bucle agente eso pesa el doble, porque cada turno reenvía el contexto acumulado: una conversación de veinte turnos no paga veinte veces el último mensaje, sino veinte veces el historial que ya tenía. Algunos entornos cachean las partes estables del contexto para abaratar ese reenvío, pero el gasto sigue creciendo con la sesión.
-
-Un millón de tokens es la cifra redonda que ya rondan las ventanas más grandes, y conviene saber qué significa. En inglés equivale a unas 750.000 palabras; en español, algo menos. Como referencias prácticas: una novela de 300 páginas ronda los 100.000 tokens, así que un millón son unas diez novelas; un archivo de código de cien líneas ronda los mil tokens, así que un millón son unos mil archivos. Son órdenes de magnitud para hacerse una idea, no medidas exactas.
+Un millón de tokens es una medida de capacidad, no una cantidad fija de libros o archivos. Su equivalencia cambia con el idioma, el formato y el tokenizador. Una ventana grande puede admitir más información, pero no garantiza que cada detalle se utilice correctamente.
 
 <TokenScale />
 
-Una ventana enorme no vuelve innecesaria la compactación. Más contexto también cuesta más, tarda más y diluye lo importante entre el ruido: el modelo no atiende igual a todo lo que hay dentro, y lo enterrado en medio de un contexto gigante se pierde con más facilidad que lo que está al principio o al final. La sección siguiente explica cómo se gestiona ese límite.
-
 ## Context Window
 
-La ventana de contexto es todo lo que el modelo tiene en cuenta durante una sesión: el prompt del sistema, las definiciones de herramientas, el historial y las entradas y salidas de cada herramienta. No se reinicia entre turnos: se acumula. Por eso una sesión larga con muchas llamadas consume mucho más contexto que una corta, y una sola salida verbosa —un archivo grande, un comando con la salida completa— puede gastar miles de tokens en un turno.
+La **ventana de contexto** limita la información que el modelo puede procesar en una petición. Puede incluir instrucciones, mensajes, definiciones y resultados de herramientas, además de la salida que se está generando; la contabilidad exacta depende del modelo. El límite de tokens de salida es otra restricción y puede ser menor que la ventana total.
 
 <ContextMeter />
 
-Cuando la conversación se acerca al límite, el entorno puede **compactar** el contexto automáticamente: resume el historial antiguo para liberar espacio y conserva los intercambios recientes y las decisiones clave. El resumen sustituye a los mensajes originales, así que una instrucción concreta dada al principio puede perderse; por eso conviene guardar las reglas persistentes en el archivo de instrucciones del proyecto, que se vuelve a inyectar en cada petición, y no solo en el primer prompt.
+El **contexto activo** es la información disponible en una llamada concreta. El **historial guardado** puede contener mensajes que no se envían íntegros en esa llamada. La **memoria persistente** es información que una aplicación conserva y recupera entre tareas o sesiones, si dispone de esa función. Ninguna de las dos implica que el modelo vea siempre todo lo guardado.
 
-Tres estrategias ayudan a mantener el contexto bajo control en sesiones largas:
+Para continuar una conversación larga, el runtime puede seleccionar mensajes o **compactar** parte del historial en una representación más breve. Esa reducción puede perder detalles: conviene comprobar las instrucciones y decisiones relevantes. No todos los entornos compactan igual ni vuelven a cargar automáticamente los mismos archivos.
 
-- **Delegar subtareas** en [subagentes](/articulos/subagents/): el agente principal recibe solo el resumen final, no la transcripción completa del trabajo delegado.
-- **Limitar las herramientas**: cada definición ocupa contexto, así que conviene cargar solo las necesarias.
-- **Reducir el esfuerzo de razonamiento** en tareas rutinarias, como listar archivos, donde no hace falta análisis profundo.
+La **caché** reutiliza procesamiento de partes coincidentes de una entrada cuando el servicio lo permite. Puede reducir coste o latencia, pero no amplía por sí sola la ventana ni sustituye al historial o a la memoria. En una sesión larga, limitar resultados demasiado extensos y recuperar solo la información pertinente ayuda a reservar espacio para la tarea.
 
 ## Tool Calling
 
-El Tool Calling es el mecanismo que conecta la decisión del modelo con el mundo real. El modelo solicita una o más herramientas; el entorno las ejecuta y devuelve los resultados, que alimentan automáticamente la siguiente decisión, sin ceder el control a código externo entre turno y turno. Si una herramienta es denegada, el agente recibe el rechazo como resultado y normalmente intenta otro enfoque o informa de que no puede continuar.
+El **Tool Calling** permite que un modelo solicite una herramienta mediante su nombre y argumentos. El runtime recibe la solicitud, aplica sus reglas y, si procede, ejecuta la herramienta. Después incorpora el resultado o el error para que el modelo pueda continuar. Algunos servicios gestionan ciertas herramientas internamente; en otros, la aplicación ejecuta el código. El mecanismo exacto depende de la integración.
 
-Que una llamada se ejecute depende de los permisos, no del modelo. Hay tres controles habituales:
+Por ejemplo, `buscar({ texto: "Tool Calling", ruta: "src/content" })` expresa qué se quiere buscar y dónde. La solicitud no demuestra que la búsqueda se haya ejecutado: el runtime puede exigir aprobación, rechazarla o devolver un error. Los permisos, las rutas accesibles y la supervisión dependen de la configuración.
 
-- **Lista de permitidas**: las herramientas enumeradas se aprueban sin preguntar; el resto cae en las reglas generales de aprobación.
-- **Lista de denegadas**: bloquea esas herramientas pase lo que pase.
-- **Modo de permisos**: define cuánta supervisión humana hace falta, desde pedir aprobación en cada acción sensible hasta no preguntar nunca en entornos aislados.
-
-Las herramientas pueden ser integradas —leer, editar, buscar, ejecutar comandos— o externas, conectadas mediante servidores [MCP](/articulos/mcp/) (bases de datos, navegadores, APIs) o definidas a medida. En todos los casos el patrón es el mismo: el modelo pide, el entorno ejecuta o deniega, y el resultado vuelve al bucle.
+Las herramientas pueden leer o modificar archivos, ejecutar comandos o acceder a servicios externos, entre otras funciones. [MCP](/articulos/mcp/) es una forma de conectar capacidades externas; usarlo no elimina la necesidad de controlar permisos y revisar resultados.
 
 ## Criterio de parada
 
-Un bucle sin condición de parada no termina por iniciativa propia: sigue intentándolo hasta agotar el presupuesto. Hay tres niveles de cierre, y conviene definir los tres.
+El runtime puede detener la ejecución cuando el modelo devuelve una respuesta final, cuando una persona interrumpe el trabajo o cuando se alcanza un límite. Una respuesta final indica que esa ejecución terminó; por sí sola no prueba que se haya cumplido el objetivo.
 
-**El cierre natural.** El bucle termina cuando el modelo produce una respuesta sin llamadas a herramientas. Es la señal de «tarea completada», pero fiarse solo del juicio del modelo es frágil: también puede detenerse creyendo que terminó cuando no es así.
+Conviene comunicar el estado con precisión:
 
-**Los límites duros.** Un máximo de turnos y un presupuesto máximo actúan como interruptor de emergencia: al llegar, el bucle se detiene y devuelve lo que tenga, aunque el modelo quiera seguir. Ojo con el conteo: el límite de turnos incluye el turno final de texto, así que un límite demasiado justo puede cortar la ejecución justo antes de la acción clave y dejar la tarea sin respuesta final.
+- **Éxito verificado:** se realizó el cambio y las comprobaciones pertinentes respaldan el resultado.
+- **Aclaración necesaria:** falta información para decidir cómo continuar.
+- **Acción denegada:** un permiso impidió completar el paso; se informa de lo que sí se pudo comprobar.
+- **Interrupción:** la ejecución se detuvo antes de finalizar.
+- **Presupuesto agotado:** se alcanzó un límite de tiempo, coste o iteraciones; el trabajo puede quedar incompleto.
 
-**Las condiciones de terminación.** Además del conteo, hacen falta reglas observables de «hecho»: por ejemplo, «compilación limpia sin avisos nuevos» o «los tres fallos de `auth.ts` en verde». También hay que definir el camino de fallo: tres errores idénticos seguidos deberían marcar la tarea como fallida, no dar pie a un cuarto intento. Repetir lo mismo sin información nueva —reintentar una petición rechazada con los mismos parámetros, relanzar la compilación tras editar un archivo ajeno— no es avanzar, es girar en vacío. Si no hay progreso observable (los mismos errores, la misma lista de tareas pendiente), la estrategia debe cambiar o el trabajo debe escalarse a una persona.
+Definir comprobaciones observables y límites de reintento ayuda a detectar ciclos sin progreso. Si vuelve el mismo error, repetir la acción sin información nueva puede no aportar nada: corresponde cambiar de estrategia o pedir ayuda. Para el enlace del ejemplo, la condición de éxito incluye que el destino exista **y** que corresponda al término.
 
-La regla práctica es construir la salida antes de necesitarla. Límites de iteraciones y de presupuesto, presupuestos de reintento separados por herramienta, comprobaciones de progreso en cada vuelta y rutas de escalado definidas son parte del diseño del bucle, no un parche posterior.
+## Fuentes
+
+- [Claude Agent SDK: el ciclo del agente](https://code.claude.com/docs/en/agent-sdk/agent-loop): secuencia de ejecución, herramientas y límites de ese SDK.
+- [OpenAI: Function calling](https://developers.openai.com/api/docs/guides/function-calling): solicitudes de herramientas y devolución de resultados.
+- [OpenAI: estado de conversación](https://developers.openai.com/api/docs/guides/conversation-state): historial, ventana de contexto y compactación.
+- [OpenAI: Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching): reutilización de partes de la entrada.
+- [OpenAI: modelos de razonamiento](https://developers.openai.com/api/docs/guides/reasoning): tokens de razonamiento en esa API.
+- [OpenAI: Tokenizer](https://platform.openai.com/tokenizer): recuento de tokens y equivalencia aproximada en inglés.

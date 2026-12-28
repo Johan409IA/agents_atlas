@@ -1,9 +1,9 @@
 ---
 title: 'Agent Skills'
-description: 'Procedimientos modulares y reutilizables que un agente carga solo cuando la tarea los necesita.'
+description: 'Cómo organizar instrucciones y recursos reutilizables para tareas concretas de un agente.'
 category: 'instrucciones'
 level: 'intermedio'
-lastReviewed: '2026-12-21'
+lastReviewed: '2026-12-27'
 relatedArticles:
   - 'agents-md'
   - 'subagents'
@@ -13,131 +13,182 @@ keywords:
   - 'procedimientos'
 glossary:
   - term: 'Agent Skill'
-    definition: 'Paquete de conocimiento y procedimientos que el agente puede cargar cuando una tarea lo requiere.'
+    definition: 'Carpeta que reúne instrucciones y, opcionalmente, recursos para que un agente compatible realice una tarea.'
     sectionId: 'que-son-las-agent-skills'
     aliases:
       - 'skill'
   - term: 'SKILL.md'
-    definition: 'Archivo principal de una skill: describe qué hace el procedimiento y cuándo debe activarse.'
+    definition: 'Archivo principal de una skill, con metadatos e instrucciones para la tarea.'
     sectionId: 'skillmd'
   - term: 'Metadatos de la skill'
-    definition: 'Datos que identifican a la skill y permiten al agente decidir si debe cargarla para una tarea.'
+    definition: 'Datos que identifican y describen una skill y pueden ayudar a descubrirla o seleccionarla.'
     sectionId: 'metadatos-de-la-skill'
     aliases:
       - 'metadatos'
   - term: 'Carga progresiva (Progressive Disclosure)'
-    definition: 'Estrategia de cargar solo la parte necesaria de una skill, no todo su contenido a la vez.'
+    definition: 'Organización de instrucciones y recursos para incorporar detalles a medida que se necesitan.'
     sectionId: 'carga-bajo-demanda'
     aliases:
       - 'progressive disclosure'
 ---
 
+import SkillLoading from '../../components/SkillLoading.astro';
+
 ## Qué son las Agent Skills
 
-Una skill es una carpeta con un archivo `SKILL.md` que empaqueta conocimiento especializado y procedimientos para que un agente los use cuando una tarea lo necesita. Es un formato abierto y ligero que cualquier agente compatible puede adoptar.
+Una revisión de cambios suele repetir las mismas preguntas: qué se modificó, qué archivos se revisaron y cómo se comprobó el resultado. Una skill puede reunir ese procedimiento para que el agente lo consulte en tareas similares sin tener que escribirlo desde cero cada vez.
 
-El problema que resuelve es de contexto. Un agente puede ser capaz, pero sin el conocimiento concreto de un equipo —cómo se revisa código aquí, cómo se genera un informe, qué pasos sigue un despliegue— falla o improvisa. Una skill pone ese conocimiento en una carpeta portable y versionable que el agente carga bajo demanda. La documentación oficial señala tres usos:
+Una **Agent Skill** es una carpeta que contiene un archivo `SKILL.md` con instrucciones y puede incluir documentos, plantillas o scripts. La [especificación abierta](https://agentskills.io/specification) describe una forma común de organizarla. Cada producto decide dónde buscarla, cómo seleccionarla y qué funciones adicionales admite.
 
-- **Conocimiento de dominio:** procesos especializados, desde una revisión legal hasta una cadena de análisis de datos, guardados como instrucciones reutilizables.
-- **Flujos repetibles:** tareas de varios pasos convertidas en procedimientos consistentes y auditables.
-- **Reúso entre productos:** una skill escrita una vez funciona en cualquier agente compatible con el formato.
+Una instrucción breve en [AGENTS.md](/articulos/agents-md/) puede bastar para una regla permanente del proyecto. Una skill resulta útil cuando hay un procedimiento reutilizable con varios pasos o recursos. Una **herramienta** realiza una acción, como leer un archivo; una skill puede explicar cuándo usarla, pero no es la herramienta en sí. Un [subagente](/articulos/subagents/) puede recibir una tarea separada y, según la implementación, disponer de skills; una skill no implica delegar ni crear un contexto aislado.
 
 ## Estructura de una skill
 
-El único requisito es la carpeta con su `SKILL.md`. Todo lo demás es opcional y se añade según lo que la skill necesite:
+La especificación parte de una carpeta con `SKILL.md`. Los demás recursos son opcionales:
 
 ```text
-mi-skill/
-├── SKILL.md          # Obligatorio: metadatos e instrucciones
-├── scripts/          # Opcional: código ejecutable
-├── references/       # Opcional: documentación de apoyo
-├── assets/           # Opcional: plantillas y recursos
-└── ...               # Cualquier otro archivo
+revisar-cambios/
+├── SKILL.md
+├── references/
+│   └── criterios.md
+├── assets/
+│   └── plantilla-informe.md
+└── scripts/                 # Solo si se necesitan
 ```
 
-La carpeta `scripts/` guarda código que el agente puede ejecutar; conviene que sea autónomo o que documente sus dependencias y trate los errores con mensajes claros. `references/` guarda documentación que el agente lee solo cuando la necesita: cuanto más pequeños y concretos sean esos archivos, menos contexto consumen. `assets/` guarda recursos estáticos como plantillas de documento o de configuración, imágenes y archivos de datos.
+`references/` puede reunir criterios que conviene consultar durante la tarea; `assets/`, plantillas o recursos para el resultado; `scripts/`, código que automatice una parte del trabajo. La existencia de una carpeta no hace que sus archivos se lean o ejecuten automáticamente.
+
+Una skill es portable solo en la medida en que el destino admita su formato y pueda usar sus recursos. Un script puede depender de un intérprete, paquetes, rutas, sistema operativo, permisos o acceso a red. Documenta esas condiciones y prueba el procedimiento en el entorno donde vaya a usarse.
 
 ## SKILL.md
 
-El archivo `SKILL.md` combina dos partes: una cabecera en YAML (frontmatter) con los metadatos, y un cuerpo en Markdown con las instrucciones. Un ejemplo mínimo:
+`SKILL.md` comienza con metadatos en YAML delimitados por `---`, seguidos de instrucciones en Markdown. El frontmatter describe la skill; el cuerpo explica cómo realizar la tarea. El formato abierto exige `name` y `description`; cada producto puede admitir campos adicionales o aplicar sus propias extensiones.
 
-```yaml
----
-name: pdf-processing
-description: Extraer texto de PDF, rellenar formularios y unir archivos. Usar al trabajar con PDF.
----
-```
-
-El cuerpo no tiene restricciones de formato: manda lo que ayude al agente a resolver la tarea. La especificación recomienda instrucciones paso a paso, ejemplos de entrada y salida, y casos límite frecuentes. Hay un detalle práctico: cuando la skill se activa, el agente carga el archivo entero. Por eso el cuerpo principal debe quedarse manejable —la guía recomienda menos de 500 líneas— y el detalle extenso conviene moverlo a archivos en `references/`, enlazados desde el cuerpo.
+El cuerpo puede incluir pasos, criterios, ejemplos y rutas a recursos. Conviene mantenerlo fácil de consultar y trasladar los detalles largos a archivos auxiliares. La especificación recomienda mantener el archivo por debajo de 500 líneas; es una recomendación de organización, no una garantía de selección ni de calidad.
 
 ## Metadatos de la skill
 
-Los metadatos son la cabecera YAML de `SKILL.md`. Solo dos campos son obligatorios; el resto es opcional:
+En el formato abierto, los dos campos obligatorios son:
 
-| Campo           | Obligatorio | Reglas                                                                                                                                     |
-| --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `name`          | Sí          | 1–64 caracteres: minúsculas, números y guiones; sin guion al principio o al final, sin `--` y coincidiendo con el nombre de la carpeta.    |
-| `description`   | Sí          | 1–1024 caracteres. Debe decir qué hace la skill **y cuándo usarla**, con palabras clave que ayuden al agente a reconocer la tarea.         |
-| `license`       | No          | Nombre de la licencia o referencia a un archivo de licencia incluido.                                                                      |
-| `compatibility` | No          | Hasta 500 caracteres. Solo si la skill tiene requisitos de entorno: producto previsto, paquetes o acceso a red. La mayoría no lo necesita. |
-| `metadata`      | No          | Pares clave–valor adicionales definidos por cada cliente o equipo.                                                                         |
-| `allowed-tools` | No          | Herramientas preaprobadas que la skill puede usar, separadas por espacios. Es experimental y su soporte varía entre agentes.               |
+- **`name`:** identificador de hasta 64 caracteres, con letras minúsculas, números y guiones; no puede comenzar o terminar con guion ni contener guiones consecutivos y debe coincidir con la carpeta.
+- **`description`:** texto no vacío de hasta 1024 caracteres que describe qué hace la skill y cuándo usarla.
 
-Dos de estas reglas importan más que las demás. El `name` identifica la skill y **debe coincidir con el nombre de su carpeta**. Y la `description` es la señal que usa el agente para decidir si activa la skill: una descripción vaga («Ayuda con PDF») activa mal o nunca; una concreta («Extrae texto y tablas de PDF, rellena formularios y une archivos. Usar cuando el usuario mencione PDF, formularios o extracción de documentos») activa cuando debe.
+Entre los campos opcionales están `license`, `compatibility` y `metadata`. `allowed-tools` es experimental: su interpretación y soporte dependen del producto. No asumas que limita o concede permisos de la misma forma en todos los entornos; revisa además las políticas y permisos efectivos de las herramientas.
+
+Una descripción concreta ayuda a seleccionar la skill, pero no obliga al agente a usarla. Por ejemplo, «revisa cambios y comprueba sus evidencias» comunica mejor el alcance que «ayuda con código»; también conviene indicar qué peticiones quedan fuera.
 
 ## Carga bajo demanda
 
-Las skills se cargan por **carga progresiva**, en tres etapas. Primero (**descubrimiento**), al arrancar, el agente lee solo el `name` y la `description` de cada skill disponible —unas 100 tokens por skill—: lo justo para saber cuándo podría ser relevante. Después (**activación**), cuando una tarea coincide con esa descripción, lee el `SKILL.md` completo. Por último (**ejecución**), sigue las instrucciones y carga los scripts o archivos de referencia solo si los necesita.
+La **carga progresiva** organiza la información para no incorporar todos los detalles desde el principio. Un patrón habitual tiene tres momentos:
 
-La consecuencia práctica es que un agente puede tener muchas skills a mano con un coste de contexto pequeño: el detalle completo entra en la conversación únicamente cuando una tarea lo pide. Para aprovechar esto, las referencias a otros archivos se escriben con rutas relativas desde la raíz de la skill y se mantienen a un nivel de profundidad desde `SKILL.md`: nada de cadenas largas de enlaces entre documentos.
+1. **Descubrimiento:** el entorno pone a disposición una descripción de las skills que puede usar.
+2. **Selección:** la persona o el agente solicita una skill y se incorporan sus instrucciones, según la implementación y sus permisos.
+3. **Uso de recursos:** el agente consulta referencias o usa otros archivos si la tarea y las instrucciones lo requieren.
+
+<SkillLoading />
+
+La especificación propone este patrón como guía y ofrece cifras aproximadas para organizar el contenido. La cantidad de tokens, el momento de carga y la selección real dependen del producto y de la configuración. Una descripción relevante no asegura que una skill se active ni que sus recursos se consulten. La ruta de cada referencia debe resolverse según el entorno que la carga.
 
 ## Crear una skill
 
-El proceso oficial, resumido, es el siguiente:
+1. **Define la tarea y su límite.** Decide qué petición debe activar el procedimiento y cuál no necesita esta skill.
+2. **Crea la carpeta y `SKILL.md`.** Para el formato abierto, usa un `name` que coincida con la carpeta y una `description` específica.
+3. **Escribe los pasos y resultados esperados.** Distingue observaciones, decisiones y comprobaciones. Indica qué hacer cuando falte un recurso o una herramienta no pueda ejecutarse.
+4. **Añade recursos necesarios.** Enlaza criterios o plantillas con rutas relativas; si incluyes scripts, documenta sus requisitos y permisos.
+5. **Comprueba tres cosas por separado.** La validez del formato, la selección en el producto elegido y la calidad del resultado ante tareas de prueba son comprobaciones distintas. El validador de referencia `skills-ref`, si está instalado, puede comprobar metadatos y nombres; no prueba que el agente la use ni que el resultado sea correcto.
 
-1. **Crea la carpeta.** El nombre de la carpeta es el nombre de la skill. Cada agente busca skills en sus rutas por defecto —la ruta compartida habitual es `.agents/skills/`—, así que conviene seguir la convención de cada producto.
-2. **Escribe `SKILL.md`.** Empieza por el frontmatter: un `name` igual al de la carpeta y una `description` que diga qué hace y cuándo usarla.
-3. **Escribe las instrucciones.** Pasos numerados, ejemplos de entrada y salida, y los casos límite que el agente debe vigilar.
-4. **Añade recursos solo si hacen falta.** Scripts ejecutables en `scripts/`, documentación extensa en `references/` y plantillas en `assets/`, siempre referenciados desde `SKILL.md` con rutas relativas.
-5. **Valida el resultado.** La biblioteca de referencia oficial comprueba el frontmatter y las convenciones de nombres con un comando: `skills-ref validate ./mi-skill`.
+Antes de incorporar una skill externa, revisa su procedencia, sus instrucciones, los scripts y los permisos o conexiones que solicita. Un archivo de instrucciones o un script de terceros puede proponer acciones no deseadas; trátalo como material que necesita revisión, no como una autorización automática.
 
 ## Ejemplo de una skill
 
-El quickstart oficial enseña el formato con una skill mínima que tira un dado. Traducida y simplificada, sería así:
+El siguiente ejemplo es **ilustrativo**: muestra una skill de revisión de cambios con una lista de criterios y una plantilla. No se ha instalado ni ejecutado en los cuatro productos. El directorio debe colocarse en una ruta que el producto elegido descubra.
 
-````markdown
----
-name: roll-dice
-description: Tirar un dado con un generador aleatorio. Usar cuando se pida tirar un dado (d6, d20, etc.), tirar dados o generar una tirada aleatoria.
----
-
-Para tirar un dado, usa el comando que genera un número entre 1 y el número de caras indicado:
-
-```bash
-echo $((RANDOM % <caras> + 1))
+```text
+revisar-cambios/
+├── SKILL.md
+├── references/
+│   └── criterios.md
+└── assets/
+    └── plantilla-informe.md
 ```
 
-Sustituye `<caras>` por el número de caras del dado (6 para un dado estándar, 20 para un d20).
-````
+**`SKILL.md`**
 
-Son menos de 20 líneas y cada parte cumple una función: el `name` identifica la skill y debe coincidir con la carpeta (`roll-dice/`), la `description` dice al agente cuándo activarla, y el cuerpo le dice qué hacer al activarse. Cuando escribes «tira un d20», el agente descubre la skill por su descripción, carga el archivo completo y sigue la instrucción con 20 caras. El mismo archivo funciona en cualquier agente compatible, sin cambios.
+```md
+---
+name: revisar-cambios
+description: Revisar cambios de código o contenido y sus comprobaciones. Usar cuando se solicite una revisión de cambios o un informe de hallazgos.
+---
+
+# Revisar cambios
+
+1. Delimita los archivos y el objetivo de la revisión.
+2. Lee `references/criterios.md` y contrasta los cambios con esos criterios.
+3. Si hay hallazgos, reúne ubicación, evidencia y efecto observable.
+4. Usa `assets/plantilla-informe.md` para organizar el informe.
+5. Indica qué comprobaciones se realizaron y cuáles quedaron pendientes.
+
+Si falta una referencia o plantilla, informa de ello y no afirmes que la
+revisión siguió ese recurso. Pregunta o continúa solo con el alcance autorizado.
+No modifiques archivos durante una revisión de solo lectura.
+```
+
+**`references/criterios.md`**
+
+```md
+# Criterios de revisión
+
+- Comprueba que el cambio responda a la petición y respete su alcance.
+- Busca errores observables y efectos sobre rutas o contenido relacionado.
+- Para enlaces, comprueba que el destino exista y corresponda al término.
+- Distingue un defecto comprobado de una hipótesis que necesita verificarse.
+```
+
+**`assets/plantilla-informe.md`**
+
+```md
+# Informe de revisión
+
+## Hallazgos
+
+- Ubicación:
+- Evidencia:
+- Efecto:
+
+## Comprobaciones
+
+- Realizadas:
+- Pendientes y motivo:
+```
+
+Una petición que **podría seleccionarla** es «revisa estos cambios y señala errores con evidencia». Una petición fuera de su alcance sería «cambia el color del botón»: es una solicitud de edición, no una revisión. La selección automática depende del entorno; si no se elige, consulta su diagnóstico o invócala como indique el producto.
+
+**Aplicación al caso ficticio:** en una copia de prueba, «Tool Calling» apunta a `#tokens`. La lista de criterios guía al agente para observar que el ancla existe pero que la sección no corresponde al término. El informe señalaría la entrada del glosario, el destino observado y la corrección esperada `#tool-calling`. El ejemplo describe una revisión simulada, no un fallo verificado del sitio ni una edición realizada.
 
 ## Aplicación en agentes concretos
 
-Los cuatro aceptan carpetas `SKILL.md`, pero difieren en dónde las buscan y en cómo se invocan manualmente.
+Las ubicaciones y formas de invocación siguientes proceden de la documentación consultada. Los ejemplos no se han probado en estos productos; la configuración, la versión y los permisos pueden cambiar la selección.
 
 ### Claude Code
 
-Busca las skills del proyecto en `.claude/skills/` y se invoca una skill con `/nombre-de-skill`. Admite `context: fork` para ejecutarla en un contexto separado, como un subagente.
+Busca skills de proyecto en `.claude/skills/` y personales en `~/.claude/skills/`. Se puede invocar `/nombre-de-skill`; el agente también puede seleccionarla si está habilitada. Los campos `disable-model-invocation` y `user-invocable` controlan quién puede invocarla en este producto. [Documentación de skills](https://code.claude.com/docs/en/skills).
 
 ### Codex
 
-Busca las skills del proyecto en `.agents/skills/` y se invoca una skill con `$nombre-de-skill`. Incluye `$skill-creator` para crear skills y `$skill-installer` para instalarlas desde repositorios.
+Busca `.agents/skills/` desde el directorio de trabajo hasta la raíz del repositorio y también en ubicaciones de usuario. Una persona puede mencionar la skill como `$nombre-de-skill` o describir la tarea; la selección automática depende de la descripción y del entorno. [Documentación de skills](https://learn.chatgpt.com/docs/build-skills).
 
 ### Command Code
 
-Busca primero en `.commandcode/skills/` y también admite la carpeta compartida `.agents/skills/`; se invoca una skill con `/nombre-de-skill`. Incluye `/skill-builder` para crear y validar skills.
+Busca skills de proyecto en `.commandcode/skills/` y también admite `.agents/skills/`. Para una colisión de nombres en el mismo ámbito, la ubicación `.commandcode/` tiene prioridad; la documentación detalla el orden completo. Una skill puede invocarse con `/nombre-de-skill`, con una forma específica si el nombre coincide con otro comando. [Documentación de skills](https://commandcode.ai/docs/skills).
 
 ### OpenCode
 
-Admite su carpeta propia `.opencode/skills/` y la compartida `.agents/skills/`; se invoca una skill con `@id-de-skill`. El identificador se deriva de la ruta de la carpeta, no del campo `name`.
+Admite `.opencode/skills/` y `.agents/skills/`, entre otras fuentes. El identificador deriva de la ruta y puede mencionarse como `@id-de-skill`. La herramienta comprueba permisos antes de cargarla; el campo `name` funciona como etiqueta de presentación en esta implementación. Para portabilidad con el formato abierto, conviene alinear el nombre y la carpeta. [Documentación de skills](https://opencode.ai/docs/skills/).
+
+## Fuentes
+
+- [Especificación Agent Skills](https://agentskills.io/specification): estructura y campos del formato abierto.
+- [Claude Code: skills](https://code.claude.com/docs/en/skills): ubicaciones, invocación y configuración.
+- [Codex: crear skills](https://learn.chatgpt.com/docs/build-skills): descubrimiento y uso de recursos.
+- [Command Code: Agent Skills](https://commandcode.ai/docs/skills): ubicaciones e invocación.
+- [OpenCode: skills](https://opencode.ai/docs/skills/): identificadores, carga y permisos.

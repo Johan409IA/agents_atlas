@@ -1,0 +1,63 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const zones = [
+  {
+    number: '01',
+    title: 'Chat',
+    detail: 'Presenta una conversación; puede usar herramientas.',
+    barClass: 'bg-secondary',
+  },
+  {
+    number: '02',
+    title: 'Asistente',
+    detail: 'Ayuda a investigar y puede pedir aprobación.',
+    barClass: 'bg-primary-container',
+  },
+  {
+    number: '03',
+    title: 'Agente',
+    detail: 'Adapta sus pasos dentro de los permisos disponibles.',
+    barClass: 'bg-primary',
+  },
+];
+---
+
+<figure
+  data-visual
+  class="visual-live my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6"
+>
+  <div class="font-mono text-mono-sm uppercase text-primary">Un espectro de autonomía</div>
+
+  <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+    {zones.map((zone, index) => (
+      <div
+        class="spectrum-zone rounded-card border border-outline-variant bg-surface p-3 sm:p-4"
+        style={`--i:${index}`}
+      >
+        <div class="font-mono text-mono-sm text-primary">{zone.number}</div>
+        <div class="mt-1.5 text-title-md text-on-surface">{zone.title}</div>
+        <div class="mt-1 hidden text-body-sm text-on-surface-variant sm:block">{zone.detail}</div>
+      </div>
+    ))}
+  </div>
+
+  <div class="relative mt-6 h-8" aria-hidden="true">
+    <div class="absolute left-0 right-0 top-1/2 flex -translate-y-1/2 gap-1.5">
+      {zones.map((zone) => (
+        <span class:list={['h-2 flex-1 rounded-full', zone.barClass]} />
+      ))}
+    </div>
+    <span class="spectrum-marker absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-on-primary-container shadow-[0_0_0_4px_rgb(102_139_190/0.22)]" />
+  </div>
+
+  <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant">
+    <span>Menos autonomía</span>
+    <Icon name="material-symbols:arrow-forward" class="size-4" aria-hidden="true" />
+    <span>Más autonomía</span>
+  </div>
+
+  <figcaption class="mt-4 text-body-sm text-on-surface-variant">
+    Son ejemplos: las herramientas y el grado de autonomía dependen de cada configuración.
+  </figcaption>
+</figure>

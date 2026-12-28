@@ -531,6 +531,199 @@
     }
   }
 
+  .visual-live .skill-stage {
+    animation:
+      article-node-cycle 6s ease-in-out infinite,
+      article-skill-stage 6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 1.6s);
+    animation-play-state: paused;
+  }
+
+  .visual-live.is-visible .skill-stage {
+    animation-play-state: running;
+  }
+
+  @keyframes article-skill-stage {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    8%,
+    26% {
+      opacity: 1;
+    }
+    36% {
+      opacity: 0.55;
+    }
+  }
+
+  .visual-live .sub-node,
+  .visual-live .sub-return {
+    animation-play-state: paused;
+  }
+
+  .visual-live.is-visible .sub-node,
+  .visual-live.is-visible .sub-return {
+    animation-play-state: running;
+  }
+
+  .visual-live .sub-node {
+    animation: article-node-cycle 5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 1.2s);
+  }
+
+  .visual-live .sub-return {
+    animation: article-mcp-return 5s ease-in-out infinite;
+  }
+
+  .visual-live .hook-node,
+  .visual-live .hook-deny,
+  .visual-live .hook-allow,
+  .visual-live .hook-command {
+    animation-play-state: paused;
+  }
+
+  .visual-live.is-visible .hook-node,
+  .visual-live.is-visible .hook-deny,
+  .visual-live.is-visible .hook-allow,
+  .visual-live.is-visible .hook-command {
+    animation-play-state: running;
+  }
+
+  .visual-live .hook-node {
+    animation: article-node-cycle 5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 1s);
+  }
+
+  .visual-live .hook-command {
+    animation: article-hook-command 5s ease-in-out infinite;
+  }
+
+  @keyframes article-hook-command {
+    0% {
+      transform: translateX(0);
+      color: var(--color-on-surface);
+    }
+    30% {
+      transform: translateX(10px);
+      color: var(--color-on-surface);
+    }
+    42% {
+      transform: translateX(16px);
+      color: var(--color-error);
+    }
+    54% {
+      transform: translateX(4px);
+      color: var(--color-error);
+    }
+    72% {
+      transform: translateX(0);
+      color: var(--color-error);
+    }
+    92%,
+    100% {
+      transform: translateX(0);
+      color: var(--color-on-surface);
+    }
+  }
+
+  .visual-live .hook-deny {
+    animation: article-hook-deny 5s ease-in-out infinite;
+  }
+
+  @keyframes article-hook-deny {
+    0%,
+    40% {
+      opacity: 0.45;
+      background-color: var(--color-surface);
+    }
+    52%,
+    74% {
+      opacity: 1;
+      background-color: rgb(255 137 125 / 0.1);
+      box-shadow: 0 0 0 1px rgb(255 137 125 / 0.35);
+    }
+    90%,
+    100% {
+      opacity: 0.45;
+      background-color: var(--color-surface);
+    }
+  }
+
+  .visual-live .hook-allow {
+    animation: article-hook-allow 5s ease-in-out infinite;
+  }
+
+  @keyframes article-hook-allow {
+    0%,
+    40% {
+      opacity: 0.9;
+    }
+    52%,
+    74% {
+      opacity: 0.4;
+    }
+    90%,
+    100% {
+      opacity: 0.9;
+    }
+  }
+
+  .visual-live .spectrum-zone,
+  .visual-live .spectrum-marker {
+    animation-play-state: paused;
+  }
+
+  .visual-live.is-visible .spectrum-zone,
+  .visual-live.is-visible .spectrum-marker {
+    animation-play-state: running;
+  }
+
+  .visual-live .spectrum-zone {
+    animation: article-node-cycle 6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 2s);
+  }
+
+  .visual-live .spectrum-marker {
+    animation: article-spectrum-marker 6s ease-in-out infinite;
+  }
+
+  @keyframes article-spectrum-marker {
+    0% {
+      left: 16%;
+      opacity: 0;
+    }
+    8%,
+    24% {
+      left: 16%;
+      opacity: 1;
+    }
+    34% {
+      left: 50%;
+      opacity: 1;
+    }
+    50% {
+      left: 50%;
+      opacity: 1;
+    }
+    60% {
+      left: 84%;
+      opacity: 1;
+    }
+    76% {
+      left: 84%;
+      opacity: 1;
+    }
+    88% {
+      left: 16%;
+      opacity: 1;
+    }
+    100% {
+      left: 16%;
+      opacity: 0;
+    }
+  }
+
   /* Nodos del mapa y etapas de la ruta: el estado activo lo marca el atributo */
   [data-loop-btn][aria-pressed='true'],
   [data-map-node][aria-pressed='true'],
@@ -772,8 +965,21 @@
     .visual-live .meter-sheen,
     .visual-live .mcp-node,
     .visual-live .mcp-dot,
-    .visual-live .mcp-return {
+    .visual-live .mcp-return,
+    .visual-live .skill-stage,
+    .visual-live .sub-node,
+    .visual-live .sub-return,
+    .visual-live .hook-node,
+    .visual-live .hook-deny,
+    .visual-live .hook-allow,
+    .visual-live .hook-command,
+    .visual-live .spectrum-zone,
+    .visual-live .spectrum-marker {
       animation: none !important;
+    }
+
+    .visual-live .spectrum-marker {
+      opacity: 0;
     }
 
     .visual-live .mcp-dot {
