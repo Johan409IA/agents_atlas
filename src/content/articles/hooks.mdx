@@ -99,27 +99,43 @@ En el primer caso, después de la edición, un hook **posterior** puede ejecutar
 
 Esta simulación presupone que las llamadas atraviesan los eventos configurados y que los filtros y la política de fallo funcionan como se indica. Para proteger el directorio fuera de la simulación también hacen falta permisos y aislamiento adecuados. Las rutas, eventos y contratos concretos deben probarse en el producto elegido.
 
+**Resultado simulado:** «La comprobación previa aceptó la ruta de la copia de prueba. La edición se realizó y el formateador posterior terminó correctamente. Queda pendiente comprobar que el enlace generado corresponde a “Tool Calling”».
+
+Si falla el manejador previo, la continuación depende del producto y de la política efectiva. Si falla el formateador posterior, la edición ya ocurrió y el informe debe indicarlo.
+
 <HookGate />
 
 ## Aplicación en agentes concretos
 
 Estas notas resumen la documentación consultada; los eventos, ámbitos, contratos y cobertura dependen de la versión y configuración. No se han probado ejemplos ejecutables para los cuatro productos en esta revisión.
 
+En una copia aislada, la tarea común es observar una edición cubierta por el producto: revisar la ruta antes y registrar o formatear el archivo después. Comprueba también una denegación o fallo admitido por esa implementación. Los ejercicios siguientes describen el mecanismo; no incluyen un manejador listo para ejecutar.
+
+Como ejemplo, la llamada de edición a `src/content/articles/agent-loop.mdx` necesitaría atravesar el evento previo y su filtro; solo si el producto acepta la decisión podría continuar. Una ruta fuera del alcance debería rechazarse en la política propuesta. Si el manejador falla o no existe, consulta la política de fallo: no supongas que el bloqueo ocurrió. En Windows, adapta el intérprete y las rutas del manejador a la versión empleada.
+
 ### Claude Code
 
 Configura hooks en archivos de ajustes, incluidos ámbitos de usuario y proyecto. Ofrece eventos como `PreToolUse`, `PostToolUse`, `Stop` y `SessionEnd`, y admite distintos tipos de manejador según el evento y la versión. En versiones compatibles, `onFailure` puede configurar el efecto del fallo de ciertos manejadores; hay excepciones por evento y entorno. [Referencia de hooks](https://code.claude.com/docs/en/hooks).
+
+**Ejercicio basado en documentación:** configura `PreToolUse` y `PostToolUse` para una herramienta cubierta y comprueba sus datos y decisiones en la versión utilizada. Una denegación previa no demuestra cobertura universal.
 
 ### Codex
 
 Admite configuración en `hooks.json` o `config.toml`, con manejadores de comando o herramientas MCP en los ámbitos documentados. Los hooks no administrados requieren revisión y confianza. `PreToolUse` puede interceptar llamadas compatibles, pero hay rutas que no lo atraviesan: no es una frontera completa. [Hooks de Codex](https://learn.chatgpt.com/docs/hooks).
 
+**Ejercicio basado en documentación:** prepara `PreToolUse` en `hooks.json` o `config.toml` para una llamada compatible; revisa la confianza y registra si la llamada atraviesa el hook.
+
 ### Command Code
 
 Documenta manejadores de comando en `settings.json` y eventos como `PreToolUse`, `PostToolUse`, `Stop` y `SessionStart`. La interpretación del resultado depende del evento: por ejemplo, un bloqueo previo puede omitir una herramienta, mientras que después la herramienta ya se ejecutó. `Stop` corresponde al fin de turno descrito por ese producto. [Hooks de Command Code](https://commandcode.ai/docs/hooks).
 
+**Ejercicio basado en documentación:** configura eventos previos y posteriores en `settings.json` de prueba y comprueba su resultado. Verifica qué intérprete ejecuta el manejador en Windows antes de usar un script.
+
 ### OpenCode
 
 En la API de plugins de servidor documentada para OpenCode V2, `execute.before` permite inspeccionar o sustituir entradas de herramientas y `execute.after` observar resultados o errores. El mecanismo usa callbacks de plugin, no el mismo contrato de un comando por entrada y salida estándar. La compatibilidad y el efecto concreto deben revisarse para la versión elegida. [API de plugins de servidor](https://opencode.ai/docs/build/plugins/server/).
+
+**Ejercicio basado en documentación de V2:** prepara un plugin con `execute.before` y `execute.after` y revisa su efecto en la versión utilizada. Confirma cómo se rechaza una llamada antes de ofrecer una configuración como ejecutable.
 
 ## Fuentes
 

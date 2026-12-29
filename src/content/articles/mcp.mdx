@@ -161,6 +161,8 @@ Por ejemplo, un servidor de incidencias podría ofrecer una herramienta para con
 
 El `id` relaciona petición y respuesta. La herramienta y los datos son ficticios; el resultado muestra un contenido de texto devuelto por el servidor. Una respuesta que la aplicación podría mostrar es: «La incidencia indica que el destino esperado es `#tool-calling`; aún hay que comprobar y corregir el enlace en la copia de prueba».
 
+La incidencia indica el destino esperado, pero no demuestra el estado de la copia. Para comprobarlo, el agente aún debe consultar el frontmatter y el enlace generado. Si el servidor no anuncia la herramienta o la consulta falla, informa de esa limitación.
+
 Si la herramienta no aparece, comprueba qué capacidades anuncia el servidor, si el host las admite y expone, y si la configuración o los permisos la bloquean. Una conexión activa, por sí sola, no responde a esas preguntas.
 
 ## Seguridad
@@ -179,21 +181,59 @@ Los [hooks](/articulos/hooks/) pueden añadir comprobaciones en eventos compatib
 
 Las siguientes notas se basan en la documentación consultada. Las rutas, transportes y opciones dependen de la versión y configuración; no se han ejecutado estos ejemplos en los cuatro productos durante esta revisión. Una conexión compatible con MCP no implica que cada aplicación exponga todos los recursos o prompts del servidor.
 
+Para practicar el mismo caso, prepara un servidor local de prueba que ofrezca `consultar_incidencia` y devuelva la incidencia ficticia `GLOS-17`, sin credenciales. Los siguientes ejercicios describen dónde conectarlo; requieren un servidor disponible y una configuración comprobada para la versión elegida. Si no se descubre la herramienta, informa del fallo. La respuesta no demuestra que el enlace esté corregido.
+
+Los siguientes fragmentos son **esquemas ilustrativos basados en documentación**, no configuraciones listas para ejecutar. Suponen que Node está instalado y que existe `servidor-incidencias.mjs` en la raíz de la copia; el servidor ficticio no se proporciona. Adapta la ruta al directorio de trabajo que use cada producto. El resultado esperado sería una consulta de lectura de `GLOS-17`; si el servidor no existe o no anuncia la herramienta, corresponde informar del error. No se han probado en ninguno de los cuatro.
+
 ### Claude Code
 
 La configuración compartida de proyecto puede guardarse en `.mcp.json`; también hay ámbitos local y de usuario. La documentación contempla servidores `stdio` y HTTP y autorización para servidores compatibles. Los servidores del proyecto están sujetos a las reglas de confianza y aprobación de la aplicación. [MCP en Claude Code](https://code.claude.com/docs/en/mcp).
+
+**Ejercicio basado en documentación:** conecta el servidor de prueba por `stdio` en `.mcp.json`, revisa la confianza del proyecto y comprueba si se anuncia `consultar_incidencia` antes de solicitar `GLOS-17`.
+
+```json
+{
+  "mcpServers": {
+    "incidencias": { "command": "node", "args": ["servidor-incidencias.mjs"] }
+  }
+}
+```
 
 ### Codex
 
 Configura servidores en `~/.codex/config.toml` o en `.codex/config.toml` para proyectos de confianza. Admite servidores `stdio` y Streamable HTTP y permite configurar qué herramientas están disponibles y su política de aprobación. OAuth o credenciales bearer se usan cuando corresponde al servidor y a la configuración. [MCP en Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
 
+**Ejercicio basado en documentación:** configura el servidor de prueba por `stdio` en `.codex/config.toml` de la copia confiable y comprueba que `consultar_incidencia` esté disponible antes de solicitar `GLOS-17`.
+
+```toml
+[mcp_servers.incidencias]
+command = "node"
+args = ["servidor-incidencias.mjs"]
+```
+
 ### Command Code
 
 Distingue configuración privada para el proyecto, configuración compartida en `.mcp.json` y configuración de usuario en `~/.commandcode/mcp.json`. Los servidores compartidos del proyecto requieren confianza. Admite `stdio` y HTTP, y OAuth para servidores que lo requieran. [MCP en Command Code](https://commandcode.ai/docs/mcp).
 
+**Ejercicio basado en documentación:** conecta el servidor de prueba por `stdio` en `.mcp.json` de la copia, revisa la confianza y la prioridad de configuración y comprueba si aparece `consultar_incidencia`.
+
+La estructura compartida `mcpServers` del primer ejemplo expresa la misma intención de conexión local. Confirma el contrato de la versión y que el ámbito local privado no esté sustituyendo la entrada compartida.
+
 ### OpenCode
 
 En la documentación consultada de OpenCode V2, los servidores se definen en `opencode.json` o `opencode.jsonc`, bajo `mcp.servers`, con tipos `local` o `remote`. El modo de exposición y la autorización son configurables; la estructura puede diferir en otras versiones. [Servidores MCP en OpenCode](https://opencode.ai/docs/mcp-servers/).
+
+**Ejercicio basado en documentación de V2:** configura el servidor de prueba como `local` bajo `mcp.servers` en `opencode.json` y comprueba que la versión utilizada descubra `consultar_incidencia`.
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "incidencias": { "type": "local", "command": ["node", "servidor-incidencias.mjs"] }
+    }
+  }
+}
+```
 
 ## Recursos oficiales
 

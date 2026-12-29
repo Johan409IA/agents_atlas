@@ -1,7 +1,7 @@
 # CONTENT_MODEL.md — Modelo de contenido de Agent Atlas
 
 Fuente única de verdad para artículos, glosario, categorías y ruta de aprendizaje.
-Ajusta las propuestas de `REGLAS.md` a las reglas vigentes del proyecto (`AGENTS.md`, `MEMORY.md`).
+Las reglas de contenido vigentes se mantienen en este documento, alineadas con `AGENTS.md` y `MEMORY.md`.
 
 Principio: **Explorar descubre. Aprender guía. Glosario define. Los artículos explican.**
 Una sola fuente por cada dato; las páginas solo lo consumen.

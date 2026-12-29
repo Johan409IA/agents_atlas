@@ -33,7 +33,7 @@ import AutonomySpectrum from '../../components/AutonomySpectrum.astro';
 
 ## Qué es un agente de IA
 
-Imagina que el enlace de un término del glosario abre una sección que explica otro concepto. Puedes pedir una explicación del problema o encargar a un agente que lo investigue. Para investigarlo, el agente podría leer los archivos, localizar de dónde sale el enlace y proponer una corrección. Según los permisos concedidos, también podría editar una copia de prueba y comprobar el resultado.
+En este caso ficticio, el enlace de «Tool Calling» del glosario abre la sección de tokens en una copia de prueba. Puedes pedir una explicación del problema o encargar a un agente que lo investigue. Con acceso a herramientas de lectura, el agente podría localizar dónde se define el enlace y comparar su destino con el contenido de la sección. Si también tiene permiso para editar, podría corregirlo en la copia y comprobar el resultado.
 
 Un **agente de IA** es un sistema que utiliza un modelo y herramientas para avanzar hacia un objetivo. Puede elegir sus siguientes pasos a partir de la información que encuentra, dentro de los límites establecidos por quienes lo desarrollan y lo usan. El resultado no está garantizado: puede equivocarse, detenerse, necesitar más información o pedir aprobación.
 
@@ -76,6 +76,12 @@ Un agente de programación trabaja con herramientas que pueden leer archivos, mo
 ## Cuándo usar un agente
 
 Un agente puede resultar útil cuando no conoces de antemano todos los pasos y necesitas decidir qué hacer según lo que encuentres. En el ejemplo del glosario, podría localizar el origen del enlace, comparar el término con la sección de destino y revisar una corrección.
+
+**Ejemplo simulado.** Una persona autoriza a un agente a leer el proyecto y editar únicamente los artículos de una copia de prueba. No autoriza la publicación del sitio.
+
+El agente comprueba que «Tool Calling» apunta a `/articulos/agent-loop/#tokens`. La sección existe, pero explica tokens. Después localiza la entrada del término en el frontmatter del artículo y encuentra que su `sectionId` es `tokens`.
+
+En la simulación, el agente cambia ese valor a `tool-calling` y comprueba que el enlace generado lleva a la sección que explica Tool Calling. Al informar, indica qué archivo modificó y qué comprobaciones realizó. Publicar el cambio requeriría una autorización aparte.
 
 Para una pregunta que solo requiere una explicación, puede bastar una respuesta del modelo. Para comprobar de forma repetida si cada ancla existe, un programa con pasos definidos puede ser más sencillo y previsible. La elección depende de la tarea, del coste y de la supervisión disponible.
 

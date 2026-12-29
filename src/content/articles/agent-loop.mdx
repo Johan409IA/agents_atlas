@@ -76,6 +76,8 @@ El runtime devuelve el resultado al modelo para que decida si debe continuar. Un
 4. **Corregir:** solicita cambiar el `sectionId` a `tool-calling`. El runtime aplica la política de edición y, si corresponde, pide aprobación antes de escribir. En esta simulación la edición está autorizada.
 5. **Comprobar:** vuelve a consultar el término y verifica que la URL generada existe y que la sección trata Tool Calling. Solo entonces informa del cambio y de las comprobaciones realizadas.
 
+**Informe simulado:** «En la copia de prueba encontré que la entrada de “Tool Calling” tenía `sectionId: tokens`. Lo cambié a `tool-calling` y comprobé que el enlace generado abre la sección que explica ese término. La edición estaba autorizada para los artículos de la copia; no publiqué cambios».
+
 Si se deniega la edición, el agente informa de la limitación; si necesita aclaración, la solicita. Ninguno de esos resultados equivale a una corrección verificada.
 
 <TurnTrace />

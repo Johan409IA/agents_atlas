@@ -165,6 +165,14 @@ Una petición que **podría seleccionarla** es «revisa estos cambios y señala 
 
 **Aplicación al caso ficticio:** en una copia de prueba, «Tool Calling» apunta a `#tokens`. La lista de criterios guía al agente para observar que el ancla existe pero que la sección no corresponde al término. El informe señalaría la entrada del glosario, el destino observado y la corrección esperada `#tool-calling`. El ejemplo describe una revisión simulada, no un fallo verificado del sitio ni una edición realizada.
 
+**Encargo ilustrativo:** «Revisa en modo de solo lectura el destino de “Tool Calling” en esta copia de prueba. Indica el valor observado, si el ancla existe y si su contenido corresponde al término».
+
+**Informe simulado:** «El frontmatter contiene `sectionId: tokens`. La sección existe, pero explica tokens; el destino esperado es `#tool-calling`. No se modificaron archivos».
+
+Comprueba que la skill y sus referencias se hayan cargado y contrasta el informe con la copia. Si falta una referencia, indícalo; una instrucción de solo lectura también requiere permisos efectivos compatibles.
+
+Los ejercicios siguientes usan la carpeta `revisar-cambios/` y sus tres archivos mostrados arriba. El resultado esperado es un informe con el destino observado, evidencia y comprobaciones pendientes; el informe simulado no demuestra que una herramienta haya ejecutado la revisión.
+
 ## Aplicación en agentes concretos
 
 Las ubicaciones y formas de invocación siguientes proceden de la documentación consultada. Los ejemplos no se han probado en estos productos; la configuración, la versión y los permisos pueden cambiar la selección.
@@ -173,17 +181,25 @@ Las ubicaciones y formas de invocación siguientes proceden de la documentación
 
 Busca skills de proyecto en `.claude/skills/` y personales en `~/.claude/skills/`. Se puede invocar `/nombre-de-skill`; el agente también puede seleccionarla si está habilitada. Los campos `disable-model-invocation` y `user-invocable` controlan quién puede invocarla en este producto. [Documentación de skills](https://code.claude.com/docs/en/skills).
 
+**Ejercicio basado en documentación:** coloca la carpeta de ejemplo en `.claude/skills/revisar-cambios/` y solicita `/revisar-cambios` si la invocación de usuario está habilitada. Comprueba que se cargó y señala cualquier referencia que falte.
+
 ### Codex
 
 Busca `.agents/skills/` desde el directorio de trabajo hasta la raíz del repositorio y también en ubicaciones de usuario. Una persona puede mencionar la skill como `$nombre-de-skill` o describir la tarea; la selección automática depende de la descripción y del entorno. [Documentación de skills](https://learn.chatgpt.com/docs/build-skills).
+
+**Ejercicio basado en documentación:** coloca la carpeta en `.agents/skills/revisar-cambios/` y menciona `$revisar-cambios` en el encargo. Comprueba la skill utilizada y contrasta el informe con la copia.
 
 ### Command Code
 
 Busca skills de proyecto en `.commandcode/skills/` y también admite `.agents/skills/`. Para una colisión de nombres en el mismo ámbito, la ubicación `.commandcode/` tiene prioridad; la documentación detalla el orden completo. Una skill puede invocarse con `/nombre-de-skill`, con una forma específica si el nombre coincide con otro comando. [Documentación de skills](https://commandcode.ai/docs/skills).
 
+**Ejercicio basado en documentación:** coloca la carpeta en `.commandcode/skills/revisar-cambios/` y solicita `/revisar-cambios`. Si existe otra skill con el mismo nombre, revisa cuál se seleccionó.
+
 ### OpenCode
 
 Admite `.opencode/skills/` y `.agents/skills/`, entre otras fuentes. El identificador deriva de la ruta y puede mencionarse como `@id-de-skill`. La herramienta comprueba permisos antes de cargarla; el campo `name` funciona como etiqueta de presentación en esta implementación. Para portabilidad con el formato abierto, conviene alinear el nombre y la carpeta. [Documentación de skills](https://opencode.ai/docs/skills/).
+
+**Ejercicio basado en documentación de V2:** coloca la carpeta en `.opencode/skills/revisar-cambios/` y solicita `@revisar-cambios`. Comprueba los permisos y la skill cargada en la versión utilizada.
 
 ## Fuentes
 

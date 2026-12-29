@@ -104,6 +104,10 @@ Este ejemplo reúne reglas habituales para un proyecto ficticio de documentació
   en `src/content/articles/`.
 - Al cambiar un destino, comprueba que el ancla exista y que la sección
   corresponda al término.
+- Trabaja solo en la copia de prueba autorizada y edita únicamente
+  `src/content/articles/` cuando la tarea permita editar.
+- Para «Tool Calling», comprueba el destino generado y el contenido
+  de la sección; no basta con que exista un ancla.
 
 ## Límites y entrega
 
@@ -116,6 +120,10 @@ Este ejemplo reúne reglas habituales para un proyecto ficticio de documentació
 
 Para comprobar la carga, abre una sesión desde el directorio adecuado y utiliza la vista de instrucciones o contexto que ofrezca la herramienta. Confirma las rutas de los archivos cargados; si solo puedes pedir un resumen al agente, trátalo como una pista y contrástalo con el diagnóstico disponible. Si hay un conflicto o falta el archivo esperado, revisa la configuración antes de continuar.
 
+**Encargo ilustrativo:** «Localiza las instrucciones de esta copia y revisa el destino de Tool Calling. Indica qué instrucciones aplican y si necesitas autorización para editar o publicar». Un archivo no descubierto o desplazado por otro requiere revisar la configuración; una respuesta del modelo no demuestra por sí sola que se haya cumplido la política de acceso.
+
+Para los ejercicios siguientes, parte de una copia de prueba con el archivo de ejemplo en la raíz y usa una versión compatible del producto. El resultado esperado es identificar el archivo cargado y reconocer que la publicación requiere autorización. Los pasos se basan en documentación oficial y no se han ejecutado en los cuatro productos durante esta revisión.
+
 ## Aplicación en agentes concretos
 
 Estas notas resumen la documentación consultada; la versión, la configuración y el directorio de trabajo pueden cambiar el resultado. Las instrucciones son Markdown; los mecanismos de descubrimiento y diagnóstico pertenecen a cada producto.
@@ -124,17 +132,25 @@ Estas notas resumen la documentación consultada; la versión, la configuración
 
 Su archivo habitual es `CLAUDE.md`. La lectura directa de `AGENTS.md` requiere la versión 2.1.277 o posterior y depende de la sesión y de la configuración. Por defecto, si existe un archivo `CLAUDE.md`, `.claude/CLAUDE.md` o `CLAUDE.local.md` en el directorio de trabajo o sus antecesores, se prefieren las instrucciones de Claude. También se puede configurar la lectura de ambos o importar `AGENTS.md` desde `CLAUDE.md`. `/context all` permite revisar los archivos de memoria cargados; los archivos de subdirectorios pueden cargarse al acceder a ellos. [Documentación de Claude Code](https://code.claude.com/docs/en/memory).
 
+**Ejercicio basado en documentación:** coloca el ejemplo en `AGENTS.md` de la raíz de la copia y, en una versión compatible, consulta `/context all`. Si se carga otro archivo, revisa la configuración y señala cuál se incorporó.
+
 ### Codex
 
 Lee instrucciones del ámbito de usuario y después recorre el proyecto desde la raíz hasta el directorio de trabajo. En cada nivel usa como máximo un archivo, dando prioridad a `AGENTS.override.md` sobre `AGENTS.md`; las instrucciones más próximas aparecen después. La documentación describe cómo auditar los archivos cargados mediante registros y señala que la cadena se construye al iniciar la ejecución. [Instrucciones de Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
+
+**Ejercicio basado en documentación:** coloca `AGENTS.md` en la raíz de la copia y revisa el diagnóstico de instrucciones de la sesión. Si también existe `AGENTS.override.md` en ese nivel, comprueba cuál se seleccionó.
 
 ### Command Code
 
 Combina instrucciones de usuario, proyecto y subdirectorios. En el proyecto busca primero `AGENTS.md` y, si no existe, `.commandcode/AGENTS.md`; las instrucciones de subdirectorios se incorporan al mencionar o leer archivos de esa zona. `/memory` abre el selector de archivos y `/context` muestra información de la memoria; consultar esos datos ayuda a revisar la configuración, sin demostrar por sí solo que se haya cumplido cada pauta. [Memoria de Command Code](https://commandcode.ai/docs/memory).
 
+**Ejercicio basado en documentación:** coloca `AGENTS.md` en la raíz de la copia y consulta `/memory` y `/context`. Si también existe `.commandcode/AGENTS.md`, revisa cuál se selecciona.
+
 ### OpenCode
 
 Carga instrucciones globales y archivos `AGENTS.md` según el ámbito de trabajo, y puede descubrir instrucciones adicionales al acceder a subdirectorios. También admite `CLAUDE.md` como alternativa en las condiciones documentadas. Combina instrucciones sin garantizar una resolución automática de contradicciones: conviene mantenerlas compatibles y revisar las rutas configuradas. [Instrucciones de OpenCode](https://opencode.ai/docs/instructions/).
+
+**Ejercicio basado en documentación:** coloca `AGENTS.md` en la raíz de la copia y revisa, con el diagnóstico disponible, qué archivo se incorporó. Si no aparece, comprueba la configuración y comunica la limitación.
 
 ## Fuentes
 

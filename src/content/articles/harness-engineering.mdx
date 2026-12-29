@@ -93,7 +93,15 @@ Imagina un sitio estático con un glosario y un agente autorizado a trabajar en 
 
 Ahora supón que se repite un fallo: «Tool Calling» apunta a `#tokens`. La sección existe, pero explica otro concepto. Corregir solo ese enlace resuelve la incidencia inmediata; una **prueba de regresión** puede ayudar a detectar que vuelva a aparecer.
 
-Una propuesta de prueba para una copia de prueba usaría una expectativa independiente del dato que se comprueba: para «Tool Calling», el destino esperado es `#tool-calling`. Debe fallar si la entrada apunta a `#tokens`, incluso aunque esa ancla exista, y pasar cuando el destino generado sea el esperado y la sección correspondiente exista. También conviene probar un destino inexistente. La relación entre el término y el contenido de la sección debe revisarse frente a un criterio de contenido: comprobar solamente que existe un ID no demuestra que la explicación sea adecuada.
+Una propuesta de prueba para una copia de prueba usaría una expectativa independiente del dato que se comprueba: para «Tool Calling», el destino esperado es `#tool-calling`.
+
+| Estado en la copia de prueba                       | Resultado esperado                                              |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| `Tool Calling` apunta a `#tokens`.                 | Fallo: el destino no coincide con la expectativa independiente. |
+| Apunta a `#tool-calling`, pero el ancla no existe. | Fallo: falta la sección de destino.                             |
+| Apunta a `#tool-calling` y el ancla existe.        | Pasa la comprobación de esta expectativa concreta.              |
+
+Define `#tool-calling` como expectativa independiente del valor leído. Comprueba tanto el enlace generado como la existencia del ancla. La revisión del contenido sigue siendo necesaria para determinar si la sección explica el término. Esta prueba detecta una regresión concreta, no garantiza la corrección de todo el glosario.
 
 Este ejemplo es **simulado**: no presenta una prueba ya implementada ni un comando listo para ejecutar. La prueba evita una regresión concreta; no convierte en correcta toda la documentación ni reemplaza la revisión humana.
 

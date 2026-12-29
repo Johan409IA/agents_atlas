@@ -84,6 +84,8 @@ Una sola ejecución puede ser más adecuada si la tarea es breve, los pasos depe
 
 **Caso simulado y de solo lectura.** En una copia de prueba, «Tool Calling» del glosario apunta a `/articulos/agent-loop/#tokens`. Esa ancla existe, pero el destino esperado es `/articulos/agent-loop/#tool-calling`. La tarea es investigar y comunicar el problema; no se autoriza ninguna edición. Los siguientes encargos e informes son ficticios y no describen una ejecución real.
 
+**Encargo al agente principal:** «Asigna una revisión de solo lectura del origen del enlace y otra del contenido de `#tokens` y `#tool-calling`. Pide evidencia y señala lo que no se pudo comprobar. Compara ambos informes antes de entregar una conclusión».
+
 El agente principal asigna dos revisiones que pueden comenzar en paralelo:
 
 ```text
@@ -119,9 +121,15 @@ El informe separa lo observado de lo pendiente y no presenta una corrección com
 
 Las siguientes notas resumen documentación consultada, no pruebas de productos. Las opciones de contexto, permisos, ejecución en segundo plano y delegación anidada dependen de la versión, la superficie y la configuración.
 
+Para practicar, prepara dos perfiles de revisión en una copia de prueba y verifica los permisos efectivos de solo lectura. Pide evidencia a cada uno y trata como pendiente cualquier informe incompleto. Los ejercicios siguientes se basan en documentación y no demuestran una ejecución real.
+
+El resultado esperado es que el primer perfil indique el `sectionId` observado y el segundo describa las dos secciones; el principal debe comparar ambos informes. Si uno no puede leer una sección o los informes discrepan, la conclusión permanece pendiente hasta contrastar la evidencia.
+
 ### Claude Code
 
 Admite definiciones Markdown con frontmatter en `.claude/agents/` y ubicaciones de usuario. La documentación describe subagentes integrados y personalizados, permisos y skills disponibles, y ejecución en primer o segundo plano. Permite delegación anidada con límites y configuración; no debe suponerse igual en todas las versiones. [Subagentes de Claude Code](https://code.claude.com/docs/en/sub-agents).
+
+**Ejercicio basado en documentación:** usa los dos perfiles ilustrativos siguientes como punto de partida en `.claude/agents/`. Antes de delegar, comprueba la versión y los permisos efectivos de ambos.
 
 Los siguientes perfiles ilustrativos siguen la estructura de los archivos compartidos para esta revisión: una cabecera con nombre, descripción y herramientas, seguida del papel, los pasos y el formato de respuesta. Están adaptados al caso del glosario y **no se han ejecutado**. En Claude Code, las rutas mostradas corresponden a definiciones del proyecto; otros productos utilizan archivos y campos diferentes.
 
@@ -173,13 +181,71 @@ La cabecera describe el perfil; el cuerpo define cómo debe trabajar y qué debe
 
 Los agentes personalizados locales pueden definirse en archivos TOML bajo `.codex/agents/` o `~/.codex/agents/`. La documentación indica que heredan los permisos, el proveedor y los servidores MCP del entorno principal; el archivo del agente no sustituye el sandbox ni la política de aprobación. [Subagentes de Codex](https://learn.chatgpt.com/docs/agent-configuration/subagents).
 
+**Ejercicio basado en documentación:** define dos roles en archivos TOML bajo `.codex/agents/`, uno para el origen y otro para el destino. Comprueba el formato y los permisos heredados en la versión utilizada.
+
+Por ejemplo, el perfil siguiente describe la revisión del origen. El archivo es ilustrativo y no se ha ejecutado; configura el sandbox de solo lectura en la sesión principal.
+
+**`.codex/agents/revisor-origen.toml`**
+
+```toml
+name = "revisor-origen"
+description = "Revisa el origen de una entrada del glosario."
+developer_instructions = "Localiza el término y su sectionId. Devuelve ruta y evidencia. No edites archivos."
+```
+
+Para el destino, prepara otro perfil con nombre distinto que compare las secciones `#tokens` y `#tool-calling`. Si no puede leer una sección, debe dejar la comprobación pendiente.
+
 ### Command Code
 
 Admite agentes personalizados en Markdown bajo `.commandcode/agents/` y en una ubicación de usuario; `/agents` permite administrarlos. La documentación describe ejecución paralela y en segundo plano y señala que sus subagentes no disponen de la herramienta para crear otros subagentes. [Agentes de Command Code](https://commandcode.ai/docs/agents).
 
+**Ejercicio basado en documentación:** prepara dos perfiles Markdown en `.commandcode/agents/` y revísalos en `/agents`. Comprueba sus herramientas y permisos antes de delegar las dos lecturas.
+
+Este perfil ilustrativo permite herramientas de lectura y búsqueda; no se ha ejecutado. Comprueba también la política efectiva de permisos.
+
+**`.commandcode/agents/revisor-origen.md`**
+
+```md
+---
+name: revisor-origen
+description: Revisa el origen de una entrada del glosario.
+tools: read_file, grep, glob
+---
+
+Localiza el término y su sectionId. Devuelve la ruta y la evidencia.
+No edites archivos. Señala lo que no puedas comprobar.
+```
+
+Para el destino, crea otro perfil que compare `#tokens` y `#tool-calling`. El agente principal debe contrastar los informes si discrepan.
+
 ### OpenCode
 
 En la documentación consultada de OpenCode V2, los agentes se definen en Markdown o JSONC y pueden usar los modos `primary`, `subagent` o `all`. El agente principal tiene permisos que controlan qué subagentes puede lanzar y cada hijo usa sus permisos configurados. Las reglas de anidamiento deben comprobarse para el perfil y la versión utilizados. [Agentes de OpenCode](https://opencode.ai/docs/agents/).
+
+**Ejercicio basado en documentación de V2:** prepara dos perfiles `subagent` en `.opencode/agents/` o en la configuración JSONC y comprueba que el principal pueda delegar y que los permisos de los hijos sean de solo lectura.
+
+Este perfil ilustrativo de V2 deniega edición y shell; no se ha ejecutado. Revisa el resto de permisos configurados, incluidos los de herramientas externas.
+
+**`.opencode/agents/revisor-origen.md`**
+
+```md
+---
+description: Revisa el origen de una entrada del glosario.
+mode: subagent
+permissions:
+  - action: edit
+    resource: '*'
+    effect: deny
+  - action: shell
+    resource: '*'
+    effect: deny
+---
+
+Localiza el término y su sectionId. Devuelve la ruta y la evidencia.
+No edites archivos. Señala lo que no puedas comprobar.
+```
+
+Para el destino, prepara otro perfil con las mismas restricciones que compare `#tokens` y `#tool-calling`. Un contexto separado no aísla por sí solo los archivos.
 
 ## Fuentes
 

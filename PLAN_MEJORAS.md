@@ -1,6 +1,6 @@
 # Agent Atlas · Plan de mejoras
 
-**Plan del 26 de diciembre de 2026.** Las fases 1 y 2 están completadas y sus cierres confirmados. La fase 3 está pendiente de inicio; las fases posteriores requieren confirmación antes de comenzar.
+**Plan del 26 de diciembre de 2026.** Las fases 1, 2 y 3 están completadas y sus cierres confirmados. La fase 4 está pendiente de inicio; las fases posteriores requieren confirmación antes de comenzar.
 
 ## Objetivo y límites
 
@@ -121,9 +121,11 @@ Conservar las cuatro subsecciones por producto en AGENTS.md, Agent Skills, MCP, 
 
 - Indicar ubicación, alcance, requisitos, terminal o intérprete, ejemplo mínimo, forma de comprobarlo y resultado esperado. En Command Code considerar Windows nativo y PowerShell. Identificar los ejemplos que requieren Bash u otras dependencias.
 - Separar «probado en el entorno indicado», «basado en documentación» e «ilustrativo». Los dos últimos estados no equivalen a ejecución comprobada. No ofrecer pseudocódigo como configuración lista para copiar.
-- Usar datos ficticios, sin secretos ni acciones sobre servicios reales. Probar los ejemplos ejecutables en proyectos de prueba y recoger el resultado, con al menos un caso de error por tema.
+- Usar datos ficticios, sin secretos ni acciones sobre servicios reales. Contrastar cada aplicación y sus condiciones con documentación oficial; describir al menos un caso de error por tema. No ejecutar los cuatro agentes durante esta fase. Los fragmentos no ejecutados se identifican como basados en documentación o ilustrativos.
 
-**Criterio de cierre.** El término, el destino incorrecto y el destino correcto son consistentes en toda la ruta; se distingue que un ID existente puede apuntar a una sección equivocada. Cada una de las cinco secciones permite localizar el ejemplo de cada agente, reconocer sus requisitos y saber si se probó. El contenido de producto permanece más breve que la explicación conceptual.
+**Criterio de cierre.** El término, el destino incorrecto y el destino correcto son consistentes en toda la ruta; se distingue que un ID existente puede apuntar a una sección equivocada. Las 20 aplicaciones están contrastadas frase por frase con documentación oficial, identifican sus requisitos y su estado de verificación, y distinguen las simulaciones de los hechos. Cada tema incluye un caso de error y sus límites. Las pruebas prácticas de los productos no forman parte del cierre. El contenido de producto permanece más breve que la explicación conceptual.
+
+**Estado.** Propuesta conjunta aprobada y textos comunes aplicados. Las 20 aplicaciones se contrastaron con documentación oficial sin utilizar Claude Code, Codex, Command Code ni OpenCode en esa revisión; el detalle figura en la [revisión documental](REVISION_DOCUMENTAL_FASE_3.md). El usuario confirmó el cierre de la fase 3. Los límites y las pruebas anteriores se documentan en [resultados de fase 3](RESULTADOS_FASE_3.md).
 
 ## Fase 4 · Diagramas, ejemplos de código e interacción
 
