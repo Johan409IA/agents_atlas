@@ -693,6 +693,7 @@ const comparisonRows = [
     },
     { threshold: 0.12 },
   );
+  document.documentElement.classList.add('has-reveal');
   document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
 
   /* Demo del Agent Loop: autoplay con pausa manual */

@@ -1,0 +1,96 @@
+---
+interface Props {
+  lessonId?: string;
+}
+const { lessonId } = Astro.props;
+---
+
+<div data-progress-controls data-lesson-id={lessonId} class="mt-5" hidden>
+  <button
+    type="button"
+    data-progress-action
+    class="rounded-control border border-outline px-4 py-2 text-label-md text-on-surface hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  >
+    {lessonId ? 'Marcar como completada' : 'Reiniciar progreso'}
+  </button>
+  <p data-progress-message role="status" class="mt-2 text-body-sm text-on-surface-variant">
+    El progreso se guarda solo en este navegador.
+  </p>
+</div>
+
+<script>
+  import { learningPath } from '../data/learning-path';
+
+  const key = 'agent-atlas-progress-v1';
+  const allowed = new Set<string>(learningPath);
+  const controls = document.querySelectorAll<HTMLElement>('[data-progress-controls]');
+  const read = (): string[] => {
+    const stored = localStorage.getItem(key);
+    let value: unknown;
+    try {
+      value = JSON.parse(stored ?? '[]');
+    } catch {
+      value = [];
+    }
+    return Array.isArray(value)
+      ? [...new Set(value.filter((id): id is string => typeof id === 'string' && allowed.has(id)))]
+      : [];
+  };
+  const refresh = () => {
+    try {
+      const completed = read();
+      controls.forEach((control) => {
+        control.hidden = false;
+        const id = control.dataset.lessonId;
+        const button = control.querySelector<HTMLButtonElement>('[data-progress-action]');
+        if (button && id) {
+          const done = completed.includes(id);
+          button.textContent = done ? 'Marcar como pendiente' : 'Marcar como completada';
+          button.setAttribute('aria-pressed', String(done));
+        }
+      });
+      document.querySelectorAll<HTMLElement>('[data-progress-lesson]').forEach((label) => {
+        label.textContent = completed.includes(label.dataset.progressLesson ?? '')
+          ? 'Completada'
+          : 'Pendiente';
+        label.hidden = false;
+      });
+    } catch {
+      controls.forEach((control) => {
+        control.hidden = false;
+        const button = control.querySelector<HTMLButtonElement>('[data-progress-action]');
+        const message = control.querySelector<HTMLElement>('[data-progress-message]');
+        if (button) button.disabled = true;
+        if (message) message.textContent = 'No se puede acceder al progreso en este navegador.';
+      });
+    }
+  };
+  controls.forEach((control) => {
+    control
+      .querySelector<HTMLButtonElement>('[data-progress-action]')
+      ?.addEventListener('click', () => {
+        try {
+          let completed: string[];
+          try {
+            completed = read();
+          } catch {
+            completed = [];
+          }
+          const id = control.dataset.lessonId;
+          const next =
+            id && allowed.has(id)
+              ? completed.includes(id)
+                ? completed.filter((item) => item !== id)
+                : [...completed, id]
+              : [];
+          localStorage.setItem(key, JSON.stringify(next));
+          refresh();
+        } catch {
+          const message = control.querySelector<HTMLElement>('[data-progress-message]');
+          if (message) message.textContent = 'No se pudo guardar el progreso en este navegador.';
+        }
+      });
+  });
+  window.addEventListener('storage', refresh);
+  refresh();
+</script>

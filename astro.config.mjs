@@ -5,8 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import icon from 'astro-icon';
 
-// TODO: sustituir por el dominio real cuando esté disponible.
-const SITE_URL = 'https://agentatlas.dev';
+const SITE_URL = 'https://agent-atlas-1i6.pages.dev';
 
 // https://astro.build/config
 export default defineConfig({

@@ -47,7 +47,7 @@ import { Icon } from 'astro-icon/components';
 
 <script>
   interface SearchItem {
-    type: 'article' | 'term';
+    type: 'article' | 'term' | 'section';
     title: string;
     description: string;
     category: string;
@@ -84,6 +84,7 @@ import { Icon } from 'astro-icon/components';
     }
 
     const index = await loadIndex();
+    if (normalize(input.value.trim()) !== query) return;
     currentResults = index
       .filter((item) =>
         normalize(
@@ -111,7 +112,8 @@ import { Icon } from 'astro-icon/components';
 
         const badge = document.createElement('span');
         badge.className = 'mt-0.5 shrink-0 font-mono text-mono-sm uppercase text-primary';
-        badge.textContent = item.type === 'article' ? 'Artículo' : 'Término';
+        badge.textContent =
+          item.type === 'article' ? 'Artículo' : item.type === 'term' ? 'Término' : 'Sección';
 
         link.append(text, badge);
         li.append(link);

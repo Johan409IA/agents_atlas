@@ -198,7 +198,7 @@
   }
 
   /* Entrada al hacer scroll (IntersectionObserver en index.astro) */
-  .reveal {
+  .has-reveal .reveal {
     opacity: 0;
     transform: translateY(26px);
     transition:
@@ -724,6 +724,11 @@
     }
   }
 
+  /* El shorthand animation reinicia play-state; aplica la pausa después de los ciclos. */
+  .visual-live:not(.is-visible) * {
+    animation-play-state: paused;
+  }
+
   /* Nodos del mapa y etapas de la ruta: el estado activo lo marca el atributo */
   [data-loop-btn][aria-pressed='true'],
   [data-map-node][aria-pressed='true'],
@@ -833,6 +838,12 @@
     background: transparent;
     padding: 0;
     color: inherit;
+  }
+
+  .article-content [data-code-block] pre {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
   }
 
   .article-content blockquote {
@@ -948,6 +959,7 @@
       animation: none;
     }
 
+    .has-reveal .reveal,
     .reveal {
       opacity: 1;
       transform: none;

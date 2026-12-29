@@ -33,6 +33,7 @@ glossary:
 ---
 
 import SkillLoading from '../../components/SkillLoading.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
 
 ## Qué son las Agent Skills
 
@@ -146,20 +147,13 @@ No modifiques archivos durante una revisión de solo lectura.
 
 **`assets/plantilla-informe.md`**
 
-```md
-# Informe de revisión
-
-## Hallazgos
-
-- Ubicación:
-- Evidencia:
-- Efecto:
-
-## Comprobaciones
-
-- Realizadas:
-- Pendientes y motivo:
-```
+<CodeBlock
+  path="assets/plantilla-informe.md"
+  language="md"
+  code={
+    '# Informe de revisión\n\n## Hallazgos\n\n- Ubicación:\n- Evidencia:\n- Efecto:\n\n## Comprobaciones\n\n- Realizadas:\n- Pendientes y motivo:'
+  }
+/>
 
 Una petición que **podría seleccionarla** es «revisa estos cambios y señala errores con evidencia». Una petición fuera de su alcance sería «cambia el color del botón»: es una solicitud de edición, no una revisión. La selección automática depende del entorno; si no se elige, consulta su diagnóstico o invócala como indique el producto.
 

@@ -1,6 +1,6 @@
 # Agent Atlas · Plan de mejoras
 
-**Plan del 26 de diciembre de 2026.** Las fases 1, 2 y 3 están completadas y sus cierres confirmados. La fase 4 está pendiente de inicio; las fases posteriores requieren confirmación antes de comenzar.
+**Plan del 26 de diciembre de 2026.** Las fases 1, 2 y 3 están completadas y sus cierres confirmados. Las fases 4 a 6 se han implementado y revisado parcialmente; los resultados y las verificaciones pendientes se detallan en [resultados de fases 4 a 6](RESULTADOS_FASES_4_6.md).
 
 ## Objetivo y límites
 

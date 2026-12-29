@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/Container.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import CategoryPreview from '@/components/CategoryPreview.astro';
+import LessonProgress from '@/components/LessonProgress.astro';
 import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 import { categories } from '@/data/categories';
@@ -124,23 +125,28 @@ const bars = [
             </p>
             <p class="font-mono text-mono-sm text-primary">01 → 04</p>
           </div>
-          <div class="flex h-44 items-end gap-3" aria-hidden="true">
+          <div class="flex h-44 items-end gap-1 sm:gap-3" aria-hidden="true">
             {bars.map((bar, index) => (
               <div
                 class:list={[
-                  'flex flex-1 flex-col justify-end gap-1 rounded-control border p-2.5',
+                  'flex min-w-0 flex-1 flex-col justify-end gap-1 rounded-control border p-1 sm:p-2.5',
                   index === bars.length - 1
                     ? 'border-primary bg-surface-container-high'
                     : 'border-outline-variant bg-surface',
                   bar.height,
                 ]}
               >
-                <span class="font-mono text-mono-sm text-primary">
+                <span
+                  class:list={[
+                    'font-mono text-mono-sm',
+                    index === bars.length - 1 ? 'text-on-primary-container' : 'text-primary',
+                  ]}
+                >
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span
                   class:list={[
-                    'text-body-sm',
+                    'break-words text-body-sm',
                     index === bars.length - 1 ? 'text-on-surface' : 'text-on-surface-variant',
                   ]}
                 >
@@ -192,6 +198,7 @@ const bars = [
           Avanza paso a paso y descubre cómo se construye un entorno de trabajo basado en agentes de
           IA.
         </p>
+        <LessonProgress />
       </div>
 
       <div class="flex flex-col gap-20 border-l border-outline-variant pl-6 md:pl-10">
@@ -224,19 +231,20 @@ const bars = [
                   href={`/articulos/${article.id}/`}
                   class="group -mx-3 flex flex-col justify-between gap-4 rounded px-3 py-6 transition-colors duration-150 hover:bg-surface-container-low/50 sm:flex-row sm:items-center"
                 >
-                  <span class="flex items-baseline gap-4">
+                  <span class="flex min-w-0 items-baseline gap-4">
                     <span class="shrink-0 font-mono text-mono-sm text-primary">{number}</span>
-                    <span class="flex flex-col gap-1.5">
+                    <span class="flex min-w-0 flex-col gap-1.5">
                       <span class="font-display text-title-md text-on-surface transition-colors duration-150 group-hover:text-primary md:text-title-lg">
                         {article.data.title}
                       </span>
                       <span class="text-pretty text-body-sm text-on-surface-variant">
                         {article.data.description}
                       </span>
-                      <span class="flex items-center gap-3 pt-1 font-mono text-mono-sm text-on-surface-variant">
+                      <span class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 font-mono text-mono-sm text-on-surface-variant">
                         <span>Nivel: {levelLabel(article.data.level)}</span>
                         <span aria-hidden="true">·</span>
                         <span>Tipo: {type}</span>
+                        <span data-progress-lesson={article.id} hidden></span>
                       </span>
                     </span>
                   </span>

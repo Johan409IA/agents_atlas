@@ -1,0 +1,53 @@
+---
+import { Code } from 'astro:components';
+
+interface Props {
+  code: string;
+  language: 'md' | 'json' | 'toml' | 'text' | 'bash' | 'powershell';
+  path: string;
+}
+
+const { code, language, path } = Astro.props;
+---
+
+<div
+  data-code-block
+  class="my-5 overflow-hidden rounded-card border border-outline-variant bg-surface-container-low"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant px-4 py-3">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-mono-sm text-on-surface-variant">
+      <span class="text-on-surface">{path}</span>
+      <span>{language}</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span data-copy-status role="status" class="text-body-sm text-on-surface-variant"></span>
+      <button
+        data-copy-code
+        type="button"
+        hidden
+        class="rounded-control border border-outline px-3 py-1 text-label-md text-on-surface hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        Copiar código
+      </button>
+    </div>
+  </div>
+  <Code code={code} lang={language} />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-code-block]').forEach((block) => {
+    const button = block.querySelector<HTMLButtonElement>('[data-copy-code]');
+    const status = block.querySelector<HTMLElement>('[data-copy-status]');
+    const code = block.querySelector('pre code');
+    if (!button || !status || !code || !navigator.clipboard?.writeText) return;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        status.textContent = 'Código copiado.';
+      } catch {
+        status.textContent = 'No se pudo copiar. Selecciona el código manualmente.';
+      }
+    });
+  });
+</script>

@@ -24,6 +24,8 @@ glossary:
     sectionId: 'instrucciones-y-contexto'
 ---
 
+import InstructionsTree from '../../components/InstructionsTree.astro';
+
 ## Qué es AGENTS.md
 
 Un agente recibe el encargo de corregir un enlace del glosario. Antes de editar, necesita saber de dónde salen los términos y qué comprobaciones exige el proyecto. Un archivo de instrucciones puede reunir esas pautas para que no haya que repetirlas en cada petición.
@@ -61,6 +63,8 @@ Las instrucciones pueden vivir en distintos ámbitos:
 - **Subdirectorio:** instrucciones para una zona concreta, como un paquete o una carpeta de contenido.
 
 Por ejemplo, una norma sobre el idioma de toda la documentación puede ir en la raíz; una regla sobre el formato de un paquete concreto puede ir junto a ese paquete. Mantén las instrucciones compatibles entre sí y evita repetir el mismo bloque en varias carpetas.
+
+<InstructionsTree />
 
 La ubicación del archivo no basta para saber si se ha cargado. Importan la herramienta, su configuración, el **directorio de trabajo** desde el que se inicia y, en algunas implementaciones, los archivos a los que accede durante la tarea. Algunas combinan varias instrucciones; otras eligen entre nombres alternativos. La cercanía de un archivo puede influir en el orden o la prioridad, pero no es una regla universal que resuelva todas las contradicciones. Consulta la sección de tu herramienta y comprueba los archivos efectivos en la sesión.
 

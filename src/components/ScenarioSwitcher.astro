@@ -1,0 +1,75 @@
+---
+interface Scenario {
+  label: string;
+  summary: string;
+  detail: string;
+}
+
+interface Props {
+  title: string;
+  introduction: string;
+  scenarios: Scenario[];
+}
+
+const { title, introduction, scenarios } = Astro.props;
+---
+
+<div data-scenario-switcher class="mt-5 border-t border-outline-variant pt-5">
+  <div class="text-title-md text-on-surface">{title}</div>
+  <p class="mt-1 text-body-sm text-on-surface-variant">{introduction}</p>
+
+  <div
+    data-scenario-controls
+    role="group"
+    aria-label={title}
+    class="mt-4 flex flex-wrap gap-2"
+    hidden
+  >
+    {scenarios.map((scenario, index) => (
+      <button
+        type="button"
+        data-scenario-button={index}
+        aria-pressed={index === 0 ? 'true' : 'false'}
+        class="rounded-control border border-outline px-3 py-2 text-label-md text-on-surface transition-colors duration-150 hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:text-on-primary-container motion-reduce:transition-none"
+      >
+        {scenario.label}
+      </button>
+    ))}
+  </div>
+
+  <div data-scenario-output aria-live="polite" aria-atomic="true" class="mt-4 grid gap-3">
+    {scenarios.map((scenario, index) => (
+      <div
+        data-scenario-panel={index}
+        class="rounded-card border border-primary-container bg-surface p-4"
+      >
+        <div class="font-mono text-mono-sm text-primary">{scenario.label}</div>
+        <div class="mt-2 text-body-md text-on-surface">{scenario.summary}</div>
+        <div class="mt-2 text-body-sm text-on-surface-variant">{scenario.detail}</div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-scenario-switcher]').forEach((switcher) => {
+    const controls = switcher.querySelector<HTMLElement>('[data-scenario-controls]');
+    const buttons = Array.from(
+      switcher.querySelectorAll<HTMLButtonElement>('[data-scenario-button]'),
+    );
+    const panels = Array.from(switcher.querySelectorAll<HTMLElement>('[data-scenario-panel]'));
+    if (!controls || buttons.length === 0 || buttons.length !== panels.length) return;
+
+    const select = (index: number) => {
+      buttons.forEach((button, position) =>
+        button.setAttribute('aria-pressed', String(position === index)),
+      );
+      panels.forEach((panel, position) => {
+        panel.hidden = position !== index;
+      });
+    };
+    buttons.forEach((button, index) => button.addEventListener('click', () => select(index)));
+    select(0);
+    controls.hidden = false;
+  });
+</script>

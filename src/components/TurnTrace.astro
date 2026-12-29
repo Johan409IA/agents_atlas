@@ -46,7 +46,7 @@ const turns = [
 
   <div class="mt-6">
     {turns.map((turn, index) => (
-      <div class="turn-row flex gap-4" style={`--i:${index}`}>
+      <div class="turn-row flex gap-4" style={`--i:${index}`} data-trace-step={index}>
         <div class="flex flex-col items-center" aria-hidden="true">
           <span
             class:list={['turn-dot mt-1.5 size-3 shrink-0 rounded-full border', turn.dotClass]}
@@ -74,7 +74,64 @@ const turns = [
     ))}
   </div>
 
+  <div data-trace-controls class="mt-4 flex flex-wrap items-center gap-3" hidden>
+    <button
+      type="button"
+      data-trace-previous
+      class="rounded-control border border-outline px-3 py-2 text-label-md text-on-surface disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      Anterior
+    </button>
+    <button
+      type="button"
+      data-trace-next
+      class="rounded-control border border-outline px-3 py-2 text-label-md text-on-surface disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      Siguiente
+    </button>
+    <button
+      type="button"
+      data-trace-reset
+      class="rounded-control border border-outline px-3 py-2 text-label-md text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      Reiniciar
+    </button>
+    <span data-trace-status role="status" class="text-body-sm text-on-surface-variant"></span>
+  </div>
+
   <figcaption class="mt-4 text-body-sm text-on-surface-variant">
     Simulación del caso ficticio: los pasos ilustran decisiones, no un conteo universal de turnos.
   </figcaption>
 </figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-trace-controls]').forEach((controls) => {
+    const figure = controls.closest('figure');
+    const steps = Array.from(figure?.querySelectorAll<HTMLElement>('[data-trace-step]') ?? []);
+    const previous = controls.querySelector<HTMLButtonElement>('[data-trace-previous]');
+    const next = controls.querySelector<HTMLButtonElement>('[data-trace-next]');
+    const status = controls.querySelector<HTMLElement>('[data-trace-status]');
+    let index = 0;
+    const update = () => {
+      steps.forEach((step, i) => step.classList.toggle('outline', i === index));
+      if (previous) previous.disabled = index === 0;
+      if (next) next.disabled = index === steps.length - 1;
+      if (status)
+        status.textContent = `Paso ${index + 1} de ${steps.length}: ${steps[index]?.innerText.trim().replace(/\s+/g, ' ') ?? ''}`;
+    };
+    previous?.addEventListener('click', () => {
+      index = Math.max(0, index - 1);
+      update();
+    });
+    next?.addEventListener('click', () => {
+      index = Math.min(steps.length - 1, index + 1);
+      update();
+    });
+    controls.querySelector('[data-trace-reset]')?.addEventListener('click', () => {
+      index = 0;
+      update();
+    });
+    controls.hidden = false;
+    update();
+  });
+</script>

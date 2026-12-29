@@ -58,6 +58,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 
     <Header />
 
+    <noscript>
+      <nav
+        aria-label="Navegación principal sin JavaScript"
+        class="flex flex-wrap gap-x-5 gap-y-2 border-b border-outline-variant px-6 py-4 text-label-md text-on-surface md:hidden"
+      >
+        <a href="/">Inicio</a>
+        <a href="/explorar">Explorar</a>
+        <a href="/aprender">Aprender</a>
+        <a href="/glosario">Glosario</a>
+      </nav>
+    </noscript>
+
     <main id="contenido" class="flex-1">
       <slot />
     </main>

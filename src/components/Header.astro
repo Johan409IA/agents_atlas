@@ -168,7 +168,7 @@ const linkHref = (href: string) => (href === '/' ? homeHref : href);
 
   /* Buscador global: diálogo con el índice estático (CONTENT_MODEL.md §10) */
   interface SearchItem {
-    type: 'article' | 'term';
+    type: 'article' | 'term' | 'section';
     title: string;
     description: string;
     category: string;
@@ -203,6 +203,7 @@ const linkHref = (href: string) => (href === '/' ? homeHref : href);
     }
 
     const index = await loadIndex();
+    if (normalize(searchInput.value.trim()) !== query) return;
     const matches = index
       .filter((item) =>
         normalize(
@@ -230,7 +231,8 @@ const linkHref = (href: string) => (href === '/' ? homeHref : href);
 
         const badge = document.createElement('span');
         badge.className = 'mt-0.5 shrink-0 font-mono text-mono-sm uppercase text-primary';
-        badge.textContent = item.type === 'article' ? 'Artículo' : 'Término';
+        badge.textContent =
+          item.type === 'article' ? 'Artículo' : item.type === 'term' ? 'Término' : 'Sección';
 
         link.append(text, badge);
         li.append(link);

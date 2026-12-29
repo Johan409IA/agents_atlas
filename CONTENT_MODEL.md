@@ -260,6 +260,8 @@ Contrato del índice (endpoint `src/pages/search-index.json.ts` en el paso de b�
 
 - Artículo: `title`, `description`, `keywords`, categoría derivada, `href=/articulos/<id>/`.
 - Término: `term`, `definition`, `aliases`, `href=/articulos/<id>/#<sectionId>`.
+- Sección: encabezados de nivel 2 y 3 del artículo, con su título y el nombre del artículo.
+- Cuando varios términos o una sección apuntan al mismo destino, se conserva una entrada y se agregan los demás títulos y alias a sus palabras de búsqueda.
 - `Header` y `HeroSearch` consumen el mismo índice; se retira el paso de `items` por props.
 
 ## 11. Estructura de archivos (ajustada al proyecto real)

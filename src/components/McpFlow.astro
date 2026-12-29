@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import ScenarioSwitcher from './ScenarioSwitcher.astro';
 
 const steps = [
   {
@@ -62,6 +63,43 @@ const steps = [
       aplicación decide cómo presentar el resultado o incorporarlo al contexto del modelo.
     </span>
   </div>
+
+  <div class="mt-4 grid gap-3 sm:grid-cols-3">
+    <div class="rounded-card border border-outline-variant bg-surface p-3 text-body-sm text-on-surface-variant">
+      <strong class="text-on-surface">Tool:</strong> consultar una incidencia.
+    </div>
+    <div class="rounded-card border border-outline-variant bg-surface p-3 text-body-sm text-on-surface-variant">
+      <strong class="text-on-surface">Resource:</strong> leer una guía de clasificación.
+    </div>
+    <div class="rounded-card border border-outline-variant bg-surface p-3 text-body-sm text-on-surface-variant">
+      <strong class="text-on-surface">Prompt:</strong> preparar un informe.
+    </div>
+  </div>
+
+  <ScenarioSwitcher
+    title="Explora las capacidades"
+    introduction="Elige un ejemplo simulado para ver qué pide la aplicación y qué recibe."
+    scenarios={[
+      {
+        label: 'Tool',
+        summary: 'Petición: consultar la incidencia GLOS-17.',
+        detail:
+          'Respuesta simulada: la incidencia describe un enlace incorrecto. El resultado vuelve al host para que decida cómo usarlo.',
+      },
+      {
+        label: 'Resource',
+        summary: 'Petición: leer la guía de clasificación de incidencias.',
+        detail:
+          'Respuesta simulada: el servidor devuelve el contenido de la guía. El host decide si lo incorpora al contexto.',
+      },
+      {
+        label: 'Prompt',
+        summary: 'Petición: obtener una plantilla para preparar un informe.',
+        detail:
+          'Respuesta simulada: el servidor devuelve los mensajes de la plantilla. La aplicación decide cómo presentarlos o utilizarlos.',
+      },
+    ]}
+  />
 
   <figcaption class="mt-4 text-body-sm text-on-surface-variant">
     Es un recorrido ilustrativo. La relación cliente-servidor no exige una sesión persistente; las

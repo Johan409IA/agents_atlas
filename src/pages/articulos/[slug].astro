@@ -29,7 +29,11 @@ const nextEntry =
     ? await getEntry('articles', learningPath[lessonIndex + 1])
     : undefined;
 
-const wordCount = (entry.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+const wordCount = (entry.body ?? '')
+  .replace(/^import\s.+?;\s*$/gm, '')
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean).length;
 const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
 ---
 

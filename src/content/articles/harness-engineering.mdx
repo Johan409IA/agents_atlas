@@ -36,6 +36,8 @@ glossary:
     sectionId: 'limites-de-seguridad'
 ---
 
+import HarnessFlow from '../../components/HarnessFlow.astro';
+
 ## Qué es el Harness
 
 Una persona pide a un agente que corrija un enlace en un repositorio pequeño. Para trabajar necesita algo más que una petición: acceso a los archivos adecuados, instrucciones sobre dónde se define el enlace, una forma de comprobar el resultado y límites sobre las acciones que puede realizar. [Agentes de IA](/articulos/ai-agents/) presenta las piezas básicas de ese trabajo.
@@ -81,6 +83,8 @@ Un límite efectivo depende del mecanismo que lo impone y de las rutas que cubre
 Una persona debe poder inspeccionar los cambios y decidir cuándo se requiere aprobación. Un entorno bien preparado reduce errores y facilita la revisión, pero no elimina la necesidad de vigilar sus propios controles ni garantiza que una tarea esté resuelta.
 
 ## Ejemplo de un harness
+
+<HarnessFlow />
 
 ### Un repositorio pequeño
 

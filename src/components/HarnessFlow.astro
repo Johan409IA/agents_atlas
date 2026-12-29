@@ -1,0 +1,70 @@
+---
+import ScenarioSwitcher from './ScenarioSwitcher.astro';
+
+const stages = [
+  { title: 'Instrucciones', detail: 'El equipo describe la tarea, el contexto y los límites.' },
+  { title: 'Ejecución', detail: 'El runtime aplica herramientas y permisos configurados.' },
+  { title: 'Observación', detail: 'Las salidas y trazas permiten revisar lo que ocurrió.' },
+  { title: 'Evaluación', detail: 'El equipo contrasta el resultado con criterios y pruebas.' },
+  { title: 'Corrección', detail: 'Un fallo puede llevar a mejorar una guía o comprobación.' },
+];
+---
+
+<figure class="my-8 rounded-panel border border-outline-variant bg-surface-container-low p-5 sm:p-6">
+  <div class="font-mono text-mono-sm uppercase text-primary">Cómo se mejora el entorno</div>
+  <ol class="mt-5 grid list-none gap-3 pl-0 sm:grid-cols-2">
+    {stages.map((stage, index) => (
+      <li class="rounded-card border border-outline-variant bg-surface p-4">
+        <div class="font-mono text-mono-sm text-primary">{index + 1}</div>
+        <div class="mt-1 text-title-md text-on-surface">{stage.title}</div>
+        <div class="mt-1 text-body-sm text-on-surface-variant">{stage.detail}</div>
+      </li>
+    ))}
+  </ol>
+  <div class="mt-4 rounded-card border border-outline-variant bg-surface p-4 text-body-sm text-on-surface-variant">
+    <strong class="text-on-surface">Caso ficticio:</strong> una guía indica dónde está el glosario;
+    el agente inspecciona el enlace y el entorno registra el resultado. El equipo compara el destino
+    con la sección esperada y propone una prueba de regresión. Esa prueba es una propuesta, no una
+    comprobación existente.
+  </div>
+  <ScenarioSwitcher
+    title="Sigue el caso del glosario"
+    introduction="Elige una etapa para ver cómo contribuye al caso ficticio de Tool Calling."
+    scenarios={[
+      {
+        label: 'Instrucciones',
+        summary: 'El equipo indica dónde se define el glosario y qué archivos están autorizados.',
+        detail:
+          'Una guía escrita orienta al agente; no concede acceso ni sustituye los permisos del entorno.',
+      },
+      {
+        label: 'Ejecución',
+        summary: 'El agente solicita leer los archivos de la copia de prueba.',
+        detail:
+          'El runtime gestiona las herramientas y aplica los permisos configurados para la tarea.',
+      },
+      {
+        label: 'Observación',
+        summary: 'La lectura simulada muestra que Tool Calling apunta a #tokens.',
+        detail:
+          'Las salidas permiten inspeccionar el destino observado; no demuestran por sí solas que el trabajo esté completo.',
+      },
+      {
+        label: 'Evaluación',
+        summary: 'El equipo compara #tokens con la sección esperada: #tool-calling.',
+        detail:
+          'El ancla equivocada existe, pero explica otro concepto. Comprobar solo su existencia no detectaría el error.',
+      },
+      {
+        label: 'Corrección',
+        summary: 'Se propone corregir el destino y añadir una prueba de regresión.',
+        detail:
+          'La prueba descrita es una propuesta para la copia ficticia, no una comprobación ya implementada.',
+      },
+    ]}
+  />
+  <figcaption class="mt-4 text-body-sm text-on-surface-variant">
+    Esquema ilustrativo: el equipo configura y revisa el entorno; el runtime ejecuta las acciones
+    sujetas a sus controles. Las responsabilidades concretas dependen de la configuración.
+  </figcaption>
+</figure>

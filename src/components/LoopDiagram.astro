@@ -5,11 +5,23 @@ const steps = [
   {
     number: '01',
     title: 'Observar',
-    detail: 'Lee la petición, el contexto y el estado del entorno.',
+    detail: 'Observa que Tool Calling lleva a la sección Tokens.',
   },
-  { number: '02', title: 'Decidir', detail: 'El modelo elige el siguiente paso.' },
-  { number: '03', title: 'Actuar', detail: 'El runtime autoriza o deniega la herramienta.' },
-  { number: '04', title: 'Revisar', detail: 'Contrasta el resultado con la tarea.' },
+  {
+    number: '02',
+    title: 'Decidir',
+    detail: 'Una búsqueda no encuentra un glosario independiente; decide revisar el frontmatter.',
+  },
+  {
+    number: '03',
+    title: 'Actuar',
+    detail: 'Solicita la edición; el runtime comprueba el permiso.',
+  },
+  {
+    number: '04',
+    title: 'Revisar',
+    detail: 'Comprueba el destino y el significado de la sección.',
+  },
 ];
 ---
 
@@ -65,6 +77,7 @@ const steps = [
   </div>
 
   <figcaption class="mt-4 text-body-sm text-on-surface-variant">
-    Es un esquema didáctico: el orden y el conteo de turnos dependen del entorno de ejecución.
+    Caso ficticio y esquema didáctico: el orden y el conteo de turnos dependen del entorno de
+    ejecución.
   </figcaption>
 </figure>

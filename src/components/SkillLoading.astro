@@ -1,4 +1,6 @@
 ---
+import ScenarioSwitcher from './ScenarioSwitcher.astro';
+
 const stages = [
   {
     number: '01',
@@ -56,8 +58,28 @@ const stages = [
     ))}
   </div>
 
+  <ScenarioSwitcher
+    title="Compara dos peticiones"
+    introduction="La descripción de esta skill indica que sirve para revisar cambios e informar hallazgos."
+    scenarios={[
+      {
+        label: 'Revisar cambios',
+        summary: '«Revisa estos cambios y señala errores con evidencia».',
+        detail:
+          'La petición encaja con la descripción: el entorno podría seleccionar la skill y cargar sus instrucciones. La selección no está garantizada.',
+      },
+      {
+        label: 'Editar un botón',
+        summary: '«Cambia el color del botón».',
+        detail:
+          'La petición solicita una edición, no una revisión de cambios. La descripción no la presenta como la tarea principal de esta skill.',
+      },
+    ]}
+  />
+
   <figcaption class="mt-4 text-body-sm text-on-surface-variant">
     Es un ejemplo de organización: la selección, los permisos y el momento de carga dependen del
-    entorno. Una descripción relevante no garantiza que se use la skill.
+    entorno. «Revisa estos cambios» puede encajar con la descripción; «cambia el color del botón»
+    plantea una edición. Una descripción relevante no garantiza que se use la skill.
   </figcaption>
 </figure>
